@@ -1,0 +1,12 @@
+#les dépendances très lourdes, se réinstallent avec npm install
+node_modules/
+#les secrets (mots de passe, clé JWT, clés Stripe)
+.env
+#des fichiers générés (rapport de tests, build du front)
+coverage/
+dist/
+#fichier caché du Mac
+.DS_Store
+#réglages personnels d'IntelliJ
+.idea/
+
