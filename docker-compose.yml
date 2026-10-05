@@ -1,0 +1,65 @@
+name: purezen
+
+services:
+  # ===== Base de données MySQL =====
+  mysql:
+    image: mysql:8.4                    # image officielle téléchargée sur Docker Hub
+    container_name: purezen-mysql       # nom fixe du conteneur
+    restart: unless-stopped             # redémarre tout seul, sauf si je l'arrête
+
+
+    environment:                        # valeurs lues dans le fichier .env
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci   # les accents
+    ports:
+      - '3307:3306'                     # port 3307 sur mon Mac → 3306 dans le conteneur
+    volumes:
+      - mysql_data:/var/lib/mysql                          # les données sont gardées
+      - ./backend/database:/docker-entrypoint-initdb.d     # mes scripts SQL, lancés au 1er démarrage
+
+    healthcheck:                        # Docker vérifie que MySQL répond
+      test: ['CMD',
+             'mysqladmin',
+             'ping',
+             '-h',
+             'localhost',
+             '-u',
+             '${MYSQL_USER}',
+             '-p${MYSQL_PASSWORD}']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - purezen-network
+
+  #voir la base sur http://localhost:8080 =====
+  adminer:
+    image: adminer
+    container_name: purezen-adminer
+    restart: unless-stopped
+    ports:
+      - '8080:8080'
+    depends_on:
+      mysql:
+        condition: service_healthy      # attend que MySQL soit prêt
+    networks:
+      - purezen-network
+
+volumes:
+  mysql_data:
+
+networks:
+  purezen-network:
+
+
+  #   =============================
+  #   Backend
+  #   =============================
+
+  #   =============================
+  #   Frontend
+  #   =============================
