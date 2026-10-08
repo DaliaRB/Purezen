@@ -1,0 +1,122 @@
+SET NAMES utf8mb4;
+USE purezen;
+
+-- Ordre : parents d'abord (categories), enfants ensuite (products)
+-- 15 pièces rangées en 5 univers (category_id = 1 à 15 dans cet ordre)
+
+INSERT INTO categories(name, universe, display_order) VALUES
+    ('Entrée','INDOOR', 1), -- 1
+
+    ('Salon','INDOOR', 2), -- 2
+
+    ('Salle à manger','INDOOR', 3), -- 3
+
+    ('Chambre','INDOOR', 4), -- 4
+
+    ('Salle de bain','INDOOR', 5), -- 5
+
+    ('Chambre bébé', 'KIDS', 1),  -- 6
+
+    ('Chambre enfant','KIDS',  2),  -- 7
+
+    ('Chambre ado','KIDS', 3),  -- 8
+
+    ('Balcon et terrasse','OUTDOOR', 1),  -- 9
+
+    ('Jardin', 'OUTDOOR', 2),  -- 10
+
+    ('Plantes d’intérieur', 'PLANTS', 1),  -- 11
+
+    ('Plantes d’extérieur', 'PLANTS',2),  -- 12
+
+    ('Mobilier pour animaux','PETS', 1),  -- 13
+
+    ('Jouets pour animaux','PETS', 2),  -- 14
+
+    ('Plantes sans danger','PETS', 3);  -- 15
+
+    -- ajout des 20 meubles
+
+INSERT INTO products
+(name, description, price, stock, dimensions, material, country_of_origin,
+ image_url, image_alt, pet_safe, category_id)
+VALUES
+    ('Chaise Hinoki', 'Chaise basse à lattes, assemblage tenon-mortaise. Frêne massif huilé.',
+     289.00, 5, '45 × 52 × 80 cm', 'Frêne', 'Japon',
+     '/images/products/chaise-hinoki.jpg', 'Chaise en frêne clair avec assise cannée, dans une pièce ensoleillée', FALSE, 3),
+
+    ('Table basse Kumo', 'Table basse ronde en chêne, plateau en marbre veiné.',
+     540.00, 4, 'Ø 45 × 45 cm', 'Chêne', 'Japon',
+     '/images/products/table-basse-kumo.jpg', 'Petite table ronde en chêne foncé avec une tasse posée dessus', FALSE, 2),
+
+    ('Lampe Tōrō', 'Lampe à poser, abat-jour en papier washi sur pied en bois.',
+     165.00, 8, '30 × 30 × 45 cm', 'Papier washi', 'Japon',
+     '/images/products/lampe-toro.jpg', 'Lampe boule en papier washi qui diffuse une lumière douce', FALSE, 2),
+
+    ('Banc Engawa', 'Banc d’entrée bas en chêne, pour s’asseoir et poser ses chaussures.',
+     420.00, 3, '120 × 35 × 45 cm', 'Chêne', 'Japon',
+     '/images/products/banc-engawa.jpg', 'Banc bas en chêne devant un mur blanc, coussins de sol en paille', FALSE, 1),
+
+    ('Étagère Tana', 'Étagère murale à deux plateaux en frêne.',
+     390.00, 6, '80 × 25 × 90 cm', 'Frêne', 'France',
+     '/images/products/etagere-tana.jpg', 'Étagère murale en frêne avec livres et vase', FALSE, 2),
+
+    ('Tabouret Isu', 'Tabouret haut en frêne, repose-pieds intégré.',
+     149.00, 0, '35 × 35 × 75 cm', 'Frêne', 'Danemark',
+     '/images/products/tabouret-isu.jpg', 'Tabouret haut en bois devant un rideau éclairé par le soleil', FALSE, 3),
+
+    ('Chevet Yoru', 'Table de chevet en noyer avec un tiroir.',
+     260.00, 7, '45 × 40 × 55 cm', 'Noyer', 'Danemark',
+     '/images/products/chevet-yoru.jpg', 'Table de chevet en noyer à côté d’un lit blanc', FALSE, 4),
+
+    ('Suspension Kaze', 'Suspension en papier washi, lumière tamisée.',
+     210.00, 5, 'Ø 40 × 35 cm', 'Papier washi', 'Japon',
+     '/images/products/suspension-kaze.jpg', 'Suspension claire au-dessus d’un mur bleu-gris', FALSE, 4),
+
+    ('Table Shokudō', 'Table de salle à manger en noyer massif, pour 6 personnes.',
+     980.00, 2, '180 × 90 × 75 cm', 'Noyer', 'Japon',
+     '/images/products/table-shokudo.jpg', 'Grande table en noyer avec chaises blanches', FALSE, 3),
+
+    ('Meuble à chaussures Geta', 'Meuble à casiers en chêne pour ranger les chaussures.',
+     590.00, 4, '100 × 35 × 110 cm', 'Chêne', 'Danemark',
+     '/images/products/meuble-chaussures-geta.jpg', 'Meuble à casiers sombre dans une entrée japonaise', FALSE, 1),
+
+    ('Miroir Tsuki', 'Miroir rond, cadre en chêne clair.',
+     220.00, 9, 'Ø 70 cm', 'Chêne', 'France',
+     '/images/products/miroir-tsuki.jpg', 'Miroir rond en chêne au-dessus d’un banc d’entrée', FALSE, 1),
+
+    ('Console Genkan', 'Console d’entrée fine en noyer.',
+     640.00, 3, '110 × 30 × 80 cm', 'Noyer', 'Japon',
+     '/images/products/console-genkan.jpg', 'Console en noyer avec plantes et livres', FALSE, 1),
+
+    ('Canapé Yasumi', 'Canapé trois places, housse en lin lavé.',
+     2450.00, 2, '210 × 90 × 80 cm', 'Lin', 'France',
+     '/images/products/canape-yasumi.jpg', 'Canapé beige en lin près d’une fenêtre', FALSE, 2),
+
+    ('Meuble TV Hikui', 'Meuble TV bas en chêne, deux portes coulissantes.',
+     890.00, 3, '160 × 40 × 50 cm', 'Chêne', 'France',
+     '/images/products/meuble-tv-hikui.jpg', 'Meuble TV bas en bois foncé', FALSE, 2),
+
+    ('Table d’appoint Ishi', 'Petite table d’appoint en pierre travertin.',
+     290.00, 5, 'Ø 40 × 50 cm', 'Pierre', 'Portugal',
+     '/images/products/table-appoint-ishi.jpg', 'Table d’appoint en pierre claire dans un salon lumineux', FALSE, 2),
+
+    ('Coussin de sol Zabuton', 'Coussin de sol carré en lin, rembourrage coton.',
+     75.00, 15, '60 × 60 × 8 cm', 'Lin', 'Japon',
+     '/images/products/coussin-zabuton.jpg', 'Coussin de sol bleu posé sur un tatami', FALSE, 2),
+
+    ('Lit bébé Mori', 'Lit bébé en hêtre, sommier réglable sur deux hauteurs.',
+     450.00, 4, '126 × 66 × 90 cm', 'Hêtre', 'Danemark',
+     '/images/products/lit-bebe-mori.jpg', 'Lit bébé en bois clair dans une chambre douce', FALSE, 6),
+
+    ('Fauteuil de balcon Niwa', 'Fauteuil d’extérieur en teck, résistant à la pluie.',
+     320.00, 6, '65 × 70 × 75 cm', 'Teck', 'Portugal',
+     '/images/products/fauteuil-niwa.jpg', 'Fauteuil en teck sur une terrasse en bois', FALSE, 9),
+
+    ('Calathea en pot', 'Plante d’intérieur sans danger pour les chats et les chiens, pot en céramique.',
+     45.00, 12, 'Hauteur 60 cm', 'Plantes', 'Portugal',
+     '/images/products/calathea.jpg', 'Calathea aux feuilles rayées dans un pot blanc', TRUE, 15),
+
+    ('Panier Neko', 'Panier pour chat ou petit chien en rotin, coussin en lin lavable.',
+     95.00, 10, 'Ø 50 × 20 cm', 'Rotin', 'Portugal',
+     '/images/products/panier-neko.jpg', 'Chat endormi dans un panier rond en rotin', TRUE, 13);
