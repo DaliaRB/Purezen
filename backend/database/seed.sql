@@ -1,6 +1,14 @@
 SET NAMES utf8mb4;
 USE purezen;
 
+
+-- Pour relancer le seed sans doublons, delte enfants puis parents
+DELETE FROM order_items;
+DELETE FROM orders;
+DELETE FROM users;
+DELETE FROM products;
+DELETE FROM categories;
+
 -- Ordre : parents d'abord (categories), enfants ensuite (products)
 -- 15 pièces rangées en 5 univers (category_id = 1 à 15 dans cet ordre)
 
@@ -120,3 +128,27 @@ VALUES
     ('Panier Neko', 'Panier pour chat ou petit chien en rotin, coussin en lin lavable.',
      95.00, 10, 'Ø 50 × 20 cm', 'Rotin', 'Portugal',
      '/images/products/panier-neko.jpg', 'Chat endormi dans un panier rond en rotin', TRUE, 13);
+
+
+
+
+-- 2 comptes de test : 1 administrateur, 1 client
+INSERT INTO users (last_name, first_name, email, password_hash, role, address, phone) VALUES
+                                                                                          ('Admin', 'PureZen', 'admin@purezen.test',
+                                                                                           '$2b$10$MTBW2G0DceuxmNYUY5w/ZuhbQMhfWOuhicSd.uPqxDH4u3n8g1Gby', 'ADMIN', NULL, NULL),
+                                                                                          ('Martin', 'Léa', 'lea@purezen.test',
+                                                                                           '$2b$10$Y/TsLxGZCm8BVpBku67qy.r6VtqgDb6h.w/ZorQhOVyY03Ke/Nftm', 'CUSTOMER',
+                                                                                           '12 rue des Oliviers, 83000 Toulon', '0600000000');
+
+
+-- 1 commande payée de Léa (user_id = 2)
+
+INSERT INTO orders (order_number, status, total, shipping_address, paid_at, user_id) VALUES
+    ('PZ-2026-0001', 'PAID', 829.00, '12 rue des Oliviers, 83000 Toulon', NOW(), 2);
+
+-- ses 2 lignes (order_id = 1) : produit 1 = Chaise Hinoki, produit 2 = Table basse Kumo
+
+INSERT INTO order_items (order_id, product_id, quantity, unit_price) VALUES
+                                                                         (1, 1, 1, 289.00),
+                                                                         (1, 2, 1, 540.00);
+
