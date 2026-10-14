@@ -5,7 +5,8 @@ const db_config ={
     host:process.env.DB_HOST, //local host de mon ordi
     user: process.env.DB_USER, //admin
     password: process.env.DB_PASSWORD, //sur .env
-    database: process.env.DB_DATABASE //purezen
+    database: process.env.DB_DATABASE, //purezen
+    charset: 'utf8mb4' //accents et émojis
 }
 const db =mysql.createPool(db_config); //cree pool de conexion avec une requete ou plus
 export default db; //partage avec les models
