@@ -1,3 +1,4 @@
+//preparation des configurations api
 import 'dotenv/config' //charge env
 import express from 'express';
 import cors from 'cors';
