@@ -9,4 +9,6 @@ dist/
 .DS_Store
 #réglages personnels d'IntelliJ
 .idea/
+#le fichier de sauvegarde
+backups/
 
