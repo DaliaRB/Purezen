@@ -1,3 +1,5 @@
+//model parle a la base il envoie la req
+
 import db from "../config/database.js";
 import {FIND_ALL_CATEGORIES} from "../constants/dbConstants.js";
 
