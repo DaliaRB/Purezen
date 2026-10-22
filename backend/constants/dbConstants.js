@@ -10,7 +10,7 @@ export const FIND_ALL_CATEGORIES=`
           c.display_order,
           COUNT(p.product_id) AS product_count
    FROM categories AS c
-           LEFT JOIN products AS p ON p.category_id = c.category_id
+    LEFT JOIN products AS p ON p.category_id = c.category_id
    GROUP BY c.category_id, c.name, c.universe, c.display_order
    ORDER BY c.universe, c.display_order
 `;
@@ -31,6 +31,7 @@ export const FIND_ALL_PRODUCTS =`
         c.name AS category_name,c.universe
     FROM products AS p 
     JOIN categories AS c ON c.category_id = p.category_id
+    WHERE (? IS NULL OR c.universe = ?)
     ORDER BY p.name
     
 `;
