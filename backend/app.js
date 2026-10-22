@@ -4,7 +4,6 @@ import express from 'express';
 import cors from 'cors';
 import helmet from "helmet";
 //importe express et deux middleware de securite
-
 //import des routes
 import categoryRoutes from "./routes/categoryRoutes.js";
 import productRoutes from "./routes/productRoutes.js";
@@ -19,8 +18,8 @@ app.use(cors({origin: process.env.CLIENT_URL, credentials: true}));
 //front client url apppel api et envoy cookies depuis le front end
 
 //use des routes
-app.use("/api/v1/categories",categoryRoutes);
-app.use("/api/v1/products",productRoutes)
+app.use("/api/v1/categories", categoryRoutes);
+app.use("/api/v1/products", productRoutes)
 //
 app.get('/api/v1/health', (req, res) => {
     res.json({status: 'ok'})
