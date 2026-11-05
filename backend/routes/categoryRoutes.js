@@ -1,6 +1,12 @@
 import express from "express";
-import {getAllCategories} from "../controllers/categoryController.js";
+import {getAllCategories, getOneCategory} from "../controllers/categoryController.js";
 
 const router = express.Router();
-router.get("/",getAllCategories)
-export default router
+
+// =======MENU « PIÈCES À VIVRE »==========
+router.get("/", getAllCategories);
+
+// =======PAGE PIÈCE (la pièce + ses meubles)==========
+router.get("/:id", getOneCategory);
+
+export default router;

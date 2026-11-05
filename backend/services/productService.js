@@ -1,23 +1,160 @@
-//service contient la logique métier : vérifier, calculer,
-// transformer les données avant de les donner au controller. il fait le « contrôle à l’entrée ».
-//il fait le contrôle à l’entrée
+//service contient la logique métier : il vérifie ce qui arrive (URL ou formulaire)
+// avant de l'envoyer au model (contrôle à l'entrée)
 import {errorBuilder} from "../helper/errorBuilder.js";
-import {findAllProducts} from "../models/productModel.js";
+import {checkId, checkText, checkOptionalText} from "../helper/checkUtils.js";
+import {PRODUCT_SORTS} from "../constants/dbConstants.js";
+import {
+    findAllProducts,
+    findProductById,
+    saveProduct,
+    updateProduct,
+    deleteProduct,
+} from "../models/productModel.js";
 
-export const getProducts = (univers) => {
-    const AllUnivers = ["INDOOR", "KIDS", "OUTDOOR", "PLANTS", "PETS"]
-    if (univers === undefined) {
-        return findAllProducts(null)
+const ALL_UNIVERS = ["INDOOR", "KIDS", "OUTDOOR", "PLANTS", "PETS"];
 
-    }
-    if (typeof univers !== "string") {
-        throw errorBuilder("Univers inconnu")
-    }
-    const cleanUnivers = univers.trim().toUpperCase()
-    if (!AllUnivers.includes(cleanUnivers)) {
-        throw errorBuilder("Univers inconnu")
-    }
-    return findAllProducts(cleanUnivers)
+// ===========FILTRES DU CATALOGUE=============
+
+// univers : absent → null (pas de filtre) ; sinon il doit être dans la liste
+const cleanUnivers = (univers) => {
+    if (univers === undefined) return null;
+    if (typeof univers !== "string") throw errorBuilder("Univers inconnu.");
+    const clean = univers.trim().toUpperCase();
+    if (!ALL_UNIVERS.includes(clean)) throw errorBuilder("Univers inconnu.");
+    return clean;
 };
 
+// texte libre (matériau, pays, recherche) : absent ou vide → null ; trop long ou pas un texte → 400
+const cleanText = (value, name, max = 60) => {
+    if (value === undefined) return null;
+    if (typeof value !== "string") throw errorBuilder(`${name} invalide.`);
+    const clean = value.trim();
+    if (clean === "") return null;
+    if (clean.length > max) throw errorBuilder(`${name} invalide.`);
+    return clean;
+};
 
+// animaux : "true" ou "1" → 1, "false" ou "0" → 0, absent → null, autre chose → 400
+const cleanPetSafe = (value) => {
+    if (value === undefined) return null;
+    if (value === "true" || value === "1") return 1;
+    if (value === "false" || value === "0") return 0;
+    throw errorBuilder("pet_safe doit valoir true ou false.");
+};
+
+// recherche par nom : % devant et derrière → « contient ce mot » (LIKE)
+const cleanSearch = (value) => {
+    const clean = cleanText(value, "Recherche", 120);
+    return clean === null ? null : `%${clean}%`;
+};
+
+// tri : absent → par nom ; sinon il doit être dans la liste blanche
+const cleanSort = (value) => {
+    if (value === undefined) return "name";
+    if (typeof value !== "string" || !Object.keys(PRODUCT_SORTS).includes(value)) {
+        throw errorBuilder("Tri inconnu.");
+    }
+    return value;
+};
+
+// query = req.query en entier (tout ce qui est après le ? de l'URL)
+export const getProducts = async (query) => {
+    const filters = {
+        universe: cleanUnivers(query.universe),
+        material: cleanText(query.material, "Matériau"),
+        country: cleanText(query.country, "Pays"),
+        petSafe: cleanPetSafe(query.pet_safe),
+        search: cleanSearch(query.search),
+    };
+    return findAllProducts(filters, cleanSort(query.sort));
+};
+
+export const getProductById = async (id) => {
+    const product = await findProductById(checkId(id, "Identifiant du meuble"));
+    if (!product) {
+        throw errorBuilder("Meuble introuvable.", 404);
+    }
+    return product;
+};
+
+// ===========ADMIN : AJOUTER / MODIFIER / SUPPRIMER=============
+
+//vérifie tout le formulaire d'un meuble et renvoie un objet propre
+const checkProduct = (body) => {
+    if (!body) throw errorBuilder("Données du meuble obligatoires.");
+
+    const price = Number(body.price);
+    if (!Number.isFinite(price) || price <= 0 || price > 99999999) {
+        throw errorBuilder("Prix invalide.");
+    }
+    const stock = Number(body.stock);
+    if (!Number.isInteger(stock) || stock < 0) {
+        throw errorBuilder("Stock invalide.");
+    }
+    if (typeof body.pet_safe !== "boolean") {
+        throw errorBuilder("pet_safe doit valoir true ou false.");
+    }
+    const imageUrl = checkText(body.image_url, "Image", 255);
+    if (!imageUrl.startsWith("/images/") && !imageUrl.startsWith("https://")) {
+        throw errorBuilder("Image : adresse invalide.");
+    }
+
+    return {
+        name: checkText(body.name, "Nom", 120),
+        description: checkText(body.description, "Description", 2000),
+        price: Math.round(price * 100) / 100, //2 chiffres après la virgule
+        stock,
+        dimensions: checkOptionalText(body.dimensions, "Dimensions", 60),
+        material: checkText(body.material, "Matériau", 60),
+        country_of_origin: checkText(body.country_of_origin, "Pays", 60),
+        image_url: imageUrl,
+        image_alt: checkText(body.image_alt, "Texte alternatif", 150),
+        pet_safe: body.pet_safe,
+        category_id: checkId(body.category_id, "Pièce"),
+    };
+};
+
+//MySQL refuse une pièce qui n'existe pas (clé étrangère) : on traduit en 400
+const translateDbError = (err) => {
+    if (err.code === "ER_NO_REFERENCED_ROW_2") {
+        return errorBuilder("Pièce inconnue.");
+    }
+    if (err.code === "ER_ROW_IS_REFERENCED_2") {
+        return errorBuilder("Ce meuble est dans une commande : il ne peut pas être supprimé. Mettez son stock à 0.", 409);
+    }
+    return err;
+};
+
+export const createProduct = async (body) => {
+    const product = checkProduct(body);
+    try {
+        const productId = await saveProduct(product);
+        return {product_id: productId, ...product};
+    } catch (err) {
+        throw translateDbError(err);
+    }
+};
+
+export const editProduct = async (id, body) => {
+    const productId = checkId(id, "Identifiant du meuble");
+    const product = checkProduct(body);
+    let updated;
+    try {
+        updated = await updateProduct(productId, product);
+    } catch (err) {
+        throw translateDbError(err);
+    }
+    if (!updated) throw errorBuilder("Meuble introuvable.", 404);
+    return {product_id: productId, ...product};
+};
+
+export const removeProduct = async (id) => {
+    const productId = checkId(id, "Identifiant du meuble");
+    let deleted;
+    try {
+        deleted = await deleteProduct(productId);
+    } catch (err) {
+        throw translateDbError(err);
+    }
+    if (!deleted) throw errorBuilder("Meuble introuvable.", 404);
+};
