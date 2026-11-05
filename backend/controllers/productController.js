@@ -1,16 +1,56 @@
-// J'importe le SERVICE (il va chercher les meubles dans la base).
-
-import {getProducts} from "../services/productService.js";
+//le controller gère le HTTP : il lit la requête, appelle le service, renvoie la réponse
+import {sendError} from "../helper/errorHandler.js";
+import {
+    getProducts,
+    getProductById,
+    createProduct,
+    editProduct,
+    removeProduct,
+} from "../services/productService.js";
 
 export const getAllProducts = async (req, res) => {
     try {
-        const products = await getProducts(req.query.universe) //par defaut 200 ok
-        return res.json(products)
+        const products = await getProducts(req.query); //tous les filtres de l'URL
+        return res.json(products);
     } catch (err) {
-        console.error(err)
-        if (err.statusCode === 400) {
-            return res.status(400).json({error: "Univers inconnu."});
-        }
-        return res.status(500).json({error: "Internal Server Error."})
+        return sendError(res, err);
     }
-}
+};
+
+export const getOneProduct = async (req, res) => {
+    try {
+        const product = await getProductById(req.params.id);
+        return res.json(product);
+    } catch (err) {
+        return sendError(res, err);
+    }
+};
+
+// ===========ADMIN=============
+
+export const addProduct = async (req, res) => {
+    try {
+        const product = await createProduct(req.body);
+        return res.status(201).json({message: "Meuble ajouté.", product});
+    } catch (err) {
+        return sendError(res, err);
+    }
+};
+
+export const modifyProduct = async (req, res) => {
+    try {
+        const product = await editProduct(req.params.id, req.body);
+        return res.json({message: "Meuble modifié.", product});
+    } catch (err) {
+        return sendError(res, err);
+    }
+};
+
+export const deleteOneProduct = async (req, res) => {
+    try {
+        await removeProduct(req.params.id);
+        return res.json({message: "Meuble supprimé."});
+    } catch (err) {
+        return sendError(res, err);
+    }
+};
