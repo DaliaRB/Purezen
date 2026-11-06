@@ -1,3 +1,6 @@
+/* ===== À DIRE À L'ORAL =====
+ * Rôle : renvoyer le journal d'audit à l'administrateur (GET /api/v1/admin/audit).
+ * ===== */
 import {sendError} from "../helper/errorHandler.js";
 import {getAuditLogs} from "../services/auditService.js";
 

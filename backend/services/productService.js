@@ -1,3 +1,10 @@
+/* ===== À DIRE À L'ORAL =====
+ * Couche SERVICE du catalogue : le CONTRÔLE À L'ENTRÉE de tout ce qui arrive de l'URL ou du formulaire admin.
+ * Univers : liste de 5 valeurs autorisées ; texte nettoyé avec trim() et toUpperCase().
+ * Deux protections contre l'injection : la liste blanche ET la requête préparée.
+ * Admin : checkProduct vérifie chaque champ (prix > 0, stock entier, image qui commence par /images/ ou https://).
+ * Les erreurs MySQL de clé étrangère sont traduites : pièce inconnue → 400, meuble déjà commandé → 409.
+ * ===== */
 //service contient la logique métier : il vérifie ce qui arrive (URL ou formulaire)
 // avant de l'envoyer au model (contrôle à l'entrée)
 import {errorBuilder} from "../helper/errorBuilder.js";

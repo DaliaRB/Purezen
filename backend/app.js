@@ -1,3 +1,9 @@
+/* ===== À DIRE À L'ORAL =====
+ * Rôle : configure l'application Express : middlewares de sécurité, lecture du JSON, routes.
+ * Sécurité : helmet (en-têtes HTTP), cors limité à CLIENT_URL avec credentials (cookies).
+ * Toutes les adresses commencent par /api/v1 : on pourra faire une v2 sans casser la v1.
+ * (ce bloc sera remplacé par celui de la version finale : cookies, webhook Stripe, admin)
+ * ===== */
 //preparation des configurations api
 import 'dotenv/config' //charge env
 import express from 'express';

@@ -1,3 +1,9 @@
+/* ===== À DIRE À L'ORAL =====
+ * Controller des meubles : catalogue public + actions de l'admin.
+ * req.query = tout ce qui est après le ? de l'URL ; req.params.id = l'id dans l'adresse ; req.body = le JSON envoyé.
+ * 201 Created après un ajout. Chaque action de l'admin est notée dans le journal MongoDB (logEvent).
+ * logEvent sans await : le journal ne ralentit pas la réponse.
+ * ===== */
 //le controller gère le HTTP : il lit la requête, appelle le service, renvoie la réponse
 import {sendError} from "../helper/errorHandler.js";
 import {

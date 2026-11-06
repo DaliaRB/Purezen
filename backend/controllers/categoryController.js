@@ -1,3 +1,8 @@
+/* ===== À DIRE À L'ORAL =====
+ * Couche CONTROLLER : gère le HTTP. Il lit la requête (req), appelle le service, renvoie la réponse (res).
+ * try/catch : toute erreur est attrapée et passée à sendError → le serveur ne plante jamais à cause d'une requête.
+ * res.json(...) renvoie 200 par défaut.
+ * ===== */
 // J'importe le SERVICE (il va chercher les catégories dans la base).
 import {sendError} from "../helper/errorHandler.js";
 import {getCategories, getCategoryWithProducts} from "../services/categoryService.js";

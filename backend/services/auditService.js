@@ -1,3 +1,10 @@
+/* ===== À DIRE À L'ORAL =====
+ * Rôle : le journal d'audit (qui a fait quoi, quand, depuis quelle IP), stocké dans MongoDB.
+ * Pourquoi NoSQL : chaque événement est un document indépendant, sans jointure, dont le contenu varie ; on écrit souvent, on lit rarement.
+ * Style DÉFENSIF : si MongoDB est arrêté, logEvent note l'erreur dans le terminal mais ne fait pas échouer la connexion de l'utilisateur.
+ * Jamais de mot de passe dans le journal.
+ * Lecture admin : limit entre 1 et 200, type dans une liste fermée ; MongoDB arrêté → 503 (service indisponible).
+ * ===== */
 //journal d'audit : qui a fait quoi, quand, depuis quelle adresse IP
 import {errorBuilder} from "../helper/errorBuilder.js";
 import {insertAuditLog, findLastAuditLogs} from "../models/auditModel.js";
