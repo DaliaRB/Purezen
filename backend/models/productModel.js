@@ -1,3 +1,9 @@
+/* ===== À DIRE À L'ORAL =====
+ * Couche MODEL des meubles. Les valeurs arrivent déjà vérifiées par le service.
+ * Chaque filtre est envoyé 2 fois car chaque ligne du WHERE contient 2 « ? ».
+ * Le tri est ajouté depuis la liste blanche PRODUCT_SORTS : jamais une valeur tapée par l'utilisateur.
+ * lockProduct / decreaseStock reçoivent la CONNEXION de la transaction (comme saveBook du formateur).
+ * ===== */
 //la couche qui parle à la base : elle envoie la requête SQL et renvoie les lignes
 import db from "../config/database.js";
 import {

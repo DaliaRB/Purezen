@@ -1,3 +1,8 @@
+/* ===== À DIRE À L'ORAL =====
+ * Couche SERVICE : la logique métier, entre le controller et le model.
+ * getCategoryWithProducts : vérifie l'id, cherche la pièce (404 si absente), puis ses meubles.
+ * Une pièce sans meuble renvoie products: [] → le front affiche « Cette pièce arrive bientôt ».
+ * ===== */
 //service contient la logique métier : vérifier, calculer,
 // transformer les données avant de les donner au controller.
 import {errorBuilder} from "../helper/errorBuilder.js";

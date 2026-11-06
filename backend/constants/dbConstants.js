@@ -1,3 +1,11 @@
+/* ===== À DIRE À L'ORAL =====
+ * Rôle : toutes les requêtes SQL au même endroit, comme dans le projet du formateur.
+ * Sécurité : chaque valeur venant de l'utilisateur passe par un « ? » (requête préparée) → pas d'injection SQL.
+ * Filtres : WHERE (? IS NULL OR colonne = ?) → si on envoie null, la ligne laisse tout passer (filtre « éteint »).
+ * Tri : on ne peut pas mettre de ? dans ORDER BY → liste blanche PRODUCT_SORTS.
+ * Colonnes choisies une par une (pas de SELECT *) : le hash du mot de passe ne sort jamais par erreur.
+ * FOR UPDATE : verrouille la ligne pendant la transaction de commande.
+ * ===== */
 //carnet des requêtes SQL de l'API (comme le projet du prof)
 // les valeurs qui viennent de l'utilisateur passent TOUJOURS par des ? (requêtes préparées)
 

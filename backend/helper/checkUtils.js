@@ -1,3 +1,7 @@
+/* ===== À DIRE À L'ORAL =====
+ * Rôle : petits outils de vérification réutilisés par les services : identifiant entier positif, texte obligatoire, texte facultatif.
+ * On vérifie le TYPE (typeof) : une valeur envoyée deux fois dans l'URL arrive sous forme de tableau → 400 au lieu d'un plantage.
+ * ===== */
 //petits outils de vérification utilisés par les services (contrôle à l'entrée)
 import {errorBuilder} from "./errorBuilder.js";
 

@@ -1,3 +1,8 @@
+/* ===== À DIRE À L'ORAL =====
+ * Rôle : ouvre UNE connexion à MongoDB au premier besoin, puis la réutilise.
+ * serverSelectionTimeoutMS: 2000 → si MongoDB est arrêté, on abandonne vite au lieu de bloquer 30 s.
+ * La base vient de MONGO_URI (purezen_audit), avec le compte purezen_logs (lecture/écriture sur cette base seulement).
+ * ===== */
 //connexion à MongoDB (journal d'audit), ouverte une seule fois puis réutilisée
 import {MongoClient} from "mongodb";
 
