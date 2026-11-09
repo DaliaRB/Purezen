@@ -16,9 +16,9 @@ import categoryRoutes from "./routes/categoryRoutes.js";
 import productRoutes from "./routes/productRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
-//étape 4 : import orderRoutes from "./routes/orderRoutes.js";
-//étape 5 : import adminRoutes from "./routes/adminRoutes.js";
-//étape 4 : import webhookRoutes from "./routes/webhookRoutes.js";
+import orderRoutes from "./routes/orderRoutes.js";
+//étape 5 (à décommenter) : import adminRoutes from "./routes/adminRoutes.js";
+import webhookRoutes from "./routes/webhookRoutes.js";
 
 const app = express(); // cree app
 
@@ -27,7 +27,7 @@ app.use(cors({origin: process.env.CLIENT_URL, credentials: true}));
 //seul le front (CLIENT_URL) peut appeler l'API et envoyer ses cookies
 
 //le webhook Stripe AVANT express.json : il a besoin du corps brut pour vérifier la signature
-//étape 4  : app.use("/api/v1/webhooks", webhookRoutes);
+app.use("/api/v1/webhooks", webhookRoutes);
 
 app.use(express.json({limit: "10kb"})); //lit le JSON et le met dans req.body (10 ko maximum)
 app.use(cookieParser()); //lit les cookies et les met dans req.cookies
@@ -37,8 +37,8 @@ app.use("/api/v1/categories", categoryRoutes);
 app.use("/api/v1/products", productRoutes);
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/users", userRoutes);
-//étape 4 : app.use("/api/v1/orders", orderRoutes);
-//étape 5 : app.use("/api/v1/admin", adminRoutes);
+app.use("/api/v1/orders", orderRoutes);
+//étape 5 (à décommenter) : app.use("/api/v1/admin", adminRoutes);
 
 app.get('/api/v1/health', (req, res) => {
     res.json({status: 'ok'})
