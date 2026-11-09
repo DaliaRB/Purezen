@@ -13,6 +13,7 @@ import {
     editProduct,
     removeProduct,
 } from "../services/productService.js";
+import {logEvent} from "../services/auditService.js";
 
 export const getAllProducts = async (req, res) => {
     try {
@@ -37,6 +38,7 @@ export const getOneProduct = async (req, res) => {
 export const addProduct = async (req, res) => {
     try {
         const product = await createProduct(req.body);
+        logEvent("PRODUCT_CREATED", {email: req.user.email, ip: req.ip, details: {product_id: product.product_id, name: product.name}});
         return res.status(201).json({message: "Meuble ajouté.", product});
     } catch (err) {
         return sendError(res, err);
@@ -46,6 +48,7 @@ export const addProduct = async (req, res) => {
 export const modifyProduct = async (req, res) => {
     try {
         const product = await editProduct(req.params.id, req.body);
+        logEvent("PRODUCT_UPDATED", {email: req.user.email, ip: req.ip, details: {product_id: product.product_id}});
         return res.json({message: "Meuble modifié.", product});
     } catch (err) {
         return sendError(res, err);
@@ -55,6 +58,7 @@ export const modifyProduct = async (req, res) => {
 export const deleteOneProduct = async (req, res) => {
     try {
         await removeProduct(req.params.id);
+        logEvent("PRODUCT_DELETED", {email: req.user.email, ip: req.ip, details: {product_id: Number(req.params.id)}});
         return res.json({message: "Meuble supprimé."});
     } catch (err) {
         return sendError(res, err);
