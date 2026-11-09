@@ -12,7 +12,9 @@
   "scripts": {
     "dev": "nodemon index.js",
     "start": "node index.js",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test": "cross-env NODE_OPTIONS=--experimental-vm-modules jest",
+    "test:coverage": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --coverage"
   },
   "dependencies": {
     "bcrypt": "6.0.0",
@@ -29,8 +31,12 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@jest/globals": "30.5.1",
+    "cross-env": "10.1.0",
     "eslint": "^10.12.0",
     "globals": "^17.13.0",
-    "nodemon": "^3.1.14"
+    "jest": "30.5.1",
+    "nodemon": "^3.1.14",
+    "supertest": "7.2.2"
   }
 }
