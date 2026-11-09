@@ -1,37 +1,270 @@
-//carnet de question pour sql, left join garde les piece vide ,
-// on range en goup by par piles et dans chaque compte les meuble
-// si ca vaut zero 'bientot ' apparaitra
-//on trie par unniver et apres par order d' affachichage
-// C. obligatoir car il exisiste aussi dans products
-export const FIND_ALL_CATEGORIES=`
-   SELECT c.category_id,
-          c.name,
-          c.universe,
-          c.display_order,
-          COUNT(p.product_id) AS product_count
-   FROM categories AS c
-    LEFT JOIN products AS p ON p.category_id = c.category_id
-   GROUP BY c.category_id, c.name, c.universe, c.display_order
-   ORDER BY c.universe, c.display_order
+/* ===== À DIRE À L'ORAL =====
+ * Rôle : toutes les requêtes SQL au même endroit, comme dans le projet du formateur.
+ * Sécurité : chaque valeur venant de l'utilisateur passe par un « ? » (requête préparée) → pas d'injection SQL.
+ * Filtres : WHERE (? IS NULL OR colonne = ?) → si on envoie null, la ligne laisse tout passer (filtre « éteint »).
+ * Tri : on ne peut pas mettre de ? dans ORDER BY → liste blanche PRODUCT_SORTS.
+ * Colonnes choisies une par une (pas de SELECT *) : le hash du mot de passe ne sort jamais par erreur.
+ * FOR UPDATE : verrouille la ligne pendant la transaction de commande.
+ * ===== */
+//carnet des requêtes SQL de l'API (comme le projet du prof)
+// les valeurs qui viennent de l'utilisateur passent TOUJOURS par des ? (requêtes préparées)
+
+//===========CATEGORIES==============
+
+//left join garde les pièces vides ; on compte les meubles de chaque pièce
+// si ça vaut zéro, le front affichera « bientôt »
+export const FIND_ALL_CATEGORIES = `
+    SELECT c.category_id,
+           c.name,
+           c.universe,
+           c.display_order,
+           COUNT(p.product_id) AS product_count
+    FROM categories AS c
+             LEFT JOIN products AS p ON p.category_id = c.category_id
+    GROUP BY c.category_id, c.name, c.universe, c.display_order
+    ORDER BY c.universe, c.display_order
 `;
 
-//prend les colonnes utiles pour la grille du catalogue dans la table produit ajouter le nom des pieces dans son univer ,
-// joindre les categories sans left car meuble forcement a une piece, on na mis fk, trier par nom,
+export const FIND_CATEGORY_BY_ID = `
+    SELECT category_id, name, universe, display_order
+    FROM categories
+    WHERE category_id = ?
+`;
 
-export const FIND_ALL_PRODUCTS =`
+//===========PRODUCTS==============
+
+//colonnes utiles pour la grille du catalogue + nom de la pièce et univers
+// chaque filtre peut être « éteint » : si on envoie null, ? IS NULL est vrai et la ligne laisse tout passer
+// chaque ligne a 2 ? : on envoie chaque valeur 2 fois
+export const FIND_ALL_PRODUCTS = `
     SELECT p.product_id,
-        p.name,
-        p.price,
-        p.stock,
-        p.material,
-        p.country_of_origin,
-        p.image_url,
-        p.image_alt,
-        p.pet_safe,
-        c.name AS category_name,c.universe
-    FROM products AS p 
-    JOIN categories AS c ON c.category_id = p.category_id
+           p.name,
+           p.price,
+           p.stock,
+           p.material,
+           p.country_of_origin,
+           p.image_url,
+           p.image_alt,
+           p.pet_safe,
+           p.category_id,
+           c.name AS category_name,
+           c.universe
+    FROM products AS p
+             JOIN categories AS c ON c.category_id = p.category_id
     WHERE (? IS NULL OR c.universe = ?)
-    ORDER BY p.name
-    
+      AND (? IS NULL OR p.material = ?)
+      AND (? IS NULL OR p.country_of_origin = ?)
+      AND (? IS NULL OR p.pet_safe = ?)
+      AND (? IS NULL OR p.name LIKE ?)
+`;
+
+//le tri : on ne peut pas mettre de ? dans ORDER BY,
+// alors on choisit dans une liste fermée (liste blanche) : rien d'autre ne peut être ajouté à la requête
+export const PRODUCT_SORTS = {
+    name: "ORDER BY p.name",
+    price_asc: "ORDER BY p.price ASC, p.name",
+    price_desc: "ORDER BY p.price DESC, p.name",
+};
+
+//fiche produit : toutes les infos d'un meuble
+export const FIND_PRODUCT_BY_ID = `
+    SELECT p.product_id,
+           p.name,
+           p.description,
+           p.price,
+           p.stock,
+           p.dimensions,
+           p.material,
+           p.country_of_origin,
+           p.image_url,
+           p.image_alt,
+           p.pet_safe,
+           p.category_id,
+           c.name AS category_name,
+           c.universe
+    FROM products AS p
+             JOIN categories AS c ON c.category_id = p.category_id
+    WHERE p.product_id = ?
+`;
+
+//page pièce : les meubles d'une pièce
+export const FIND_PRODUCTS_BY_CATEGORY = `
+    SELECT product_id,
+           name,
+           price,
+           stock,
+           material,
+           country_of_origin,
+           image_url,
+           image_alt,
+           pet_safe
+    FROM products
+    WHERE category_id = ?
+    ORDER BY name
+`;
+
+//admin : ajouter, modifier, supprimer un meuble
+export const INSERT_PRODUCT = `
+    INSERT INTO products (name, description, price, stock, dimensions, material,
+                          country_of_origin, image_url, image_alt, pet_safe, category_id)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+`;
+
+export const UPDATE_PRODUCT = `
+    UPDATE products
+    SET name = ?,
+        description = ?,
+        price = ?,
+        stock = ?,
+        dimensions = ?,
+        material = ?,
+        country_of_origin = ?,
+        image_url = ?,
+        image_alt = ?,
+        pet_safe = ?,
+        category_id = ?
+    WHERE product_id = ?
+`;
+
+export const DELETE_PRODUCT = `
+    DELETE
+    FROM products
+    WHERE product_id = ?
+`;
+
+//commande : FOR UPDATE verrouille la ligne du meuble jusqu'à la fin de la transaction
+// (deux clients ne peuvent pas acheter le dernier exemplaire en même temps)
+export const LOCK_PRODUCT = `
+    SELECT product_id, name, price, stock
+    FROM products
+    WHERE product_id = ?
+        FOR UPDATE
+`;
+
+export const DECREASE_STOCK = `
+    UPDATE products
+    SET stock = stock - ?
+    WHERE product_id = ?
+`;
+
+export const INCREASE_STOCK = `
+    UPDATE products
+    SET stock = stock + ?
+    WHERE product_id = ?
+`;
+
+//===========USERS==============
+
+//le hash du mot de passe n'est lu QUE pour la connexion
+export const FIND_USER_BY_EMAIL = `
+    SELECT user_id, last_name, first_name, email, password_hash, role, is_active
+    FROM users
+    WHERE email = ?
+    LIMIT 1
+`;
+
+//ici pas de password_hash : cette requête sert à savoir qui est connecté
+export const FIND_USER_BY_ID = `
+    SELECT user_id, last_name, first_name, email, role, is_active
+    FROM users
+    WHERE user_id = ?
+    LIMIT 1
+`;
+
+//role n'est pas envoyé : la base met CUSTOMER par défaut (personne ne peut s'inscrire ADMIN)
+export const INSERT_USER = `
+    INSERT INTO users (last_name, first_name, email, password_hash)
+    VALUES (?, ?, ?, ?)
+`;
+
+//RGPD : les commandes restent, mais user_id passe à NULL (ON DELETE SET NULL)
+export const DELETE_USER = `
+    DELETE
+    FROM users
+    WHERE user_id = ?
+`;
+
+export const FIND_ALL_USERS = `
+    SELECT user_id, last_name, first_name, email, role, is_active, created_at
+    FROM users
+    ORDER BY created_at DESC
+`;
+
+export const UPDATE_IS_ACTIVE = `
+    UPDATE users
+    SET is_active = ?
+    WHERE user_id = ?
+`;
+
+//===========ORDERS==============
+
+export const INSERT_ORDER = `
+    INSERT INTO orders (order_number, total, shipping_address, user_id)
+    VALUES (?, ?, ?, ?)
+`;
+
+export const INSERT_ORDER_ITEM = `
+    INSERT INTO order_items (order_id, product_id, quantity, unit_price)
+    VALUES (?, ?, ?, ?)
+`;
+
+export const UPDATE_ORDER_SESSION = `
+    UPDATE orders
+    SET stripe_session_id = ?
+    WHERE order_id = ?
+`;
+
+//Stripe confirme le paiement : on ne passe en PAID qu'une commande encore en attente
+export const MARK_ORDER_PAID = `
+    UPDATE orders
+    SET status = 'PAID',
+        paid_at = NOW(),
+        stripe_payment_intent_id = ?
+    WHERE stripe_session_id = ?
+      AND status = 'PENDING_PAYMENT'
+`;
+
+export const LOCK_PENDING_ORDER_BY_SESSION = `
+    SELECT order_id
+    FROM orders
+    WHERE stripe_session_id = ?
+      AND status = 'PENDING_PAYMENT'
+        FOR UPDATE
+`;
+
+export const UPDATE_ORDER_STATUS = `
+    UPDATE orders
+    SET status = ?
+    WHERE order_id = ?
+`;
+
+export const FIND_ORDER_ITEMS = `
+    SELECT oi.product_id, p.name, oi.quantity, oi.unit_price
+    FROM order_items AS oi
+             JOIN products AS p ON p.product_id = oi.product_id
+    WHERE oi.order_id = ?
+`;
+
+//« mes commandes » : seulement celles de la personne connectée
+export const FIND_ORDERS_BY_USER = `
+    SELECT order_id, order_number, ordered_at, status, total
+    FROM orders
+    WHERE user_id = ?
+    ORDER BY ordered_at DESC
+`;
+
+//AND user_id = ? : un client ne peut pas lire la commande d'un autre en changeant l'id dans l'URL
+export const FIND_ORDER_BY_ID_FOR_USER = `
+    SELECT order_id, order_number, ordered_at, status, total, shipping_address, paid_at
+    FROM orders
+    WHERE order_id = ?
+      AND user_id = ?
+`;
+
+//admin : toutes les commandes (LEFT JOIN : une commande d'un compte supprimé n'a plus d'utilisateur)
+export const FIND_ALL_ORDERS = `
+    SELECT o.order_id, o.order_number, o.ordered_at, o.status, o.total, u.email
+    FROM orders AS o
+             LEFT JOIN users AS u ON u.user_id = o.user_id
+    ORDER BY o.ordered_at DESC
 `;

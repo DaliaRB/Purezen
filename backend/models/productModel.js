@@ -1,9 +1,80 @@
-//la couche qui parle à la base.
-// Il envoie la requête SQL et renvoie les lignes
+/* ===== À DIRE À L'ORAL =====
+ * Couche MODEL des meubles. Les valeurs arrivent déjà vérifiées par le service.
+ * Chaque filtre est envoyé 2 fois car chaque ligne du WHERE contient 2 « ? ».
+ * Le tri est ajouté depuis la liste blanche PRODUCT_SORTS : jamais une valeur tapée par l'utilisateur.
+ * lockProduct / decreaseStock reçoivent la CONNEXION de la transaction (comme saveBook du formateur).
+ * ===== */
+//la couche qui parle à la base : elle envoie la requête SQL et renvoie les lignes
 import db from "../config/database.js";
-import {FIND_ALL_PRODUCTS} from "../constants/dbConstants.js";
+import {
+    FIND_ALL_PRODUCTS,
+    PRODUCT_SORTS,
+    FIND_PRODUCT_BY_ID,
+    FIND_PRODUCTS_BY_CATEGORY,
+    INSERT_PRODUCT,
+    UPDATE_PRODUCT,
+    DELETE_PRODUCT,
+    LOCK_PRODUCT,
+    DECREASE_STOCK,
+    INCREASE_STOCK,
+} from "../constants/dbConstants.js";
 
-export const findAllProducts = async (univers)=>{
-    const [results] = await db.query(FIND_ALL_PRODUCTS,[univers,univers]);
+// filters = { universe, material, country, petSafe, search } (déjà vérifiés par le service)
+// sort = "name", "price_asc" ou "price_desc" (déjà vérifié par le service)
+export const findAllProducts = async (filters, sort) => {
+    const {universe, material, country, petSafe, search} = filters;
+    const sql = FIND_ALL_PRODUCTS + PRODUCT_SORTS[sort]; //le tri vient de la liste blanche
+    const [results] = await db.query(sql, [
+        universe, universe,
+        material, material,
+        country, country,
+        petSafe, petSafe,
+        search, search,
+    ]);
     return results;
+};
+
+export const findProductById = async (productId) => {
+    const [results] = await db.query(FIND_PRODUCT_BY_ID, [productId]);
+    return results[0];
+};
+
+export const findProductsByCategory = async (categoryId) => {
+    const [results] = await db.query(FIND_PRODUCTS_BY_CATEGORY, [categoryId]);
+    return results;
+};
+
+//p = meuble déjà vérifié par le service ; l'ordre suit les ? de la requête
+const productValues = (p) => [
+    p.name, p.description, p.price, p.stock, p.dimensions, p.material,
+    p.country_of_origin, p.image_url, p.image_alt, p.pet_safe, p.category_id,
+];
+
+export const saveProduct = async (product) => {
+    const [result] = await db.query(INSERT_PRODUCT, productValues(product));
+    return result.insertId; //l'id créé par AUTO_INCREMENT
+};
+
+export const updateProduct = async (productId, product) => {
+    const [result] = await db.query(UPDATE_PRODUCT, [...productValues(product), productId]);
+    return result.affectedRows > 0; //false si l'id n'existe pas
+};
+
+export const deleteProduct = async (productId) => {
+    const [result] = await db.query(DELETE_PRODUCT, [productId]);
+    return result.affectedRows > 0;
+};
+
+//fonctions de la commande : elles reçoivent la connexion de la transaction (comme saveBook du prof)
+export const lockProduct = async (connection, productId) => {
+    const [results] = await connection.query(LOCK_PRODUCT, [productId]);
+    return results[0];
+};
+
+export const decreaseStock = async (connection, productId, quantity) => {
+    await connection.query(DECREASE_STOCK, [quantity, productId]);
+};
+
+export const increaseStock = async (connection, productId, quantity) => {
+    await connection.query(INCREASE_STOCK, [quantity, productId]);
 };

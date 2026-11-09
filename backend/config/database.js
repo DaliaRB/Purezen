@@ -1,3 +1,9 @@
+/* ===== À DIRE À L'ORAL =====
+ * Rôle : crée un POOL de connexions MySQL (mysql2/promise), partagé par tous les models.
+ * Pourquoi un pool : quelques connexions restent ouvertes et sont prêtées à chaque requête → plus rapide, plusieurs clients à la fois.
+ * Sécurité : aucun identifiant dans le code, tout vient du .env (absent de GitHub) ; compte purezen_api avec 4 droits seulement.
+ * charset utf8mb4 : les accents (Entrée, Shokudō) sont bien enregistrés.
+ * ===== */
 //connecte API avec pool mysql, groupe de connexion
 import mysql from "mysql2/promise";
 const db_config ={
