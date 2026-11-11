@@ -1,0 +1,15 @@
+/* ===== À DIRE À L'ORAL =====
+ * Page 404 : toute adresse inconnue (route « * ») arrive ici.
+ * ===== */
+
+import { Link} from "react-router-dom";
+import {CLIENT_PATHS} from "../routes/path.js";
+
+const NotFound = () =>(
+    <div className="empty">
+        <title>Page introuvable · Pure Zen</title>
+        <h1>Page introuvable</h1>
+        <Link to={CLIENT_PATHS.home} className="button">Retour à l’accueil</Link>
+    </div>
+);
+export default NotFound;

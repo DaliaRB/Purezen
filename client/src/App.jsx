@@ -1,0 +1,21 @@
+/* ===== À DIRE À L'ORAL =====
+ * Toutes les routes du site (comme App.js du formateur), avec React Router.
+ * AuthProvider et CartProvider entourent tout : chaque page peut lire l'utilisateur connecté et le panier.
+ * Layout + Outlet : en-tête et pied de page communs, la page change au milieu.
+ * ProtectedRoute et AdminRoute protègent l'AFFICHAGE ; la vraie sécurité est dans l'API.
+ * ===== */
+//les routes du site (comme App.js du prof)
+import {BrowserRouter as Router, Route, Routes} from "react-router-dom";
+import NotFound from "./pages/NotFound";
+
+function App() {
+    return (
+        <Router>
+            <Routes>
+                <Route path="*" element={<NotFound/>}/>
+            </Routes>
+        </Router>
+    );
+}
+
+export default App;

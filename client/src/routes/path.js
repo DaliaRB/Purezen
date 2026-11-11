@@ -1,0 +1,24 @@
+/* ===== À DIRE À L'ORAL =====
+ * Toutes les adresses du site au même endroit (comme le formateur) : si une adresse change, on la change une seule fois.
+ * Une seule route /pieces/:id pour les 15 pièces.
+ * ===== */
+//comme le prof : toutes les adresses du site au même endroit
+export const CLIENT_PATHS = {
+    home: "/",
+    catalogue: "/catalogue",
+    room: "/pieces/:id",
+    product: "/produits/:id",
+    cart: "/panier",
+    orderSuccess: "/commande/merci",
+    login: "/connexion",
+    register: "/inscription",
+    myOrders: "/compte/commandes",
+    admin: "/admin",
+    legal: "/mentions-legales",
+    privacy: "/confidentialite",
+    terms: "/cgv",
+};
+
+//construit une adresse avec un id : roomPath(3) → "/pieces/3"
+export const roomPath = (id) => `/pieces/${id}`;
+export const productPath = (id) => `/produits/${id}`;
