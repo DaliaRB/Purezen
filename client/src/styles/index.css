@@ -70,7 +70,7 @@ main:focus { outline: none; }
 .header__logo img { border-radius: 50%; }
 .header__brand { white-space: nowrap; text-align: center; text-decoration: none; color: var(--noyer); }
 .header__name { display: block; font: 500 1.25rem/1 var(--titre); letter-spacing: .3em; text-transform: uppercase; margin-right: -.3em; }
-.header__tagline { display: block; font-size: .6rem; letter-spacing: .25em; text-transform: uppercase; color: var(--taupe); margin-top: 4px; }
+.header__tagline { display: block; font-size: .7rem; /* 11 px minimum, même sur mobile (WAVE : texte très petit) */ letter-spacing: .25em; text-transform: uppercase; color: var(--taupe); margin-top: 4px; }
 .header__burger { min-width: 44px; min-height: 44px; display: grid; place-items: center; background: none; border: 0; cursor: pointer; color: var(--noyer); }
 .header__search { display: none; }
 .header__account { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 4px; text-decoration: none; color: var(--noyer); font-size: .75rem; letter-spacing: .15em; text-transform: uppercase; }
@@ -79,7 +79,7 @@ main:focus { outline: none; }
 .header__logout { display: none; place-items: center; min-width: 44px; min-height: 44px; background: none; border: 0; cursor: pointer; color: var(--taupe); }
 .header__logout:hover { color: var(--noyer); }
 .header__cart { position: relative; display: grid; place-items: center; min-width: 44px; min-height: 44px; color: var(--noyer); }
-.header__cart .badge-count { position: absolute; top: 4px; right: 2px; min-width: 18px; height: 18px; font-size: .65rem; }
+.header__cart .badge-count { position: absolute; top: 2px; right: 0; min-width: 20px; height: 20px; font-size: .75rem; }
 .nav { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; padding: 8px 16px 16px; background: var(--lin); border-bottom: 1px solid var(--calcaire); }
 .nav--open { display: flex; }
 .nav a, .nav__rooms > button { color: var(--noyer); text-decoration: none; font: 400 .75rem var(--texte); letter-spacing: .15em; text-transform: uppercase;
@@ -115,14 +115,14 @@ main:focus { outline: none; }
 .why__title { font-weight: 400; font-size: clamp(1.5rem, 3.5vw, 2.25rem); max-width: 860px; margin: 8px auto 0; }
 .promises { display: grid; gap: 40px; }
 .promises .arch { aspect-ratio: 368 / 400; }
-.num { font: 400 2.25rem/1.1 var(--titre); color: var(--taupe); margin: 20px 0 8px; }
+.num { display: block; font: 400 2.25rem/1.1 var(--titre); color: var(--taupe); margin: 20px 0 8px; }
 .promises h3 { font-size: 1.4rem; margin-bottom: .4em; }
 .rooms { padding: 72px 0; }
 .rooms h2 { font-weight: 400; font-size: clamp(1.8rem, 3.5vw, 2.25rem); margin-bottom: 32px; }
 .universes { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
 .universes a { display: grid; gap: 6px; text-decoration: none; color: var(--noyer); }
 .universes .arch { aspect-ratio: 220 / 297; margin-bottom: 4px; }
-.universes__title { font: 500 1.4rem/1.2 var(--titre); }
+.universes__title { font: 500 1.4rem/1.2 var(--titre); margin: 0; }
 .universes__text { font-size: .8rem; color: var(--taupe); }
 .ritual { background: var(--chene); color: var(--lin); padding: 72px 0; }
 .ritual__inner { display: grid; gap: 40px; align-items: center; }
@@ -190,8 +190,8 @@ select, input, textarea { min-height: 44px; padding: 8px 12px; border: 1px solid
 .footer { background: var(--papier); padding: 56px 16px 32px; font-size: .85rem; }
 .footer__cols { max-width: 1200px; margin: 0 auto; display: grid; gap: 32px; }
 .footer__brand img { width: 80px; height: 80px; border-radius: 50%; margin: 0 0 12px 42px; }
-.footer__name { font: 500 1.4rem/1 var(--titre); letter-spacing: .3em; text-transform: uppercase; margin: 0; }
-.footer__tagline { font-size: .65rem; letter-spacing: .25em; text-transform: uppercase; color: var(--taupe); margin: 6px 0 16px; }
+.footer__name { display: block; font: 500 1.4rem/1 var(--titre); letter-spacing: .3em; text-transform: uppercase; margin: 0; }
+.footer__tagline { display: block; font-size: .75rem; letter-spacing: .25em; text-transform: uppercase; color: var(--taupe); margin: 6px 0 16px; }
 .footer__sign { color: var(--taupe); max-width: 24em; margin: 0; }
 .footer nav { display: grid; gap: 10px; align-content: start; }
 .footer nav a { text-decoration: none; color: var(--taupe); }
@@ -243,4 +243,12 @@ select, input, textarea { min-height: 44px; padding: 8px 12px; border: 1px solid
     .filters { display: grid; }
     .filters-toggle { display: none; }
     .grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* petit ordinateur (1024 à 1279 px) : l'en-tête en 3 zones manque de place → recherche plus courte, « Mon compte » en icône seule */
+@media (min-width: 1024px) and (max-width: 1279px) {
+    .header__bar { padding: 18px 32px; }
+    .header__search { width: 170px; }
+    .header__account span { display: none; }
+    .header__right { gap: 8px; }
 }

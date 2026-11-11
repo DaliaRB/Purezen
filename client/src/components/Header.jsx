@@ -63,9 +63,8 @@ const Header = () => {
                         <span className="sr-only">Menu</span>
                         <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" strokeWidth="1.5"/></svg>
                     </button>
-                    <Link to={CLIENT_PATHS.home} className="header__logo" onClick={closeMenus}>
-                        <img src="/images/logo/pure-zen-rond.png" alt="Pure Zen, accueil" width="44" height="44"/>
-                    </Link>
+                    {/*le logo est décoratif : le lien vers l’accueil est le nom « PURE ZEN » au centre (WAVE : pas deux liens côte à côte vers la même page)*/}
+                    <span className="header__logo"><img src="/images/logo/pure-zen-rond.png" alt="" width="44" height="44"/></span>
                     <nav id="menu-principal" className={`nav ${menuOpen ? "nav--open" : ""}`} aria-label="Menu principal">
                         <NavLink to={CLIENT_PATHS.home} end onClick={closeMenus}>Accueil</NavLink>
                         <NavLink to={CLIENT_PATHS.catalogue} onClick={closeMenus}>Catalogue</NavLink>
@@ -101,7 +100,7 @@ const Header = () => {
                 </div>
 
                 {/*au centre : le nom du site, comme dans le Figma*/}
-                <Link to={CLIENT_PATHS.home} className="header__brand" onClick={closeMenus} aria-hidden="true" tabIndex={-1}>
+                <Link to={CLIENT_PATHS.home} className="header__brand" onClick={closeMenus} aria-label="Pure Zen, retour à l’accueil">
                     <span className="header__name">Pure Zen</span>
                     <span className="header__tagline">A Japandi lifestyle</span>
                 </Link>
