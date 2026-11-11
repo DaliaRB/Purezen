@@ -22,6 +22,7 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import MyOrders from "./pages/MyOrders";
 import Admin from "./pages/Admin";
+import {LegalNotice, Privacy, Terms} from "./pages/Legal";
 import NotFound from "./pages/NotFound";
 
 function App() {
@@ -44,6 +45,9 @@ function App() {
                                    element={<ProtectedRoute><MyOrders/></ProtectedRoute>}/>
                             <Route path={CLIENT_PATHS.admin}
                                    element={<AdminRoute><Admin/></AdminRoute>}/>
+                            <Route path={CLIENT_PATHS.legal} element={<LegalNotice/>}/>
+                            <Route path={CLIENT_PATHS.privacy} element={<Privacy/>}/>
+                            <Route path={CLIENT_PATHS.terms} element={<Terms/>}/>
                             <Route path="*" element={<NotFound/>}/>
                         </Route>
                     </Routes>
