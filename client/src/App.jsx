@@ -11,6 +11,7 @@ import {CartProvider} from "./context/CartContext";
 import {CLIENT_PATHS} from "./routes/path";
 import Layout from "./components/Layout";
 import ProtectedRoute from "./components/ProtectedRoute";
+import AdminRoute from "./components/AdminRoute";
 import Home from "./pages/Home";
 import Catalogue from "./pages/Catalogue";
 import Room from "./pages/Room";
@@ -20,6 +21,7 @@ import OrderSuccess from "./pages/OrderSuccess";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import MyOrders from "./pages/MyOrders";
+import Admin from "./pages/Admin";
 import NotFound from "./pages/NotFound";
 
 function App() {
@@ -40,6 +42,8 @@ function App() {
                                    element={<ProtectedRoute><OrderSuccess/></ProtectedRoute>}/>
                             <Route path={CLIENT_PATHS.myOrders}
                                    element={<ProtectedRoute><MyOrders/></ProtectedRoute>}/>
+                            <Route path={CLIENT_PATHS.admin}
+                                   element={<AdminRoute><Admin/></AdminRoute>}/>
                             <Route path="*" element={<NotFound/>}/>
                         </Route>
                     </Routes>
