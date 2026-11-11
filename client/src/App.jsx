@@ -15,6 +15,8 @@ import Home from "./pages/Home";
 import Catalogue from "./pages/Catalogue";
 import Room from "./pages/Room";
 import Product from "./pages/Product";
+import Cart from "./pages/Cart";
+import OrderSuccess from "./pages/OrderSuccess";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import MyOrders from "./pages/MyOrders";
@@ -31,8 +33,11 @@ function App() {
                             <Route path={CLIENT_PATHS.catalogue} element={<Catalogue/>}/>
                             <Route path={CLIENT_PATHS.room} element={<Room/>}/>
                             <Route path={CLIENT_PATHS.product} element={<Product/>}/>
+                            <Route path={CLIENT_PATHS.cart} element={<Cart/>}/>
                             <Route path={CLIENT_PATHS.login} element={<Login/>}/>
                             <Route path={CLIENT_PATHS.register} element={<Register/>}/>
+                            <Route path={CLIENT_PATHS.orderSuccess}
+                                   element={<ProtectedRoute><OrderSuccess/></ProtectedRoute>}/>
                             <Route path={CLIENT_PATHS.myOrders}
                                    element={<ProtectedRoute><MyOrders/></ProtectedRoute>}/>
                             <Route path="*" element={<NotFound/>}/>
