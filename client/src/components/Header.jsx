@@ -116,7 +116,7 @@ const Header = () => {
                     </form>
                     {isAuthenticated ? (
                         <>
-                            <Link to={CLIENT_PATHS.myOrders} className="header__account" onClick={closeMenus}>
+                            <Link to={CLIENT_PATHS.myOrders} className="header__account" onClick={closeMenus} aria-label={`Mon compte (${user.first_name})`}>
                                 <UserIcon/><span>Mon compte</span><span className="sr-only"> de {user.first_name}</span>
                             </Link>
                             <button type="button" className="header__logout" onClick={handleLogout} title="Déconnexion">
@@ -125,7 +125,7 @@ const Header = () => {
                             </button>
                         </>
                     ) : (
-                        <Link to={CLIENT_PATHS.login} className="header__account" onClick={closeMenus}>
+                        <Link to={CLIENT_PATHS.login} className="header__account" onClick={closeMenus} aria-label="Mon compte">
                             <UserIcon/><span>Mon compte</span>
                         </Link>
                     )}
