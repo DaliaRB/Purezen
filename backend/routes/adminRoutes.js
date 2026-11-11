@@ -1,7 +1,8 @@
-/* ===== Reppel =====
- * Toutes les routes de l'administrateur au même endroit.
- * router.use(authenticate, authorizeRoles("ADMIN")) : UNE ligne protège toutes les routes en dessous → impossible d'en oublier une.
- * Sans cookie → 401 ; connecté en client → 403 (testé avec Jest et Postman).
+/* ===== À DIRE À L’ORAL =====
+ * Toutes les routes de l’administration.
+ * Une seule ligne, router.use(authenticate, authorizeRoles("ADMIN")), protège toutes celles qui suivent : impossible d’en oublier une.
+ *
+ * In English: Admin routes, all protected by one router.use line.
  * ===== */
 //toutes les routes de l'administrateur, au même endroit
 import express from "express";

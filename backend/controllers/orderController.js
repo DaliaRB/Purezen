@@ -1,7 +1,8 @@
-/* ===== Rappel =====
- * Rôle : créer une commande, lire MES commandes, et pour l'admin : toutes les commandes et leur statut.
- * L'id du client vient toujours de req.user (le cookie), pas de ce que le navigateur envoie.
- * Après la création, le front redirige vers checkout_url (la page de paiement Stripe).
+/* ===== À DIRE À L’ORAL =====
+ * Le controller des commandes : passer commande, voir mes commandes, et pour l’admin, toutes les commandes et leur statut.
+ * Le client reçoit l’adresse de la page Stripe et y est redirigé par le front.
+ *
+ * In English: HTTP layer for orders: create, list mine, and admin status updates.
  * ===== */
 import {sendError} from "../helper/errorHandler.js";
 import {
@@ -61,3 +62,5 @@ export const updateStatus = async (req, res) => {
         return sendError(res, err);
     }
 };
+
+/* En résumé : l’id du client vient toujours du cookie, et l’admin ne peut mettre que les statuts prévus. */

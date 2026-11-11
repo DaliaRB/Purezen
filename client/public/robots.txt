@@ -1,0 +1,4 @@
+# Pure Zen : tous les robots peuvent lire le site, sauf les pages privées (admin, compte)
+User-agent: *
+Disallow: /admin
+Disallow: /compte/

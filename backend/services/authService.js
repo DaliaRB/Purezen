@@ -1,13 +1,11 @@
-/* ===== Rappel =====
- *  inscription et connexion
- * Mot de passe : 12 caractères minimum, majuscule, minuscule, chiffre, caractère spécial (recommandation CNIL).
- * RGPD : la case de consentement doit être cochée (rgpd_consent === true).
- * Email déjà pris → 400 avec un message neutre (pas de 409 qui dirait « ce compte existe »).
- * Message NEUTRE « Email ou mot de passe incorrect » dans les deux cas : un inconnu ne peut pas savoir quels emails ont un compte.
- * Le compte désactivé est vérifié APRÈS le mot de passe : on ne dit rien du compte à quelqu'un qui n'a pas le bon mot de passe.
- * publicUser : on ne renvoie jamais le hash au front.
+/* ===== À DIRE À L’ORAL =====
+ * L’inscription et la connexion.
+ * À l’inscription : RGPD coché, mot de passe solide (12 caractères, 4 types), e-mail en minuscules, puis hachage bcrypt.
+ * Mes messages sont volontairement neutres : un inconnu ne peut pas savoir si un e-mail a déjà un compte.
+ * À la connexion, je vérifie si le compte est désactivé APRÈS le mot de passe : je ne dis rien à quelqu’un qui n’a pas le bon mot de passe.
+ *
+ * In English: Registration and login: strong password, bcrypt hash, neutral error messages.
  * ===== */
-
 import { errorBuilder} from "../helper/errorBuilder.js";
 import {checkText} from "../helper/checkUtils.js";
 import {findUserByEmail, saveUser} from "../models/userModel.js";
@@ -91,3 +89,4 @@ export const loginUser = async (body) => {
     return {user: publicUser(existingUser), token: generateToken(existingUser)};
 };
 
+/* En résumé : un mot de passe jamais stocké en clair, et des messages qui ne trahissent pas qui est client. */

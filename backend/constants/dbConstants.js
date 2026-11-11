@@ -1,10 +1,12 @@
-/* ===== À DIRE À L'ORAL =====
- * Rôle : toutes les requêtes SQL au même endroit, comme dans le projet du formateur.
- * Sécurité : chaque valeur venant de l'utilisateur passe par un « ? » (requête préparée) → pas d'injection SQL.
- * Filtres : WHERE (? IS NULL OR colonne = ?) → si on envoie null, la ligne laisse tout passer (filtre « éteint »).
- * Tri : on ne peut pas mettre de ? dans ORDER BY → liste blanche PRODUCT_SORTS.
- * Colonnes choisies une par une (pas de SELECT *) : le hash du mot de passe ne sort jamais par erreur.
- * FOR UPDATE : verrouille la ligne pendant la transaction de commande.
+/* ===== À DIRE À L’ORAL =====
+ * J’ai rangé toutes mes requêtes SQL au même endroit, comme dans le projet de mon formateur.
+ * Chaque valeur qui vient de l’utilisateur passe par un « ? » : c’est une requête préparée, donc pas d’injection SQL.
+ * Pour les filtres, j’écris WHERE (? IS NULL OR colonne = ?) : si j’envoie null, le filtre est « éteint ».
+ * On ne peut pas mettre de « ? » dans un ORDER BY : le tri passe par la liste blanche PRODUCT_SORTS.
+ * Je choisis mes colonnes une par une (jamais SELECT *) : le hash du mot de passe ne peut pas sortir par erreur.
+ * FOR UPDATE verrouille la ligne d’un meuble pendant la transaction de commande.
+ *
+ * In English: Every SQL query of the app, written once, with ? placeholders (prepared statements).
  * ===== */
 //carnet des requêtes SQL de l'API (comme le projet du prof)
 // les valeurs qui viennent de l'utilisateur passent TOUJOURS par des ? (requêtes préparées)
@@ -268,3 +270,5 @@ export const FIND_ALL_ORDERS = `
              LEFT JOIN users AS u ON u.user_id = o.user_id
     ORDER BY o.ordered_at DESC
 `;
+
+/* En résumé : des requêtes préparées partout, une liste blanche pour le tri, et un verrou FOR UPDATE pour la commande. */

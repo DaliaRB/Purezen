@@ -1,5 +1,7 @@
-/* ===== Rappel =====
- * POST /api/v1/webhooks/stripe avec express.raw : on garde le corps BRUT, sinon la signature de Stripe ne peut pas être vérifiée.
+/* ===== À DIRE À L’ORAL =====
+ * La route que Stripe appelle. Elle lit le corps BRUT (express.raw), car la signature est calculée dessus.
+ *
+ * In English: Stripe webhook route, reading the raw body for the signature check.
  * ===== */
 import express from "express";
 import {stripeWebhook} from "../controllers/webhookController.js";

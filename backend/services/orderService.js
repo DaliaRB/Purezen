@@ -1,10 +1,11 @@
-/* ===== Rappel =====
- * Rôle : créer une commande, lire les commandes, et traiter les messages de Stripe (webhook).
- * Le front envoie seulement des id et des quantités, JAMAIS de prix : le total est recalculé avec les prix de la base.
- * Transaction : on verrouille chaque meuble (FOR UPDATE), on vérifie le stock, on enregistre commande + lignes, on réserve le stock, on crée la page Stripe. Si une étape échoue → rollback.
- * Meubles triés par id : deux commandes verrouillent dans le même ordre → pas de blocage mutuel (deadlock).
- * Webhook : paiement accepté → PAID ; page de paiement expirée → CANCELLED et stock rendu.
- * 404 (et pas 403) pour la commande d'un autre : on ne dit même pas qu'elle existe.
+/* ===== À DIRE À L’ORAL =====
+ * Le cœur de la commande.
+ * Dans une transaction : je verrouille chaque meuble, je vérifie le stock, je relis le prix EN BASE, j’enregistre et je réserve le stock.
+ * Le prix envoyé par le navigateur est ignoré : personne ne peut acheter un canapé à 1 €.
+ * Ensuite, Stripe confirme le paiement par un webhook signé : la commande passe en PAID.
+ * Si le client abandonne, la session expire : la commande passe en CANCELLED et je rends le stock.
+ *
+ * In English: Creates orders in a transaction, then marks them paid or cancelled from Stripe’s signed webhook.
  * ===== */
 //les commandes : créer (transaction + Stripe), lire, et ce que fait le webhook
 import {errorBuilder} from "../helper/errorBuilder.js";
@@ -142,3 +143,5 @@ export const changeOrderStatus = async (id, status) => {
         throw errorBuilder("Commande introuvable.", 404);
     }
 };
+
+/* En résumé : la base décide du prix et du stock, Stripe décide du paiement, et le navigateur ne décide de rien. */

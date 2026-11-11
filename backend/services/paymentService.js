@@ -1,8 +1,9 @@
-/* ===== Rappel =====
- * tout ce qui parle à Stripe.
- * createCheckoutSession : page de paiement hébergée par Stripe, prix en CENTIMES (289 € → 28900), expire après 30 min.
- * Le site ne voit jamais le numéro de carte : le client le tape chez Stripe.
- * readStripeEvent : vérifie la SIGNATURE du message avec STRIPE_WEBHOOK_SECRET ; un faux « paiement accepté » est refusé.
+/* ===== À DIRE À L’ORAL =====
+ * Je crée ici la page de paiement Stripe Checkout, et je vérifie la signature des messages de Stripe.
+ * Les prix sont envoyés en centimes, à partir des prix lus en base.
+ * Sans signature valide, je refuse le message : n’importe qui pourrait sinon marquer une commande comme payée.
+ *
+ * In English: Creates the Stripe Checkout session and verifies webhook signatures.
  * ===== */
 //tout ce qui parle à Stripe est ici
 import {getStripe} from "../config/stripe.js";

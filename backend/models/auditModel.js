@@ -1,7 +1,9 @@
-/* ===== À DIRE À L'ORAL =====
- * Accès NoSQL (MongoDB) : écrire un événement (insertOne) et lire les derniers (find + sort + limit).
- * Différence avec SQL : pas de table ni de colonnes fixes, chaque événement est un DOCUMENT JSON dans la collection audit_logs.
- * projection {_id: 0} : on ne renvoie pas l'identifiant interne de MongoDB.
+/* ===== À DIRE À L’ORAL =====
+ * Ici, je parle à MongoDB, ma base NoSQL : j’écris un événement et je lis les derniers.
+ * Pas de table ni de colonnes fixes : chaque événement est un document JSON dans la collection audit_logs.
+ * projection {_id: 0} : je ne renvoie pas l’identifiant interne de MongoDB.
+ *
+ * In English: Writes and reads security events in the MongoDB audit_logs collection.
  * ===== */
 //accès NoSQL : la collection audit_logs de MongoDB
 import {getMongoDb} from "../config/mongo.js";

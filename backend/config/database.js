@@ -1,8 +1,10 @@
-/* ===== À DIRE À L'ORAL =====
- * Rôle : crée un POOL de connexions MySQL (mysql2/promise), partagé par tous les models.
- * Pourquoi un pool : quelques connexions restent ouvertes et sont prêtées à chaque requête → plus rapide, plusieurs clients à la fois.
- * Sécurité : aucun identifiant dans le code, tout vient du .env (absent de GitHub) ; compte purezen_api avec 4 droits seulement.
- * charset utf8mb4 : les accents (Entrée, Shokudō) sont bien enregistrés.
+/* ===== À DIRE À L’ORAL =====
+ * J’ouvre ici un « pool » de connexions MySQL que tous les models partagent.
+ * Quelques connexions restent ouvertes et sont prêtées à chaque requête : c’est plus rapide que d’en ouvrir une à chaque fois.
+ * Aucun identifiant n’est écrit dans le code : tout vient du .env, qui n’est jamais envoyé sur GitHub.
+ * utf8mb4 : pour que les accents (Entrée, Shokudō) soient bien enregistrés.
+ *
+ * In English: Creates the shared MySQL connection pool from the .env settings.
  * ===== */
 //connecte API avec pool mysql, groupe de connexion
 import mysql from "mysql2/promise";

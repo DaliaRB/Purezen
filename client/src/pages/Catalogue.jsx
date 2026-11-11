@@ -1,0 +1,113 @@
+/* ===== À DIRE À L’ORAL =====
+ * Le catalogue : les filtres sont rangés dans l’URL, donc une recherche peut se partager.
+ * À chaque changement de l’URL, je redemande les meubles à l’API. La réponse est rangée avec les filtres qu’elle concerne : je sais ainsi quand j’attends encore.
+ * Sur téléphone, les filtres s’ouvrent avec le bouton « Filtrer ».
+ *
+ * In English: Catalogue page with filters, search and sort kept in the URL.
+ * ===== */
+//catalogue : les filtres sont dans l'URL (?universe=KIDS&sort=price_asc…), on peut donc partager une recherche
+import {useEffect, useState} from "react";
+import {useSearchParams} from "react-router-dom";
+import api, {errorMessage} from "../axios/axiosConfig";
+import ProductCard from "../components/ProductCard";
+import {UNIVERSE_LABELS} from "../utils/format";
+
+const MATERIALS = ["Chêne", "Frêne", "Hêtre", "Noyer", "Teck", "Lin", "Papier washi", "Pierre", "Rotin", "Plantes"];
+const COUNTRIES = ["Japon", "France", "Danemark", "Portugal"];
+
+//« chene » dans l'URL doit sélectionner « Chêne » dans la liste (comparaison sans accents ni majuscules)
+const pick = (list, value) =>
+    list.find((item) => item.localeCompare(value || "", "fr", {sensitivity: "base"}) === 0) || "";
+
+const Catalogue = () => {
+    const [params, setParams] = useSearchParams();
+    //la réponse est rangée avec les filtres qu'elle concerne (key) : si l'URL change, on sait qu'on charge
+    const [result, setResult] = useState({key: null, products: [], error: ""});
+    const [showFilters, setShowFilters] = useState(false); //sur mobile, les filtres s'ouvrent avec le bouton « Filtrer »
+
+    //à chaque changement de l'URL, on redemande les meubles à l'API avec les mêmes filtres
+    const key = params.toString();
+    useEffect(() => {
+        let active = true;
+        api.get("/products", {params: Object.fromEntries(new URLSearchParams(key))})
+            .then((response) => active && setResult({key, products: response.data, error: ""}))
+            .catch((err) => active && setResult({key, products: [], error: errorMessage(err, "Le catalogue est indisponible pour le moment.")}));
+        return () => {
+            active = false;
+        };
+    }, [key]);
+    const loading = result.key !== key;
+    const {products, error} = result;
+
+    //change un filtre dans l'URL (valeur vide → on l'enlève)
+    const setFilter = (key, value) => {
+        const next = new URLSearchParams(params);
+        if (value) next.set(key, value); else next.delete(key);
+        setParams(next);
+    };
+
+    return (
+        <div className="catalogue">
+            <title>Catalogue · Pure Zen</title>
+            <h1>Catalogue</h1>
+            {params.get("search") && <p>Résultats pour « {params.get("search")} »</p>}
+
+            <button type="button" className="button filters-toggle" aria-expanded={showFilters}
+                    aria-controls="filtres" onClick={() => setShowFilters(!showFilters)}>Filtrer</button>
+            <div className="catalogue__layout">
+                <aside id="filtres" className={`filters ${showFilters ? "filters--open" : ""}`} aria-label="Filtres">
+                    <label>Univers
+                        <select value={params.get("universe") || ""} onChange={(e) => setFilter("universe", e.target.value)}>
+                            <option value="">Tous</option>
+                            {Object.entries(UNIVERSE_LABELS).map(([code, label]) =>
+                                <option key={code} value={code}>{label}</option>)}
+                        </select>
+                    </label>
+                    <label>Matériau
+                        <select value={pick(MATERIALS, params.get("material"))} onChange={(e) => setFilter("material", e.target.value)}>
+                            <option value="">Tous</option>
+                            {MATERIALS.map((m) => <option key={m} value={m}>{m}</option>)}
+                        </select>
+                    </label>
+                    <label>Fabriqué au / en
+                        <select value={pick(COUNTRIES, params.get("country"))} onChange={(e) => setFilter("country", e.target.value)}>
+                            <option value="">Tous les pays</option>
+                            {COUNTRIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                        </select>
+                    </label>
+                    <div className="checkbox">
+                        <input id="pet_safe" type="checkbox" checked={params.get("pet_safe") === "true"}
+                               onChange={(e) => setFilter("pet_safe", e.target.checked ? "true" : "")}/>
+                        <label htmlFor="pet_safe">Sans danger pour les animaux</label>
+                    </div>
+                    <button type="button" className="link-button" onClick={() => setParams({})}>Effacer les filtres</button>
+                </aside>
+
+                <section>
+                    <div className="catalogue__top">
+                        <p aria-live="polite">{loading ? "Chargement…" : `${products.length} résultat${products.length > 1 ? "s" : ""}`}</p>
+                        <label>Trier par
+                            <select value={params.get("sort") || "name"} onChange={(e) => setFilter("sort", e.target.value === "name" ? "" : e.target.value)}>
+                                <option value="name">Nom</option>
+                                <option value="price_asc">Prix croissant</option>
+                                <option value="price_desc">Prix décroissant</option>
+                            </select>
+                        </label>
+                    </div>
+
+                    {error && <p className="message message--error" role="alert">{error}</p>}
+                    {!loading && !error && products.length === 0 &&
+                        <p className="state">Aucun meuble ne correspond à ces filtres.</p>}
+
+                    <div className="grid">
+                        {products.map((p) => <ProductCard key={p.product_id} product={p}/>)}
+                    </div>
+                </section>
+            </div>
+        </div>
+    );
+};
+
+export default Catalogue;
+
+/* En résumé : c’est l’API qui filtre, le front n’affiche que ce qu’elle renvoie. */

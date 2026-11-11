@@ -1,9 +1,9 @@
-/* ===== Rappel  =====
- * « as-tu le droit ? ». Toujours APRÈS authenticate.
- * authorizeRoles("ADMIN") renvoie un middleware : c'est une fonction qui fabrique une fonction.
- * 401 si req.user n'existe pas, 403 si le rôle n'est pas dans la liste.
+/* ===== À DIRE À L’ORAL =====
+ * Ce middleware répond à « as-tu le droit ? ». Il passe toujours après authenticate.
+ * Je compare le rôle de la personne aux rôles autorisés : 401 si personne n’est connecté, 403 si le rôle ne suffit pas.
+ *
+ * In English: Answers “are you allowed?”: compares the user’s role with the allowed roles.
  * ===== */
-
 export const  authorizeRoles = (...allowedRoles)=>{
     return (req, res, next) => {
         if(!req.user){

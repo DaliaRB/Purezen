@@ -1,0 +1,63 @@
+/* ===== À DIRE À L’ORAL =====
+ * Toutes les pages du site et leur adresse, avec React Router.
+ * AuthProvider et CartProvider entourent tout : chaque page sait qui est connecté et ce qu’il y a dans le panier.
+ * Les pages du compte passent par ProtectedRoute, et l’administration par AdminRoute.
+ *
+ * In English: Declares every page and its URL, wrapped in the auth and cart providers.
+ * ===== */
+//les routes du site (comme App.js du prof)
+import {BrowserRouter as Router, Route, Routes} from "react-router-dom";
+import {AuthProvider} from "./context/AuthContext";
+import {CartProvider} from "./context/CartContext";
+import {CLIENT_PATHS} from "./routes/path";
+import Layout from "./components/Layout";
+import ProtectedRoute from "./components/ProtectedRoute";
+import AdminRoute from "./components/AdminRoute";
+import Home from "./pages/Home";
+import Catalogue from "./pages/Catalogue";
+import Room from "./pages/Room";
+import Product from "./pages/Product";
+import Cart from "./pages/Cart";
+import OrderSuccess from "./pages/OrderSuccess";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import MyOrders from "./pages/MyOrders";
+import Admin from "./pages/Admin";
+import {LegalNotice, Privacy, Terms} from "./pages/Legal";
+import NotFound from "./pages/NotFound";
+
+function App() {
+    return (
+        <AuthProvider>
+            <CartProvider>
+                <Router>
+                    <Routes>
+                        <Route element={<Layout/>}>
+                            <Route path={CLIENT_PATHS.home} element={<Home/>}/>
+                            <Route path={CLIENT_PATHS.catalogue} element={<Catalogue/>}/>
+                            <Route path={CLIENT_PATHS.room} element={<Room/>}/>
+                            <Route path={CLIENT_PATHS.product} element={<Product/>}/>
+                            <Route path={CLIENT_PATHS.cart} element={<Cart/>}/>
+                            <Route path={CLIENT_PATHS.login} element={<Login/>}/>
+                            <Route path={CLIENT_PATHS.register} element={<Register/>}/>
+                            <Route path={CLIENT_PATHS.orderSuccess}
+                                   element={<ProtectedRoute><OrderSuccess/></ProtectedRoute>}/>
+                            <Route path={CLIENT_PATHS.myOrders}
+                                   element={<ProtectedRoute><MyOrders/></ProtectedRoute>}/>
+                            <Route path={CLIENT_PATHS.admin}
+                                   element={<AdminRoute><Admin/></AdminRoute>}/>
+                            <Route path={CLIENT_PATHS.legal} element={<LegalNotice/>}/>
+                            <Route path={CLIENT_PATHS.privacy} element={<Privacy/>}/>
+                            <Route path={CLIENT_PATHS.terms} element={<Terms/>}/>
+                            <Route path="*" element={<NotFound/>}/>
+                        </Route>
+                    </Routes>
+                </Router>
+            </CartProvider>
+        </AuthProvider>
+    );
+}
+
+export default App;
+
+/* En résumé : une seule carte de toutes les pages, avec les accès protégés au même endroit. */
