@@ -8,7 +8,9 @@
 import {BrowserRouter as Router, Route, Routes} from "react-router-dom";
 import {AuthProvider} from "./context/AuthContext";
 import {CartProvider} from "./context/CartContext";
+import {CLIENT_PATHS} from "./routes/path";
 import Layout from "./components/Layout";
+import Home from "./pages/Home";
 import NotFound from "./pages/NotFound";
 
 function App() {
@@ -18,6 +20,7 @@ function App() {
                 <Router>
                     <Routes>
                         <Route element={<Layout/>}>
+                            <Route path={CLIENT_PATHS.home} element={<Home/>}/>
                             <Route path="*" element={<NotFound/>}/>
                         </Route>
                     </Routes>
