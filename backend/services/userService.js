@@ -1,8 +1,8 @@
-/* ===== Rappel =====
- * supprimer son compte (RGPD) et, pour l'admin, désactiver ou réactiver un compte.
- * Suppression : la base met user_id à NULL dans les commandes
- * (ON DELETE SET NULL) → commandes gardées pour la comptabilité, anonymisées.
- * Un admin ne peut pas se désactiver lui-même (sinon plus personne ne pourrait administrer).
+/* ===== À DIRE À L’ORAL =====
+ * Les actions sur les comptes : supprimer le sien (RGPD), et pour l’admin, désactiver ou réactiver un client.
+ * Un administrateur ne peut pas se désactiver lui-même : sinon plus personne ne pourrait gérer le site.
+ *
+ * In English: Account actions: delete my account, and admin activation/deactivation.
  * ===== */
 import {errorBuilder} from "../helper/errorBuilder.js";
 import {checkId} from "../helper/checkUtils.js";

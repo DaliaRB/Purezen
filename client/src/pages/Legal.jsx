@@ -1,5 +1,8 @@
-/* ===== À DIRE À L'ORAL =====
- * Pages légales (RGPD) : mentions légales, politique de confidentialité, CGV. Site fictif de formation.
+/* ===== À DIRE À L’ORAL =====
+ * Les pages légales : mentions légales, confidentialité et conditions générales de vente.
+ * Elles disent la vérité sur le site : un seul cookie, aucune carte bancaire chez moi, et le droit d’effacer son compte.
+ *
+ * In English: Legal pages: legal notice, privacy policy and terms of sale.
  * ===== */
 //pages légales (RGPD) : site fictif réalisé pendant une formation
 export const LegalNotice = () => (

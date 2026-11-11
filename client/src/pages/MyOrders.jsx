@@ -1,7 +1,9 @@
-/* ===== À DIRE À L'ORAL =====
- * Page utilisateur : mes commandes (GET /orders/me), le détail d'une commande, et « Supprimer mon compte ».
- * Suppression en 2 temps (confirmation) car l'action est définitive.
- * Tableau avec caption et th scope="col" : lisible par un lecteur d'écran.
+/* ===== À DIRE À L’ORAL =====
+ * Mon compte : mes commandes et leur détail, puis « Supprimer mon compte ».
+ * La suppression se fait en deux temps, avec une confirmation, parce qu’elle est définitive.
+ * Après la suppression, je retourne d’abord à l’accueil, puis j’oublie l’utilisateur ; sinon on était renvoyé vers la connexion.
+ *
+ * In English: My account page: my orders and account deletion.
  * ===== */
 //page utilisateur : mes commandes + supprimer mon compte (RGPD)
 import {useEffect, useRef, useState} from "react";
@@ -120,3 +122,5 @@ const MyOrders = () => {
 };
 
 export default MyOrders;
+
+/* En résumé : le client voit seulement ses commandes et peut effacer ses données quand il veut. */

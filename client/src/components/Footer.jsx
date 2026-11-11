@@ -1,6 +1,7 @@
-/* ===== À DIRE À L'ORAL =====
- * Pied de page du Figma (composant « 7. Pied de page ») : logo rond, signature, liens boutique et liens légaux
- * (mentions, confidentialité, CGV : obligations RGPD et vente à distance), puis le copyright sous un filet.
+/* ===== À DIRE À L’ORAL =====
+ * Le pied de page, comme dans mon Figma : le logo rond, les liens de la boutique et les liens légaux (mentions, confidentialité, CGV).
+ *
+ * In English: Site footer with shop and legal links.
  * ===== */
 import {Link} from "react-router-dom";
 import {CLIENT_PATHS} from "../routes/path";

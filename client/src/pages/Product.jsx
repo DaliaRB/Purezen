@@ -1,6 +1,8 @@
-/* ===== À DIRE À L'ORAL =====
- * La fiche produit : GET /products/:id, toutes les infos (matériau, pays, dimensions, stock).
- * Quantité limitée au stock et à 10 ; bouton absent si rupture de stock.
+/* ===== À DIRE À L’ORAL =====
+ * La fiche d’un meuble : photo, matière, dimensions, pays de fabrication et stock.
+ * On ne peut pas ajouter plus que le stock au panier. Si le meuble n’existe pas, l’API répond 404 et j’affiche un message.
+ *
+ * In English: Product page with details and “add to cart”.
  * ===== */
 //fiche produit : GET /products/:id
 import {useEffect, useState} from "react";
@@ -85,3 +87,5 @@ const Product = () => {
 };
 
 export default Product;
+
+/* En résumé : toutes les informations utiles avant d’acheter, comme le promettait le constat de départ. */

@@ -1,9 +1,9 @@
-/* ===== À DIRE À L'ORAL =====
- * En-tête du Figma (composant « 6. En-tête ») : à gauche le logo rond et le menu, au centre « PURE ZEN »,
- * à droite la recherche, le compte et le panier. Sur mobile : bouton menu, nom du site, panier.
- * Le sous-menu est rempli par l'API (GET /categories) : rien n'est écrit en dur ; « bientôt » si product_count vaut 0.
- * aria-expanded / aria-controls : un lecteur d'écran sait si le menu est ouvert (accessibilité).
- * Sur mobile, le menu s'ouvre avec le bouton ☰.
+/* ===== À DIRE À L’ORAL =====
+ * L’en-tête, comme le composant « 6. En-tête » de mon Figma : le logo et le menu à gauche, « PURE ZEN » au centre, la recherche, le compte et le panier à droite.
+ * Sur téléphone : un bouton menu, le nom, le compte et le panier. Le sous-menu « Pièces à vivre » est rempli par l’API.
+ * Chaque icône a un nom pour les lecteurs d’écran (aria-label).
+ *
+ * In English: Site header from the Figma component: menu, brand, search, account and cart.
  * ===== */
 //en-tête : logo, menu, sous-menu « Pièces à vivre » rempli par l'API, recherche, compte, panier
 import {useEffect, useState} from "react";
@@ -145,3 +145,5 @@ const UserIcon = () => (
 );
 
 export default Header;
+
+/* En résumé : un seul en-tête qui s’adapte au téléphone, à la tablette et à l’ordinateur. */

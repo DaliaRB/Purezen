@@ -1,6 +1,7 @@
-/* ===== À DIRE À L'ORAL =====
- * Toutes les adresses du site au même endroit (comme le formateur) : si une adresse change, on la change une seule fois.
- * Une seule route /pieces/:id pour les 15 pièces.
+/* ===== À DIRE À L’ORAL =====
+ * Les adresses des pages, écrites une seule fois : si j’en change une, je ne la change qu’ici.
+ *
+ * In English: All front-end URLs in one place.
  * ===== */
 //comme le prof : toutes les adresses du site au même endroit
 export const CLIENT_PATHS = {

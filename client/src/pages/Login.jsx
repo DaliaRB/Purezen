@@ -1,6 +1,8 @@
-/* ===== À DIRE À L'ORAL =====
- * Connexion (comme Login.jsx du formateur). Le cookie est posé par l'API ; rien n'est stocké dans le navigateur.
- * Après la connexion : retour à la page demandée, sinon admin ou « mes commandes ».
+/* ===== À DIRE À L’ORAL =====
+ * La connexion. En cas d’erreur, le message reste neutre, comme dans l’API.
+ * Après la connexion, je renvoie la personne vers la page qu’elle voulait voir.
+ *
+ * In English: Login page.
  * ===== */
 //comme Login.jsx du prof
 import {useState} from "react";

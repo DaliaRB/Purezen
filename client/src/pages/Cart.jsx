@@ -1,8 +1,9 @@
-/* ===== À DIRE À L'ORAL =====
- * Le panier et la commande. Il faut être connecté pour commander.
- * Vérifications dans le navigateur (adresse, CGV) pour aider la personne ; l'API revérifie tout.
- * On envoie seulement {product_id, quantity} : l'API relit les prix et renvoie l'adresse de la page Stripe.
- * window.location.assign : on quitte le site pour la page de paiement sécurisée de Stripe.
+/* ===== À DIRE À L’ORAL =====
+ * Le panier, puis la commande.
+ * J’envoie seulement les id et les quantités : jamais les prix, que l’API relit en base.
+ * Il faut être connecté, donner une adresse et accepter les CGV. Ensuite, le client part sur la page de paiement de Stripe.
+ *
+ * In English: Cart page and checkout start (redirects to Stripe).
  * ===== */
 //panier + commande : on envoie seulement les id et quantités, l'API relit les prix et renvoie l'adresse de paiement Stripe
 import {useState} from "react";
@@ -107,3 +108,5 @@ const Cart = () => {
 };
 
 export default Cart;
+
+/* En résumé : le navigateur prépare la commande, mais c’est le serveur qui fixe le prix. */

@@ -1,7 +1,8 @@
-/* ===== À DIRE À L'ORAL =====
- * Inscription avec vérification dans le navigateur (confort) ; l'API revérifie tout (sécurité).
- * Chaque erreur est reliée à son champ par aria-describedby (lecteur d'écran) ; aria-invalid signale le champ faux.
- * La règle du mot de passe est la même que dans l'API.
+/* ===== À DIRE À L’ORAL =====
+ * L’inscription : je vérifie les champs dans le navigateur pour aider la personne, et l’API revérifie tout.
+ * La case de confidentialité est obligatoire (RGPD), et les règles du mot de passe sont affichées.
+ *
+ * In English: Registration form with helpful checks before sending.
  * ===== */
 //inscription : on vérifie dans le navigateur pour aider la personne, l'API revérifie tout
 import {useState} from "react";
@@ -85,3 +86,5 @@ const Register = () => {
 };
 
 export default Register;
+
+/* En résumé : le front aide à bien remplir, l’API protège. */

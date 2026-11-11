@@ -1,9 +1,9 @@
-/* ===== À DIRE À L'ORAL =====
- * L'accueil, fidèle à la maquette Figma version 3 (« Desktop · Accueil ») :
- *  accroche avec la photo en ARCHE et l'ensō (le cercle ouvert) derrière, bandeau de réassurance, manifeste,
- *  « Pourquoi Pure Zen » (3 promesses), les 5 univers en arches, et le bandeau « Le rituel du soir ».
- * Un seul h1 par page (accessibilité et référencement) ; chaque photo a un texte alternatif.
- * Les univers sont des liens vers le catalogue filtré (?universe=KIDS…) : le filtre vient de l'API.
+/* ===== À DIRE À L’ORAL =====
+ * L’accueil, fidèle à ma maquette Figma : l’accroche, la photo en arche avec l’ensō derrière, la réassurance, le manifeste, mes trois promesses, les cinq univers et « Le rituel du soir ».
+ * Un seul h1 sur la page, et chaque photo a son texte alternatif.
+ * Les univers mènent au catalogue déjà filtré (?universe=KIDS…).
+ *
+ * In English: Home page built from the Figma mock-up.
  * ===== */
 //accueil (maquette « Desktop · Accueil » du Figma, version 3)
 import {useEffect} from "react";
@@ -136,3 +136,5 @@ const Home = () => {
 };
 
 export default Home;
+
+/* En résumé : une page d’accueil qui donne envie, et qui reste lisible au clavier et au lecteur d’écran. */
