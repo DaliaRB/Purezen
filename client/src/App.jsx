@@ -10,10 +10,14 @@ import {AuthProvider} from "./context/AuthContext";
 import {CartProvider} from "./context/CartContext";
 import {CLIENT_PATHS} from "./routes/path";
 import Layout from "./components/Layout";
+import ProtectedRoute from "./components/ProtectedRoute";
 import Home from "./pages/Home";
 import Catalogue from "./pages/Catalogue";
 import Room from "./pages/Room";
 import Product from "./pages/Product";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import MyOrders from "./pages/MyOrders";
 import NotFound from "./pages/NotFound";
 
 function App() {
@@ -27,6 +31,10 @@ function App() {
                             <Route path={CLIENT_PATHS.catalogue} element={<Catalogue/>}/>
                             <Route path={CLIENT_PATHS.room} element={<Room/>}/>
                             <Route path={CLIENT_PATHS.product} element={<Product/>}/>
+                            <Route path={CLIENT_PATHS.login} element={<Login/>}/>
+                            <Route path={CLIENT_PATHS.register} element={<Register/>}/>
+                            <Route path={CLIENT_PATHS.myOrders}
+                                   element={<ProtectedRoute><MyOrders/></ProtectedRoute>}/>
                             <Route path="*" element={<NotFound/>}/>
                         </Route>
                     </Routes>
