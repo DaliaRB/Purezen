@@ -11,6 +11,9 @@ import {CartProvider} from "./context/CartContext";
 import {CLIENT_PATHS} from "./routes/path";
 import Layout from "./components/Layout";
 import Home from "./pages/Home";
+import Catalogue from "./pages/Catalogue";
+import Room from "./pages/Room";
+import Product from "./pages/Product";
 import NotFound from "./pages/NotFound";
 
 function App() {
@@ -21,6 +24,9 @@ function App() {
                     <Routes>
                         <Route element={<Layout/>}>
                             <Route path={CLIENT_PATHS.home} element={<Home/>}/>
+                            <Route path={CLIENT_PATHS.catalogue} element={<Catalogue/>}/>
+                            <Route path={CLIENT_PATHS.room} element={<Room/>}/>
+                            <Route path={CLIENT_PATHS.product} element={<Product/>}/>
                             <Route path="*" element={<NotFound/>}/>
                         </Route>
                     </Routes>
