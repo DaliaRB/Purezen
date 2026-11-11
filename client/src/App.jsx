@@ -8,6 +8,7 @@
 import {BrowserRouter as Router, Route, Routes} from "react-router-dom";
 import {AuthProvider} from "./context/AuthContext";
 import {CartProvider} from "./context/CartContext";
+import Layout from "./components/Layout";
 import NotFound from "./pages/NotFound";
 
 function App() {
@@ -16,7 +17,9 @@ function App() {
             <CartProvider>
                 <Router>
                     <Routes>
-                        <Route path="*" element={<NotFound/>}/>
+                        <Route element={<Layout/>}>
+                            <Route path="*" element={<NotFound/>}/>
+                        </Route>
                     </Routes>
                 </Router>
             </CartProvider>
