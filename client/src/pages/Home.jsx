@@ -6,7 +6,8 @@
  * Les univers sont des liens vers le catalogue filtré (?universe=KIDS…) : le filtre vient de l'API.
  * ===== */
 //accueil (maquette « Desktop · Accueil » du Figma, version 3)
-import {Link} from "react-router-dom";
+import {useEffect} from "react";
+import {Link, useLocation} from "react-router-dom";
 import {CLIENT_PATHS} from "../routes/path";
 import Enso from "../components/Enso";
 
@@ -37,7 +38,14 @@ const UNIVERSES = [
 
 const IMG = "/images/home/";
 
-const Home = () => (
+const Home = () => {
+    const {hash} = useLocation();
+    //lien « Pièces à vivre » du pied de page (/#pieces) : on descend jusqu’à la section
+    useEffect(() => {
+        if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+    }, [hash]);
+
+    return (
     <div className="home">
         <section className="hero">
             <div className="hero__text">
@@ -84,8 +92,8 @@ const Home = () => (
                     {PROMISES.map((p) => (
                         <article key={p.num}>
                             <img className="arch" src={IMG + p.image} alt={p.alt} width="368" height="400" loading="lazy"/>
-                            <p className="num">{p.num}</p>
-                            <h3>{p.title}</h3>
+                            {/*le numéro fait partie du titre : WAVE ne le prend plus pour un titre isolé*/}
+                            <h3><span className="num">{p.num}</span> {p.title}</h3>
                             <p className="muted">{p.text}</p>
                         </article>
                     ))}
@@ -93,7 +101,7 @@ const Home = () => (
             </div>
         </section>
 
-        <section className="rooms">
+        <section className="rooms" id="pieces">
             <p className="eyebrow">Pièce par pièce</p>
             <h2>Pièces à vivre</h2>
             <ul className="universes">
@@ -101,7 +109,7 @@ const Home = () => (
                     <li key={u.code}>
                         <Link to={`${CLIENT_PATHS.catalogue}?universe=${u.code}`}>
                             <img className="arch" src={IMG + u.image} alt={u.alt} width="220" height="297" loading="lazy"/>
-                            <span className="universes__title">{u.title}</span>
+                            <h3 className="universes__title">{u.title}</h3>
                             <span className="universes__text">{u.text}</span>
                         </Link>
                     </li>
@@ -124,6 +132,7 @@ const Home = () => (
             </div>
         </section>
     </div>
-);
+    );
+};
 
 export default Home;

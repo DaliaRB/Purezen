@@ -10,14 +10,15 @@ const Footer = () => (
         <div className="footer__cols">
             <div className="footer__brand">
                 <img src="/images/logo/pure-zen-rond.png" alt="" width="80" height="80"/>
-                <p className="footer__name">Pure Zen</p>
-                <p className="footer__tagline">A Japandi lifestyle</p>
+                {/*nom de marque, pas un titre : de simples blocs de texte*/}
+                <span className="footer__name">Pure Zen</span>
+                <span className="footer__tagline">A Japandi lifestyle</span>
                 <p className="footer__sign">Du mobilier Japandi, simple et durable, dont vous connaissez l’origine.</p>
             </div>
             <nav aria-label="Boutique">
                 <p className="footer__title">Boutique</p>
                 <Link to={CLIENT_PATHS.catalogue}>Catalogue</Link>
-                <Link to={CLIENT_PATHS.catalogue}>Pièces à vivre</Link>
+                <Link to={`${CLIENT_PATHS.home}#pieces`}>Pièces à vivre</Link>
                 <Link to={CLIENT_PATHS.myOrders}>Mon compte</Link>
                 <Link to={CLIENT_PATHS.cart}>Panier</Link>
             </nav>
