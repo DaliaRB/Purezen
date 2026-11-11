@@ -1,0 +1,122 @@
+/* ===== À DIRE À L'ORAL =====
+ * Page utilisateur : mes commandes (GET /orders/me), le détail d'une commande, et « Supprimer mon compte ».
+ * Suppression en 2 temps (confirmation) car l'action est définitive.
+ * Tableau avec caption et th scope="col" : lisible par un lecteur d'écran.
+ * ===== */
+//page utilisateur : mes commandes + supprimer mon compte (RGPD)
+import {useEffect, useRef, useState} from "react";
+import {Navigate} from "react-router-dom";
+import api, {errorMessage} from "../axios/axiosConfig";
+import {useAuth} from "../context/AuthContext";
+import {formatPrice, STATUS_LABELS} from "../utils/format";
+import {CLIENT_PATHS} from "../routes/path";
+
+const formatDate = (value) => new Date(value).toLocaleDateString("fr-FR", {day: "numeric", month: "long", year: "numeric"});
+
+const MyOrders = () => {
+    const {user, setUser} = useAuth();
+    const [orders, setOrders] = useState(null);
+    const [details, setDetails] = useState({}); //détail des commandes ouvertes, par id
+    const [error, setError] = useState("");
+    const [confirmDelete, setConfirmDelete] = useState(false);
+    const [accountDeleted, setAccountDeleted] = useState(false);
+    const deletedRef = useRef(false);
+
+    //quand la page disparaît APRÈS la suppression, on oublie l'utilisateur : on est déjà sur l'accueil,
+    //donc ProtectedRoute ne renvoie plus vers /connexion
+    useEffect(() => () => {
+        if (deletedRef.current) setUser(null);
+    }, [setUser]);
+
+    useEffect(() => {
+        api.get("/orders/me")
+            .then((response) => setOrders(response.data))
+            .catch((err) => setError(errorMessage(err)));
+    }, []);
+
+    const toggleDetail = async (orderId) => {
+        if (details[orderId]) {
+            const next = {...details};
+            delete next[orderId]; //on referme le détail
+            return setDetails(next);
+        }
+        try {
+            const response = await api.get(`/orders/${orderId}`);
+            setDetails({...details, [orderId]: response.data});
+        } catch (err) {
+            setError(errorMessage(err));
+        }
+    };
+
+    const deleteAccount = async () => {
+        try {
+            await api.delete("/users/me");
+            deletedRef.current = true;
+            setAccountDeleted(true); //affiche <Navigate> vers l'accueil (voir plus bas)
+        } catch (err) {
+            setError(errorMessage(err));
+        }
+    };
+
+    if (accountDeleted) return <Navigate to={CLIENT_PATHS.home} replace/>;
+
+    return (
+        <div className="account">
+            <title>Mon compte · Pure Zen</title>
+            <h1>Mon compte</h1>
+            <p>{user.first_name} {user.last_name} · {user.email}</p>
+
+            <h2>Mes commandes</h2>
+            {error && <p className="message message--error" role="alert">{error}</p>}
+            {orders === null && !error && <p className="state">Chargement…</p>}
+            {orders?.length === 0 && <p className="state">Vous n’avez pas encore passé de commande.</p>}
+
+            {orders?.length > 0 && (
+                <table className="table">
+                    <caption className="sr-only">Mes commandes</caption>
+                    <thead>
+                    <tr><th scope="col">N°</th><th scope="col">Date</th><th scope="col">Statut</th><th scope="col">Total</th><th scope="col"><span className="sr-only">Détail</span></th></tr>
+                    </thead>
+                    <tbody>
+                    {orders.map((o) => (
+                        <tr key={o.order_id}>
+                            <td>{o.order_number}</td>
+                            <td>{formatDate(o.ordered_at)}</td>
+                            <td>{STATUS_LABELS[o.status]}</td>
+                            <td>{formatPrice(o.total)}</td>
+                            <td>
+                                <button type="button" className="link-button" aria-expanded={Boolean(details[o.order_id])}
+                                        onClick={() => toggleDetail(o.order_id)}>Détail</button>
+                                {details[o.order_id] && (
+                                    <ul className="order-lines">
+                                        {details[o.order_id].items.map((line) => (
+                                            <li key={line.product_id}>{line.quantity} × {line.name} ({formatPrice(line.unit_price)})</li>
+                                        ))}
+                                    </ul>
+                                )}
+                            </td>
+                        </tr>
+                    ))}
+                    </tbody>
+                </table>
+            )}
+
+            <h2>Supprimer mon compte</h2>
+            <p>Vos données personnelles seront effacées. Vos commandes restent pour la comptabilité, mais ne sont plus liées
+                à vous.</p>
+            {!confirmDelete ? (
+                <button type="button" className="button button--danger" onClick={() => setConfirmDelete(true)}>
+                    Supprimer mon compte
+                </button>
+            ) : (
+                <div className="confirm" role="alertdialog" aria-labelledby="confirm-titre">
+                    <p id="confirm-titre"><strong>Êtes-vous sûr(e) ? Cette action est définitive.</strong></p>
+                    <button type="button" className="button button--danger" onClick={deleteAccount}>Oui, supprimer</button>
+                    <button type="button" className="link-button" onClick={() => setConfirmDelete(false)}>Annuler</button>
+                </div>
+            )}
+        </div>
+    );
+};
+
+export default MyOrders;
