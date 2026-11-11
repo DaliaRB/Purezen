@@ -6,15 +6,21 @@
  * ===== */
 //les routes du site (comme App.js du prof)
 import {BrowserRouter as Router, Route, Routes} from "react-router-dom";
+import {AuthProvider} from "./context/AuthContext";
+import {CartProvider} from "./context/CartContext";
 import NotFound from "./pages/NotFound";
 
 function App() {
     return (
-        <Router>
-            <Routes>
-                <Route path="*" element={<NotFound/>}/>
-            </Routes>
-        </Router>
+        <AuthProvider>
+            <CartProvider>
+                <Router>
+                    <Routes>
+                        <Route path="*" element={<NotFound/>}/>
+                    </Routes>
+                </Router>
+            </CartProvider>
+        </AuthProvider>
     );
 }
 

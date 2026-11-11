@@ -1,0 +1,64 @@
+/* ===== À DIRE À L'ORAL =====
+ * Context = une donnée partagée par toutes les pages sans la passer de composant en composant (comme le formateur).
+ * Au chargement, GET /auth/me demande à l'API qui est connecté : le front ne peut pas lire le cookie httpOnly.
+ * useState : une donnée qui, quand elle change, réaffiche la page. useEffect avec [] : s'exécute une fois au chargement.
+ * ===== */
+//comme le prof : l'utilisateur connecté, partagé avec toutes les pages
+import {createContext, useContext, useEffect, useState} from "react";
+import api from "../axios/axiosConfig";
+
+const AuthContext = createContext();
+
+export const AuthProvider = ({children}) => {
+    const [user, setUser] = useState(null);
+    const [authLoading, setAuthLoading] = useState(true);
+
+    const register = async (formData) => {
+        const response = await api.post("/auth/register", formData);
+        setUser(response.data.user); //le cookie est posé par l'API, rien à stocker ici
+        return response.data;
+    };
+
+    const login = async (formData) => {
+        const response = await api.post("/auth/login", formData);
+        setUser(response.data.user);
+        return response.data;
+    };
+
+    const logout = async () => {
+        await api.post("/auth/logout");
+        setUser(null);
+    };
+
+    //au chargement : le cookie est-il encore valide ? (on ne peut pas le lire en JavaScript)
+    useEffect(() => {
+        const loadCurrentUser = async () => {
+            try {
+                const response = await api.get("/auth/me");
+                setUser(response.data.user);
+            } catch {
+                setUser(null);
+            } finally {
+                setAuthLoading(false);
+            }
+        };
+        loadCurrentUser();
+    }, []);
+
+    return (
+        <AuthContext.Provider value={{
+            user,
+            setUser,
+            authLoading,
+            register,
+            login,
+            logout,
+            isAuthenticated: Boolean(user),
+            isAdmin: user?.role === "ADMIN",
+        }}>
+            {children}
+        </AuthContext.Provider>
+    );
+};
+
+export const useAuth = () => useContext(AuthContext);
