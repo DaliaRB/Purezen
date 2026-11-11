@@ -16,7 +16,7 @@ const ProductCard = ({product}) => (
                 {product.stock === 0 && <span className="badge badge--out">Rupture de stock</span>}
             </div>
             <p className="card__meta">{[product.category_name, product.material].filter(Boolean).join(" · ")}</p>
-            <h3 className="card__name">{product.name}</h3>
+            <h2 className="card__name">{product.name}</h2>
             <p className="card__price">{formatPrice(product.price)}</p>
             {product.pet_safe === 1 && <span className="badge">Sans danger pour les animaux</span>}
         </Link>
