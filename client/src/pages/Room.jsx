@@ -1,7 +1,8 @@
-/* ===== À DIRE À L'ORAL =====
- * UNE seule page pour les 15 pièces : useParams lit l'id dans l'adresse, puis GET /categories/:id.
- * État vide : si la pièce n'a pas de meuble → « Cette pièce arrive bientôt » (maquette « pièce vide » du Figma).
- * À dire : « Dans le Figma je montre un modèle par type de page ; dans le site, la même page est remplie par l'API ».
+/* ===== À DIRE À L’ORAL =====
+ * La page d’une pièce : son nom, son univers et ses meubles.
+ * Une pièce sans meuble affiche « Cette pièce arrive bientôt » au lieu d’une page vide.
+ *
+ * In English: Room page listing its furniture.
  * ===== */
 //page pièce : UNE seule page pour les 15 pièces, remplie par l'API (GET /categories/:id)
 import {useEffect, useState} from "react";

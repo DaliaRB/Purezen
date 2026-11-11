@@ -1,7 +1,8 @@
-/* ===== À DIRE À L'ORAL =====
- * Couche CONTROLLER : gère le HTTP. Il lit la requête (req), appelle le service, renvoie la réponse (res).
- * try/catch : toute erreur est attrapée et passée à sendError → le serveur ne plante jamais à cause d'une requête.
- * res.json(...) renvoie 200 par défaut.
+/* ===== À DIRE À L’ORAL =====
+ * Couche CONTROLLER : je lis la requête, j’appelle le service, je renvoie la réponse.
+ * Le try/catch attrape toute erreur et la passe à sendError : une mauvaise requête ne fait jamais tomber le serveur.
+ *
+ * In English: HTTP layer for rooms.
  * ===== */
 // J'importe le SERVICE (il va chercher les catégories dans la base).
 import {sendError} from "../helper/errorHandler.js";

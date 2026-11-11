@@ -1,8 +1,9 @@
-/* ===== À DIRE À L'ORAL =====
- * Instance axios commune (comme le formateur) avec l'adresse de l'API lue dans le .env (VITE_API_URL).
- * withCredentials: true → le navigateur envoie le cookie de connexion à chaque requête.
- * Différence avec le formateur : pas de jeton dans localStorage (lisible par un script pirate).
- * errorMessage : affiche le message de l'API pour une erreur prévue, un message général pour une panne.
+/* ===== À DIRE À L’ORAL =====
+ * Mon instance axios, comme chez mon formateur, avec une différence : pas de jeton dans le localStorage.
+ * withCredentials : le navigateur envoie tout seul le cookie de connexion à l’API.
+ * errorMessage affiche le message de l’API pour une erreur prévue, et un message neutre pour une panne.
+ *
+ * In English: Axios instance that sends the login cookie, plus a helper for error messages.
  * ===== */
 //comme le prof, mais SANS localStorage : le jeton est dans un cookie httpOnly
 // withCredentials: true → le navigateur envoie le cookie à l'API à chaque requête

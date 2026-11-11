@@ -1,6 +1,8 @@
-/* ===== À DIRE À L'ORAL =====
- * Page de retour après le paiement Stripe : on vide le panier.
- * La commande passe en PAID quand Stripe prévient l'API (webhook), pas grâce à cette page.
+/* ===== À DIRE À L’ORAL =====
+ * La page « Merci » après le paiement. Je vide le panier en arrivant.
+ * Le vrai changement de statut se fait côté serveur, quand Stripe envoie son webhook.
+ *
+ * In English: Thank-you page after payment; empties the cart.
  * ===== */
 //retour de Stripe après le paiement : on vide le panier
 // (la commande passe en « PAID » quand Stripe prévient l'API par le webhook)

@@ -1,8 +1,10 @@
-/* ===== À DIRE À L'ORAL =====
- * Couche MODEL des meubles. Les valeurs arrivent déjà vérifiées par le service.
- * Chaque filtre est envoyé 2 fois car chaque ligne du WHERE contient 2 « ? ».
- * Le tri est ajouté depuis la liste blanche PRODUCT_SORTS : jamais une valeur tapée par l'utilisateur.
- * lockProduct / decreaseStock reçoivent la CONNEXION de la transaction (comme saveBook du formateur).
+/* ===== À DIRE À L’ORAL =====
+ * Le model des meubles. Les valeurs arrivent déjà vérifiées par le service.
+ * Chaque filtre est envoyé deux fois, parce que chaque ligne du WHERE contient deux « ? ».
+ * Le tri vient de la liste blanche, jamais d’un texte tapé par l’utilisateur.
+ * lockProduct et decreaseStock reçoivent la connexion de la transaction, comme saveBook chez mon formateur.
+ *
+ * In English: Reads and writes furniture in MySQL, including the locked reads used by orders.
  * ===== */
 //la couche qui parle à la base : elle envoie la requête SQL et renvoie les lignes
 import db from "../config/database.js";
@@ -78,3 +80,5 @@ export const decreaseStock = async (connection, productId, quantity) => {
 export const increaseStock = async (connection, productId, quantity) => {
     await connection.query(INCREASE_STOCK, [quantity, productId]);
 };
+
+/* En résumé : des requêtes préparées, un tri sûr, et des fonctions qui travaillent dans la transaction de commande. */

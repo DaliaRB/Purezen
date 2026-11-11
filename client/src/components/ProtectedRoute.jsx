@@ -1,7 +1,8 @@
-/* ===== À DIRE À L'ORAL =====
- * Page réservée aux personnes connectées (comme le formateur). Sinon : redirection vers la connexion.
- * On garde l'adresse demandée (state.from) pour y revenir après la connexion.
- * C'est un CONFORT d'affichage : même sans ce composant, l'API refuserait (401).
+/* ===== À DIRE À L’ORAL =====
+ * Si personne n’est connecté, je renvoie vers la connexion, en gardant la page demandée pour y revenir ensuite.
+ * C’est un confort pour l’utilisateur : la vraie sécurité est dans l’API.
+ *
+ * In English: Redirects guests to the login page.
  * ===== */
 //comme le prof : page réservée aux personnes connectées
 // c'est un confort pour l'affichage : la vraie sécurité est vérifiée par l'API

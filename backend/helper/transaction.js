@@ -1,8 +1,9 @@
-/* ===== Rappel =====
- * exécute plusieurs requêtes en TRANSACTION
- * beginTransaction → si tout réussit : commit (tout est enregistré) ; si une étape échoue : rollback (rien n'est enregistré).
- * finally : la connexion est toujours rendue au pool.
- * Exemple : la commande (commande + lignes + stock) est tout ou rien.
+/* ===== À DIRE À L’ORAL =====
+ * La transaction de mon formateur : tout ce qui est dans callback réussit ensemble, ou rien n’est enregistré.
+ * Si une étape échoue, je fais un rollback ; et quoi qu’il arrive, la connexion est rendue au pool (finally).
+ * Je m’en sers pour la commande : la commande, ses lignes et le stock changent en même temps.
+ *
+ * In English: Runs several queries as one transaction: commit if all succeed, rollback otherwise.
  * ===== */
 //comme le prof : tout ce qui est dans callback réussit ensemble (commit) ou est annulé ensemble (rollback)
 import db from "../config/database.js";

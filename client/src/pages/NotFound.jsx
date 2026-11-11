@@ -1,7 +1,8 @@
-/* ===== À DIRE À L'ORAL =====
- * Page 404 : toute adresse inconnue (route « * ») arrive ici.
+/* ===== À DIRE À L’ORAL =====
+ * La page 404, pour une adresse qui n’existe pas, avec un lien de retour vers l’accueil.
+ *
+ * In English: 404 page.
  * ===== */
-
 import { Link} from "react-router-dom";
 import {CLIENT_PATHS} from "../routes/path.js";
 

@@ -1,7 +1,9 @@
-/* ===== À DIRE À L'ORAL =====
- * Espace administrateur en 4 onglets : meubles (ajouter, modifier, supprimer), commandes (statut), comptes (désactiver), journal MongoDB.
- * Chaque appel passe par /api/v1/admin/…, protégé par authenticate + authorizeRoles("ADMIN").
- * Supprimer un meuble déjà commandé → l'API répond 409 : on garde l'historique des commandes.
+/* ===== À DIRE À L’ORAL =====
+ * L’administration en quatre onglets : les meubles, les commandes, les comptes et le journal.
+ * Supprimer un meuble déjà commandé est refusé par l’API (409) : je garde l’historique des commandes.
+ * Un admin ne voit pas de bouton pour se désactiver lui-même, et l’API le refuse de toute façon.
+ *
+ * In English: Admin page: furniture, orders, accounts and audit journal.
  * ===== */
 //espace administrateur : meubles, commandes, comptes, journal d'audit
 // chaque appel passe par les routes /admin de l'API, protégées par authenticate + authorizeRoles("ADMIN")
@@ -243,3 +245,5 @@ const Admin = () => {
 };
 
 export default Admin;
+
+/* En résumé : tout ce que l’admin peut faire est vérifié une deuxième fois par l’API. */

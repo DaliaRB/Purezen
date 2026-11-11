@@ -1,6 +1,8 @@
-/* ===== À DIRE À L'ORAL =====
- * Page réservée à l'admin (comme le formateur) : pas connecté → connexion ; pas admin → accueil.
- * La vraie protection est côté API (authorizeRoles) : un client qui forcerait l'adresse recevrait 403.
+/* ===== À DIRE À L’ORAL =====
+ * Pareil que ProtectedRoute, mais en plus il faut être ADMIN ; sinon, retour à l’accueil.
+ * Là encore, c’est l’API qui protège vraiment les données.
+ *
+ * In English: Lets only administrators reach the admin page.
  * ===== */
 //comme le prof : page réservée à l'administrateur
 import {Navigate} from "react-router-dom";

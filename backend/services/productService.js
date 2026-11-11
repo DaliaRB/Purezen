@@ -1,9 +1,11 @@
-/* ===== À DIRE À L'ORAL =====
- * Couche SERVICE du catalogue : le CONTRÔLE À L'ENTRÉE de tout ce qui arrive de l'URL ou du formulaire admin.
- * Univers : liste de 5 valeurs autorisées ; texte nettoyé avec trim() et toUpperCase().
- * Deux protections contre l'injection : la liste blanche ET la requête préparée.
- * Admin : checkProduct vérifie chaque champ (prix > 0, stock entier, image qui commence par /images/ ou https://).
- * Les erreurs MySQL de clé étrangère sont traduites : pièce inconnue → 400, meuble déjà commandé → 409.
+/* ===== À DIRE À L’ORAL =====
+ * C’est le contrôle à l’entrée du catalogue : tout ce qui arrive de l’URL ou du formulaire admin passe par ici.
+ * L’univers doit faire partie d’une liste de 5 valeurs ; je nettoie le texte avec trim() et toUpperCase().
+ * Contre l’injection SQL, j’ai deux protections : cette liste blanche ET la requête préparée.
+ * Pour l’admin, je vérifie chaque champ : prix positif, stock entier, image qui commence par /images/ ou https://.
+ * Je traduis aussi les erreurs MySQL : pièce inconnue → 400, meuble déjà commandé → 409.
+ *
+ * In English: Validates and cleans every catalogue input before it reaches the database.
  * ===== */
 //service contient la logique métier : il vérifie ce qui arrive (URL ou formulaire)
 // avant de l'envoyer au model (contrôle à l'entrée)
@@ -165,3 +167,5 @@ export const removeProduct = async (id) => {
     }
     if (!deleted) throw errorBuilder("Meuble introuvable.", 404);
 };
+
+/* En résumé : rien n’arrive à la base sans avoir été vérifié, et les erreurs restent compréhensibles pour l’utilisateur. */

@@ -1,7 +1,8 @@
-/* ===== À DIRE À L'ORAL =====
- * L'ensō du Figma : un cercle tracé d'un seul geste, laissé ouvert (symbole zen).
- * Dessiné en SVG : léger, net sur tous les écrans, et décoratif (aria-hidden : le lecteur d'écran l'ignore).
- * Les angles 0,5 et 6 radians viennent du Figma (arcData de l'ellipse « Ensō »).
+/* ===== À DIRE À L’ORAL =====
+ * L’ensō de mon Figma : un cercle zen tracé d’un seul geste et laissé ouvert.
+ * Je le dessine en SVG, avec les mêmes angles que dans Figma. Il est décoratif, donc aria-hidden : le lecteur d’écran l’ignore.
+ *
+ * In English: The open zen circle from the Figma design, drawn in SVG.
  * ===== */
 //cercle ouvert dessiné en SVG, comme l'ellipse « Ensō » du Figma
 const START = 0.5; //angle de départ (radians, sens des aiguilles d'une montre)

@@ -1,7 +1,8 @@
-/* ===== À DIRE À L'ORAL =====
- * Context = une donnée partagée par toutes les pages sans la passer de composant en composant (comme le formateur).
- * Au chargement, GET /auth/me demande à l'API qui est connecté : le front ne peut pas lire le cookie httpOnly.
- * useState : une donnée qui, quand elle change, réaffiche la page. useEffect avec [] : s'exécute une fois au chargement.
+/* ===== À DIRE À L’ORAL =====
+ * Le contexte de connexion : il garde la personne connectée et la partage avec toutes les pages.
+ * Au chargement, je demande à l’API « qui est connecté ? » (/auth/me). Le cookie, lui, reste invisible pour le JavaScript.
+ *
+ * In English: Keeps the logged-in user and shares it with every page.
  * ===== */
 //comme le prof : l'utilisateur connecté, partagé avec toutes les pages
 import {createContext, useContext, useEffect, useState} from "react";
@@ -62,3 +63,5 @@ export const AuthProvider = ({children}) => {
 };
 
 export const useAuth = () => useContext(AuthContext);
+
+/* En résumé : le front sait qui est connecté, mais c’est toujours l’API qui décide des droits. */

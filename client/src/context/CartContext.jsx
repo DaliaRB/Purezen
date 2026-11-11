@@ -1,7 +1,9 @@
-/* ===== À DIRE À L'ORAL =====
- * Le panier, gardé dans le navigateur (localStorage) : il n'y a pas de table panier dans la base (choix de Merise).
- * Quantité limitée au stock et à 10.
- * Le prix affiché n'est qu'une indication : à la commande, seuls l'id et la quantité partent, l'API relit les prix.
+/* ===== À DIRE À L’ORAL =====
+ * Le panier, gardé dans le navigateur (localStorage) : il n’y a pas de table panier dans la base.
+ * Les quantités sont limitées au stock et à 10. Au moment de commander, c’est l’API qui relit les vrais prix.
+ * clearCart est en useCallback : la même fonction à chaque rendu, utilisable sans risque dans un useEffect.
+ *
+ * In English: The shopping cart, stored in the browser and shared with every page.
  * ===== */
 //le panier : gardé dans le navigateur (localStorage), il n'y a pas de table panier dans la base
 // seuls l'id et la quantité partiront vers l'API : le prix affiché ici n'est qu'une indication
@@ -71,3 +73,4 @@ export const CartProvider = ({children}) => {
 
 export const useCart = () => useContext(CartContext);
 
+/* En résumé : le panier est pratique côté navigateur, mais le prix final vient toujours de la base. */

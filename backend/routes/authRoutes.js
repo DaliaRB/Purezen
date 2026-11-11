@@ -1,7 +1,8 @@
-/* ===== Rappel =====
- * Routes du compte : register, login, logout (publiques) et me (connecté).
- * rateLimit : 5 essais de connexion par 15 minutes et par IP → protection contre la force brute (429 au 6e).
- * registerLimiter : 5 inscriptions par heure et par IP → on ne peut pas tester des centaines d'emails.
+/* ===== À DIRE À L’ORAL =====
+ * Les routes du compte : s’inscrire, se connecter, se déconnecter, et « qui suis-je ? ».
+ * Je limite les essais : 5 connexions par 15 minutes et 5 inscriptions par heure, par adresse IP. Au-delà : 429.
+ *
+ * In English: Account routes, with rate limits against brute force.
  * ===== */
 import express from "express";
 import rateLimit from "express-rate-limit";

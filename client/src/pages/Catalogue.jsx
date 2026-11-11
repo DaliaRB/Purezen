@@ -1,8 +1,9 @@
-/* ===== À DIRE À L'ORAL =====
- * Le catalogue : les filtres sont dans l'URL (useSearchParams) → on peut partager ou rafraîchir une recherche.
- * À chaque changement de l'URL, useEffect redemande les meubles à l'API avec les mêmes filtres.
- * États gérés : chargement, erreur, liste vide. aria-live annonce le nombre de résultats aux lecteurs d'écran.
- * Sur mobile, les filtres s'ouvrent avec « Filtrer » (pop-up « Filtres » du Figma).
+/* ===== À DIRE À L’ORAL =====
+ * Le catalogue : les filtres sont rangés dans l’URL, donc une recherche peut se partager.
+ * À chaque changement de l’URL, je redemande les meubles à l’API. La réponse est rangée avec les filtres qu’elle concerne : je sais ainsi quand j’attends encore.
+ * Sur téléphone, les filtres s’ouvrent avec le bouton « Filtrer ».
+ *
+ * In English: Catalogue page with filters, search and sort kept in the URL.
  * ===== */
 //catalogue : les filtres sont dans l'URL (?universe=KIDS&sort=price_asc…), on peut donc partager une recherche
 import {useEffect, useState} from "react";
@@ -108,3 +109,5 @@ const Catalogue = () => {
 };
 
 export default Catalogue;
+
+/* En résumé : c’est l’API qui filtre, le front n’affiche que ce qu’elle renvoie. */
