@@ -1,6 +1,7 @@
-/* ===== Rappel =====
- * DELETE /api/v1/users/me : supprimer SON compte (RGPD).
- * authenticate d'abord : il faut être connecté.
+/* ===== À DIRE À L’ORAL =====
+ * Supprimer mon compte (RGPD). Il faut être connecté.
+ *
+ * In English: Route to delete my own account.
  * ===== */
 import express from "express";
 import {deleteMe} from "../controllers/userController.js";

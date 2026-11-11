@@ -1,8 +1,9 @@
-/* ===== Rappel =====
- * Rôle : inscription, connexion, déconnexion, /auth/me.
- * httpOnly : le JavaScript du navigateur ne peut pas lire le cookie → un script pirate (XSS) ne peut pas voler la session.
- * sameSite strict : le cookie n'est pas envoyé depuis un autre site (protection CSRF). secure : HTTPS seulement en production.
- * Les connexions réussies et ratées sont notées dans le journal (détection de force brute).
+/* ===== À DIRE À L’ORAL =====
+ * Le controller de l’inscription et de la connexion.
+ * Je range le jeton dans un cookie httpOnly et SameSite=Strict : le JavaScript du navigateur ne peut pas le lire, et un autre site ne peut pas l’envoyer.
+ * Le jeton n’apparaît jamais dans le JSON de la réponse. À la déconnexion, j’efface le cookie.
+ *
+ * In English: HTTP layer for register, login, logout and “who am I”, with an httpOnly cookie.
  * ===== */
 import {sendError} from "../helper/errorHandler.js";
 import {loginUser, registerUser} from "../services/authService.js";

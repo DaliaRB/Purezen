@@ -1,7 +1,8 @@
-/* ====Rappel =====
- * Couche MODEL des commandes. Les écritures de la commande reçoivent la connexion de la transaction.
- * MARK_ORDER_PAID ne change qu'une commande encore PENDING_PAYMENT : recevoir 2 fois le même message Stripe ne fait rien de plus.
- * FIND_ORDER_BY_ID_FOR_USER filtre sur user_id : un client ne lit jamais la commande d'un autre.
+/* ===== À DIRE À L’ORAL =====
+ * Le model des commandes : enregistrer la commande et ses lignes, retrouver les commandes, changer un statut.
+ * Une commande d’un client est toujours cherchée avec SON id : impossible de voir celle d’un autre.
+ *
+ * In English: Reads and writes orders and their lines in MySQL.
  * ===== */
 //les commandes : les écritures reçoivent la connexion de la transaction
 import db from "../config/database.js";
@@ -66,3 +67,5 @@ export const findAllOrders = async () => {
     const [results] = await db.query(FIND_ALL_ORDERS);
     return results;
 };
+
+/* En résumé : la commande et ses lignes sont écrites dans la transaction, et chaque lecture est filtrée par client. */

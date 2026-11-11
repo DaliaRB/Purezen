@@ -1,6 +1,8 @@
-/* ===== Rappel=====
- * router.use(authenticate) : TOUTES les routes des commandes demandent d'être connecté.
- * /me est déclaré AVANT /:id, sinon Express prendrait « me » pour un identifiant.
+/* ===== À DIRE À L’ORAL =====
+ * Les routes des commandes, toutes réservées aux personnes connectées.
+ * /orders/me est déclaré avant /orders/:id, sinon « me » serait pris pour un id.
+ *
+ * In English: Order routes, all behind authentication.
  * ===== */
 import express from "express";
 import {addOrder, myOrder, myOrders} from "../controllers/orderController.js";

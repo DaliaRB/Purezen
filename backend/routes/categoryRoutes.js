@@ -1,6 +1,8 @@
-/* ===== À DIRE À L'ORAL =====
- * Couche ROUTE : associe une adresse et une méthode HTTP à un controller.
- * GET /api/v1/categories (menu « Pièces à vivre ») et GET /api/v1/categories/:id (page pièce). Public.
+/* ===== À DIRE À L’ORAL =====
+ * Couche ROUTE : j’associe une adresse et une méthode HTTP à un controller.
+ * Les pièces sont publiques : le menu « Pièces à vivre » et la page d’une pièce.
+ *
+ * In English: Public routes for rooms.
  * ===== */
 import express from "express";
 import {getAllCategories, getOneCategory} from "../controllers/categoryController.js";

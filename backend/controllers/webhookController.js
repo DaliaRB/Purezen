@@ -1,7 +1,8 @@
-/* ===== Rappel =====
- * Rôle : la route appelée PAR STRIPE (pas par le navigateur) quand un paiement est accepté ou expiré.
- * 1) vérifier la signature (sinon 400) ; 2) traiter l'événement ; 3) répondre {received: true}.
- * En cas d'erreur 500, Stripe renverra le message plus tard (il réessaie).
+/* ===== À DIRE À L’ORAL =====
+ * Le controller qui reçoit les messages de Stripe.
+ * Je vérifie d’abord la signature (400 si elle est fausse), puis je traite l’événement, et je réponds à Stripe que c’est reçu.
+ *
+ * In English: Receives Stripe webhooks, checks the signature, then updates the order.
  * ===== */
 //Stripe appelle cette route quand un paiement est accepté ou expiré
 import {sendError} from "../helper/errorHandler.js";
