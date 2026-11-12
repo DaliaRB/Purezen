@@ -1,0 +1,107 @@
+# Pure Zen
+
+Boutique en ligne de mobilier Japandi, réalisée pour le titre professionnel **Développeur Web et Web Mobile (DWWM)**.
+Site fictif, paiement Stripe en **mode test** uniquement.
+
+## La pile technique
+
+| Partie | Outils |
+|---|---|
+| Front | React 19, Vite, React Router, axios |
+| API | Node.js 26, Express 5 (architecture route → middleware → contrôleur → service → modèle) |
+| Données | MySQL 8.4 (boutique) et MongoDB 8 (journal d'audit) |
+| Paiement | Stripe Checkout (mode test) et webhook signé |
+| Sécurité | bcrypt, JWT dans un cookie httpOnly SameSite=Strict, Helmet, CORS, limite d'essais, requêtes préparées |
+| Tests | Jest + Supertest, collection Postman |
+| Déploiement | Docker et Docker Compose, Nginx |
+
+## Organisation du dépôt
+
+```
+backend/              API Express (+ Dockerfile)
+  database/           schema.sql, seed.sql, compte-api.sh (lancés au 1er démarrage de MySQL)
+  tests/              tests Jest et collection Postman
+client/               site React (+ Dockerfile et nginx.conf)
+mongo/                création du compte MongoDB de l'API
+docker-compose.yml    les 5 services : mysql, adminer, mongo, backend, frontend
+```
+
+## Lancer le projet avec Docker
+
+Il faut seulement **Docker Desktop**.
+
+1. Copier les modèles de configuration, puis remplacer chaque `change-moi` par un vrai mot de passe :
+
+   ```bash
+   cp .env.example .env
+   cp backend/.env.example backend/.env
+   ```
+
+   - `MYSQL_API_PASSWORD` (dans `.env`) et `DB_PASSWORD` (dans `backend/.env`) doivent être identiques.
+   - `MONGO_APP_PASSWORD` sert pour le compte MongoDB de l'API.
+   - `JWT_SECRET` : une longue chaîne aléatoire.
+   - Les clés Stripe sont des clés **de test** (`sk_test_…`).
+
+2. Construire et démarrer :
+
+   ```bash
+   docker compose up -d --build
+   ```
+
+3. Ouvrir le site : **http://localhost:3000**. Adminer, pour voir la base : http://localhost:8080.
+
+4. Vérifier l'état des conteneurs :
+
+   ```bash
+   docker compose ps
+   ```
+
+   Les conteneurs `mysql`, `mongo`, `backend` affichent `healthy` quand ils répondent.
+
+Pour arrêter : `docker compose stop` (les données sont gardées dans les volumes Docker).
+
+### Comment ça marche
+
+- Le conteneur **frontend** construit le site avec Vite, puis **Nginx** le sert sur le port 3000.
+- Nginx transmet les adresses `/api/…` au conteneur **backend**. Le navigateur ne parle qu'à une seule adresse : pas de problème de CORS ni de cookie.
+- L'API n'est pas ouverte sur l'ordinateur, seulement dans le réseau Docker.
+- L'API tourne avec l'utilisateur `node` (pas root) et se connecte à MySQL avec le compte `purezen_api`, qui peut seulement lire et modifier des lignes.
+- Les secrets restent dans les fichiers `.env`, qui ne sont jamais dans Git ni dans les images.
+
+### Paiement Stripe en local
+
+Pour que la commande passe à « payée », Stripe doit pouvoir prévenir l'API :
+
+```bash
+stripe listen --forward-to localhost:3000/api/v1/webhooks/stripe
+```
+
+Copier le secret `whsec_…` affiché dans `STRIPE_WEBHOOK_SECRET` (`backend/.env`), puis `docker compose up -d backend`.
+Carte de test : `4242 4242 4242 4242`, date future, n'importe quel code.
+
+## Lancer en développement (sans Docker pour le code)
+
+```bash
+docker compose up -d mysql mongo adminer
+cd backend && npm install && npm run dev      # API sur http://localhost:8800
+cd client && npm install && npm run dev       # site sur http://localhost:5173
+```
+
+Tests : `cd backend && npm test`.
+
+## Reste à faire pour une vraie mise en ligne
+
+- Un hébergeur et un nom de domaine, avec **HTTPS** (le cookie passe alors en `Secure`, déjà prévu avec `NODE_ENV=production`).
+- Des clés Stripe réelles et la confirmation de l'inscription par e-mail.
+
+---
+
+## English summary
+
+**Pure Zen** is a fictional Japandi furniture e-shop built for the French DWWM web developer certification.
+
+- **Stack:** React 19 + Vite front end, Node.js 26 + Express 5 REST API, MySQL 8.4 for the shop data, MongoDB 8 for the audit log, Stripe Checkout in test mode.
+- **Security:** bcrypt password hashing, JWT stored in an httpOnly SameSite=Strict cookie, role-based access (USER / ADMIN), rate limiting, prepared statements, Helmet and CORS, least-privilege database account.
+- **Run it:** copy `.env.example` to `.env` and `backend/.env.example` to `backend/.env`, fill in the passwords, then run `docker compose up -d --build` and open http://localhost:3000.
+- **Architecture:** Nginx serves the React build and proxies `/api` to the Express container, so the browser only talks to one origin. The API container runs as a non-root user and is not exposed outside the Docker network.
+- **Tests:** Jest + Supertest (`npm test` in `backend`) and a Postman collection.
