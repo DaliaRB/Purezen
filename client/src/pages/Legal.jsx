@@ -16,7 +16,8 @@ export const LegalNotice = () => (
         <h2>Photos</h2>
         <p>Photos d’illustration utilisées uniquement pour ce projet de formation.</p>
         <p>Photos des meubles et des pièces : Unsplash, sous licence Unsplash (utilisation gratuite). Merci notamment à
-            Jenna Duxbury (Lit bébé Mori), Gildásio Filho (Fauteuil Niwa), feey (Calathea) et José Ángel Ríos (Panier Neko).</p>
+            Jenna Duxbury (Lit bébé Mori), Gildásio Filho (Fauteuil Niwa), feey (Calathea et Fougère Shida), José Ángel Ríos (Panier Neko),
+            Lucian Alexe (Plante araignée Orizuru) et T, @t0nn (Palmier Yashi).</p>
     </article>
 );
 
