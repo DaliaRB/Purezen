@@ -88,7 +88,7 @@ const Catalogue = () => {
                         <div className="checkbox">
                             <input id="pet_safe" type="checkbox" checked={params.get("pet_safe") === "true"}
                                    onChange={(e) => setFilter("pet_safe", e.target.checked ? "true" : "")}/>
-                            <label htmlFor="pet_safe">Sans danger pour les animaux</label>
+                            <label htmlFor="pet_safe">Plantes sans danger pour les animaux</label>
                         </div>
                     )}
                     <button type="button" className="link-button" onClick={() => setParams({})}>Effacer les filtres</button>

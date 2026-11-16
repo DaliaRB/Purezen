@@ -84,6 +84,8 @@ main:focus { outline: none; }
 .header__cart .badge-count { position: absolute; top: 2px; right: 0; min-width: 20px; height: 20px; font-size: .75rem; }
 .nav { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; padding: 8px 16px 16px; background: var(--lin); border-bottom: 1px solid var(--calcaire); }
 .nav--open { display: flex; }
+/* menu mobile : jamais plus haut que l'écran, il défile lui-même (la page derrière ne bouge pas) */
+.nav { max-height: calc(100dvh - 72px); overflow-y: auto; overscroll-behavior: contain; }
 .nav a, .nav__rooms > button { color: var(--noyer); text-decoration: none; font: 400 .75rem var(--texte); letter-spacing: .15em; text-transform: uppercase;
     padding: 12px 0; min-height: 44px; background: none; border: 0; text-align: left; cursor: pointer; }
 .nav a.active { text-decoration: underline; text-underline-offset: 6px; }
@@ -95,7 +97,7 @@ main:focus { outline: none; }
 .submenu a { text-transform: none; letter-spacing: 0; padding: 6px 0; display: block; }
 .soon { font-size: .7rem; color: var(--taupe); margin-left: 6px; }
 /* pièce sans meuble dans le menu : texte grisé, pas cliquable */
-.submenu__soon { display: block; padding: 6px 0; font: 400 .75rem var(--texte); white-space: nowrap; color: var(--taupe); cursor: default; }
+.submenu__soon { display: flex; align-items: center; min-height: 44px; padding: 0; font: 400 .75rem var(--texte); white-space: nowrap; color: var(--taupe); cursor: default; }
 
 /* accueil (Figma « Desktop · Accueil ») */
 .home { margin-bottom: -64px; }
@@ -243,7 +245,7 @@ select, input, textarea { min-height: 44px; padding: 8px 12px; border: 1px solid
     .header__logout { display: grid; }
     .nav__logout { display: none; }
     .header__account .sr-only { position: absolute; }
-    .nav { display: flex; position: static; flex-direction: row; gap: 20px; padding: 0; background: none; border: 0; }
+    .nav { display: flex; position: static; flex-direction: row; gap: 20px; padding: 0; background: none; border: 0; max-height: none; overflow: visible; }
     .nav a, .nav__rooms > button { padding: 0; min-height: 44px; display: inline-flex; align-items: center; }
     .submenu__soon { padding: 0; min-height: 44px; display: flex; align-items: center; } /* même hauteur que les liens */
     .submenu { position: absolute; top: 100%; left: 64px; right: 64px; background: var(--lin); border: 1px solid var(--calcaire); padding: 24px;

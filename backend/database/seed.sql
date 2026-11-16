@@ -127,7 +127,7 @@ VALUES
 
     ('Panier Neko', 'Panier pour chat ou petit chien en rotin, coussin en lin lavable.',
      95.00, 10, 'Ø 50 × 20 cm', 'Rotin', 'Portugal',
-     '/images/products/panier-neko-rotin.jpg', 'Chat installé dans un panier rond en rotin, dans un salon clair', TRUE, 13),
+     '/images/products/panier-neko-rotin.jpg', 'Chat installé dans un panier rond en rotin, dans un salon clair', FALSE, 13),
 
     ('Fougère Shida', 'Fougère nid d’oiseau (Asplenium), non toxique pour les chats et les chiens, pot en céramique.',
      39.00, 10, 'Hauteur 50 cm', 'Plantes', 'Portugal',
