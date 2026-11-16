@@ -43,7 +43,7 @@ INSERT INTO categories(name, universe, display_order) VALUES
 
     ('Plantes sans danger','PETS', 3);  -- 15
 
-    -- ajout des 20 meubles
+    -- ajout des 23 meubles (dont 3 plantes sans danger pour les animaux)
 
 INSERT INTO products
 (name, description, price, stock, dimensions, material, country_of_origin,
@@ -127,9 +127,21 @@ VALUES
 
     ('Panier Neko', 'Panier pour chat ou petit chien en rotin, coussin en lin lavable.',
      95.00, 10, 'Ø 50 × 20 cm', 'Rotin', 'Portugal',
-     '/images/products/panier-neko-rotin.jpg', 'Chat installé dans un panier rond en rotin, dans un salon clair', TRUE, 13);
+     '/images/products/panier-neko-rotin.jpg', 'Chat installé dans un panier rond en rotin, dans un salon clair', TRUE, 13),
 
--- photos des 4 derniers meubles : Unsplash (licence Unsplash), auteurs cités dans les mentions légales
+    ('Fougère Shida', 'Fougère nid d’oiseau (Asplenium), non toxique pour les chats et les chiens, pot en céramique.',
+     39.00, 10, 'Hauteur 50 cm', 'Plantes', 'Portugal',
+     '/images/products/fougere-shida-nid-oiseau.jpg', 'Fougère nid d’oiseau dans un pot en céramique beige', TRUE, 11),
+
+    ('Plante araignée Orizuru', 'Chlorophytum facile à vivre, non toxique pour les chats et les chiens, pot en céramique.',
+     25.00, 15, 'Hauteur 35 cm', 'Plantes', 'France',
+     '/images/products/plante-araignee-orizuru.jpg', 'Plante araignée posée sur une petite table, devant un mur blanc', TRUE, 11),
+
+    ('Palmier Yashi', 'Palmier d’appartement de type Areca, non toxique pour les chats et les chiens, pot blanc.',
+     69.00, 8, 'Hauteur 90 cm', 'Plantes', 'Portugal',
+     '/images/products/palmier-yashi-pot-blanc.jpg', 'Palmier d’appartement dans un pot blanc, près d’un canapé', TRUE, 11);
+
+-- photos des 7 derniers articles : Unsplash (licence Unsplash), auteurs cités dans les mentions légales
 
 
 
