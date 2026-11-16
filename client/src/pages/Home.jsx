@@ -115,18 +115,29 @@ const Home = () => {
             <p className="eyebrow">Pièce par pièce</p>
             <h2>Pièces à vivre</h2>
             <ul className="universes">
-                {UNIVERSES.map((u) => (
-                    <li key={u.code}>
-                        <Link to={`${CLIENT_PATHS.catalogue}?universe=${u.code}`}>
+                {UNIVERSES.map((u) => {
+                    const content = (
+                        <>
                             <img className="arch" src={IMG + u.image} alt={u.alt} width="220" height="297" loading="lazy"/>
-                            <h3 className="universes__title">
-                                {u.title}
-                                {filled && !filled.has(u.code) && <span className="badge-soon">Bientôt</span>}
-                            </h3>
+                            <h3 className="universes__title">{u.title}</h3>
                             <span className="universes__text">{u.text}</span>
-                        </Link>
-                    </li>
-                ))}
+                        </>
+                    );
+                    //univers sans meuble : carte grisée, pas de lien (on ne mène pas vers une page vide)
+                    const soon = filled && !filled.has(u.code);
+                    return (
+                        <li key={u.code}>
+                            {soon ? (
+                                <div className="universes__card universes__card--soon">
+                                    <span className="badge-soon">Bientôt</span>
+                                    {content}
+                                </div>
+                            ) : (
+                                <Link className="universes__card" to={`${CLIENT_PATHS.catalogue}?universe=${u.code}`}>{content}</Link>
+                            )}
+                        </li>
+                    );
+                })}
             </ul>
         </section>
 

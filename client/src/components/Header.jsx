@@ -6,13 +6,22 @@
  * In English: Site header from the Figma component: menu, brand, search, account and cart.
  * ===== */
 //en-tête : logo, menu, sous-menu « Pièces à vivre » rempli par l'API, recherche, compte, panier
-import {useEffect, useState} from "react";
+import {useEffect, useState, useSyncExternalStore} from "react";
 import {Link, NavLink, useNavigate} from "react-router-dom";
 import api from "../axios/axiosConfig";
 import {useAuth} from "../context/AuthContext";
 import {useCart} from "../context/CartContext";
 import {CLIENT_PATHS, roomPath} from "../routes/path";
 import {UNIVERSE_LABELS} from "../utils/format";
+
+//largeur où l'en-tête passe en mode compact (même valeur que dans index.css)
+const COMPACT = "(min-width: 1024px) and (max-width: 1279px)";
+const subscribeCompact = (callback) => {
+    const media = window.matchMedia(COMPACT);
+    media.addEventListener("change", callback);
+    return () => media.removeEventListener("change", callback);
+};
+const isCompact = () => window.matchMedia(COMPACT).matches;
 
 const Header = () => {
     const {user, isAuthenticated, isAdmin, logout} = useAuth();
@@ -22,6 +31,8 @@ const Header = () => {
     const [roomsOpen, setRoomsOpen] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
     const [search, setSearch] = useState("");
+    //en-tête compact (1024 à 1279 px) : le champ est étroit, on raccourcit le texte d'aide
+    const compact = useSyncExternalStore(subscribeCompact, isCompact);
 
     useEffect(() => {
         api.get("/categories")
@@ -81,10 +92,12 @@ const Header = () => {
                                             <ul>
                                                 {byUniverse[universe].map((room) => (
                                                     <li key={room.category_id}>
-                                                        <Link to={roomPath(room.category_id)} onClick={closeMenus}>
-                                                            {room.name}
-                                                            {room.product_count === 0 && <span className="soon"> bientôt</span>}
-                                                        </Link>
+                                                        {/*pièce sans meuble : visible en gris avec « bientôt », mais pas cliquable*/}
+                                                        {room.product_count === 0 ? (
+                                                            <span className="submenu__soon">{room.name}<span className="soon"> bientôt</span></span>
+                                                        ) : (
+                                                            <Link to={roomPath(room.category_id)} onClick={closeMenus}>{room.name}</Link>
+                                                        )}
                                                     </li>
                                                 ))}
                                             </ul>
@@ -110,7 +123,7 @@ const Header = () => {
                     <form className="header__search" role="search" onSubmit={handleSearch}>
                         <label htmlFor="recherche" className="sr-only">Rechercher un meuble</label>
                         <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.6"/><path d="M15.5 15.5 21 21" stroke="currentColor" strokeWidth="1.6"/></svg>
-                        <input id="recherche" type="search" placeholder="Rechercher un meuble, une pièce…" value={search}
+                        <input id="recherche" type="search" placeholder={compact ? "Rechercher…" : "Rechercher un meuble, une pièce…"} value={search}
                                onChange={(e) => setSearch(e.target.value)} maxLength={120}/>
                     </form>
                     {isAuthenticated ? (
