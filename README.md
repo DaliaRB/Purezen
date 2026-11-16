@@ -73,10 +73,11 @@ Pour arrêter : `docker compose stop` (les données sont gardées dans les volum
 Pour que la commande passe à « payée », Stripe doit pouvoir prévenir l'API :
 
 ```bash
-stripe listen --forward-to localhost:3000/api/v1/webhooks/stripe
+stripe listen --events checkout.session.completed,checkout.session.expired \
+  --forward-to localhost:3000/api/v1/webhooks/stripe
 ```
 
-Copier le secret `whsec_…` affiché dans `STRIPE_WEBHOOK_SECRET` (`backend/.env`), puis `docker compose up -d backend`.
+Copier le secret `whsec_…` affiché dans `STRIPE_WEBHOOK_SECRET` (`backend/.env`), puis recréer l'API pour qu'elle le lise : `docker compose up -d --force-recreate backend`.
 Carte de test : `4242 4242 4242 4242`, date future, n'importe quel code.
 
 ## Lancer en développement (sans Docker pour le code)
