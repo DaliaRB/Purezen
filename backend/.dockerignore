@@ -1,0 +1,13 @@
+# ce qui n'entre jamais dans l'image : dépendances (réinstallées), secrets, tests, rapports
+node_modules
+npm-debug.log
+.env
+.git
+.gitignore
+Dockerfile
+.dockerignore
+coverage
+tests
+jest.config.js
+eslint.config.js
+database

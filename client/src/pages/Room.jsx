@@ -34,7 +34,9 @@ const Room = () => {
     return (
         <div className="room">
             <nav aria-label="Fil d’Ariane" className="breadcrumb">
-                <Link to={CLIENT_PATHS.home}>Accueil</Link> / {UNIVERSE_LABELS[room.universe]} / {room.name}
+                {/*l'univers est un lien : on revient au catalogue filtré sur cet univers*/}
+                <Link to={CLIENT_PATHS.home}>Accueil</Link> / <Link
+                to={`${CLIENT_PATHS.catalogue}?universe=${room.universe}`}>{UNIVERSE_LABELS[room.universe]}</Link> / {room.name}
             </nav>
             <p className="eyebrow">{UNIVERSE_LABELS[room.universe]}</p>
             <title>{`${room.name} · Pure Zen`}</title>

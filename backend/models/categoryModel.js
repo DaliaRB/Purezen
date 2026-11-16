@@ -7,10 +7,10 @@
  * ===== */
 //model parle à la base : il envoie la requête et renvoie les lignes
 import db from "../config/database.js";
-import {FIND_ALL_CATEGORIES, FIND_CATEGORY_BY_ID} from "../constants/dbConstants.js";
+import {FIND_ALL_CATEGORIES, FIND_CATEGORY_BY_ID, SAFE_PLANTS_ROOM} from "../constants/dbConstants.js";
 
 export const findAllCategories = async () => {
-    const [results] = await db.query(FIND_ALL_CATEGORIES);
+    const [results] = await db.query(FIND_ALL_CATEGORIES, [SAFE_PLANTS_ROOM]);
     return results; //tableau de 15 pièces
 };
 

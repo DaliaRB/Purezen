@@ -43,7 +43,7 @@ INSERT INTO categories(name, universe, display_order) VALUES
 
     ('Plantes sans danger','PETS', 3);  -- 15
 
-    -- ajout des 20 meubles
+    -- ajout des 23 meubles (dont 3 plantes sans danger pour les animaux)
 
 INSERT INTO products
 (name, description, price, stock, dimensions, material, country_of_origin,
@@ -115,19 +115,34 @@ VALUES
 
     ('Lit bébé Mori', 'Lit bébé en hêtre, sommier réglable sur deux hauteurs.',
      450.00, 4, '126 × 66 × 90 cm', 'Hêtre', 'Danemark',
-     '/images/products/lit-bebe-mori.jpg', 'Lit bébé en bois clair dans une chambre douce', FALSE, 6),
+     '/images/products/lit-bebe-mori-hetre.jpg', 'Lit bébé à barreaux en bois clair, près d’un voilage blanc', FALSE, 6),
 
-    ('Fauteuil de balcon Niwa', 'Fauteuil d’extérieur en teck, résistant à la pluie.',
+    ('Fauteuil de balcon Niwa', 'Fauteuil d’extérieur en teck et toile rayée, résistant à la pluie.',
      320.00, 6, '65 × 70 × 75 cm', 'Teck', 'Portugal',
-     '/images/products/fauteuil-niwa.jpg', 'Fauteuil en teck sur une terrasse en bois', FALSE, 9),
+     '/images/products/fauteuil-niwa-teck.jpg', 'Fauteuil d’extérieur en bois et toile rayée sur une terrasse', FALSE, 9),
 
     ('Calathea en pot', 'Plante d’intérieur sans danger pour les chats et les chiens, pot en céramique.',
      45.00, 12, 'Hauteur 60 cm', 'Plantes', 'Portugal',
-     '/images/products/calathea.jpg', 'Calathea aux feuilles rayées dans un pot blanc', TRUE, 15),
+     '/images/products/calathea-pot-blanc.jpg', 'Calathea aux feuilles rayées dans un pot blanc, sur un tabouret en bois', TRUE, 15),
 
     ('Panier Neko', 'Panier pour chat ou petit chien en rotin, coussin en lin lavable.',
      95.00, 10, 'Ø 50 × 20 cm', 'Rotin', 'Portugal',
-     '/images/products/panier-neko.jpg', 'Chat endormi dans un panier rond en rotin', TRUE, 13);
+     '/images/products/panier-neko-rotin.jpg', 'Chat installé dans un panier rond en rotin, dans un salon clair', FALSE, 13),
+
+    ('Fougère Shida', 'Fougère nid d’oiseau (Asplenium), non toxique pour les chats et les chiens, pot en céramique.',
+     39.00, 10, 'Hauteur 50 cm', 'Plantes', 'Portugal',
+     '/images/products/fougere-shida-nid-oiseau.jpg', 'Fougère nid d’oiseau dans un pot en céramique beige', TRUE, 11),
+
+    ('Plante araignée Orizuru', 'Chlorophytum facile à vivre, non toxique pour les chats et les chiens, pot en céramique.',
+     25.00, 15, 'Hauteur 35 cm', 'Plantes', 'France',
+     '/images/products/plante-araignee-orizuru.jpg', 'Plante araignée posée sur une petite table, devant un mur blanc', TRUE, 11),
+
+    ('Palmier Yashi', 'Palmier d’appartement de type Areca, non toxique pour les chats et les chiens, pot blanc.',
+     69.00, 8, 'Hauteur 90 cm', 'Plantes', 'Portugal',
+     '/images/products/palmier-yashi-pot-blanc.jpg', 'Palmier d’appartement dans un pot blanc, près d’un canapé', TRUE, 11);
+
+-- photos des 7 derniers articles : Unsplash (licence Unsplash), auteurs cités dans les mentions légales
+
 
 
 

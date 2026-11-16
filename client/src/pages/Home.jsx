@@ -6,8 +6,9 @@
  * In English: Home page built from the Figma mock-up.
  * ===== */
 //accueil (maquette « Desktop · Accueil » du Figma, version 3)
-import {useEffect} from "react";
+import {useEffect, useState} from "react";
 import {Link, useLocation} from "react-router-dom";
+import api from "../axios/axiosConfig";
 import {CLIENT_PATHS} from "../routes/path";
 import Enso from "../components/Enso";
 
@@ -44,6 +45,15 @@ const Home = () => {
     useEffect(() => {
         if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
     }, [hash]);
+
+    //univers qui ont au moins un meuble (l'API donne le nombre de meubles de chaque pièce)
+    //tant que la réponse n'est pas là (null), on n'affiche aucun badge « Bientôt »
+    const [filled, setFilled] = useState(null);
+    useEffect(() => {
+        api.get("/categories")
+            .then((response) => setFilled(new Set(response.data.filter((c) => c.product_count > 0).map((c) => c.universe))))
+            .catch(() => setFilled(null));
+    }, []);
 
     return (
     <div className="home">
@@ -105,15 +115,29 @@ const Home = () => {
             <p className="eyebrow">Pièce par pièce</p>
             <h2>Pièces à vivre</h2>
             <ul className="universes">
-                {UNIVERSES.map((u) => (
-                    <li key={u.code}>
-                        <Link to={`${CLIENT_PATHS.catalogue}?universe=${u.code}`}>
+                {UNIVERSES.map((u) => {
+                    const content = (
+                        <>
                             <img className="arch" src={IMG + u.image} alt={u.alt} width="220" height="297" loading="lazy"/>
                             <h3 className="universes__title">{u.title}</h3>
                             <span className="universes__text">{u.text}</span>
-                        </Link>
-                    </li>
-                ))}
+                        </>
+                    );
+                    //univers sans meuble : carte grisée, pas de lien (on ne mène pas vers une page vide)
+                    const soon = filled && !filled.has(u.code);
+                    return (
+                        <li key={u.code}>
+                            {soon ? (
+                                <div className="universes__card universes__card--soon">
+                                    <span className="badge-soon">Bientôt</span>
+                                    {content}
+                                </div>
+                            ) : (
+                                <Link className="universes__card" to={`${CLIENT_PATHS.catalogue}?universe=${u.code}`}>{content}</Link>
+                            )}
+                        </li>
+                    );
+                })}
             </ul>
         </section>
 
