@@ -43,7 +43,7 @@ INSERT INTO categories(name, universe, display_order) VALUES
 
     ('Plantes sans danger','PETS', 3);  -- 15
 
-    -- ajout des 20 meubles
+    -- ajout des 16 meubles (ceux qui ont une vraie photo)
 
 INSERT INTO products
 (name, description, price, stock, dimensions, material, country_of_origin,
@@ -111,23 +111,11 @@ VALUES
 
     ('Coussin de sol Zabuton', 'Coussin de sol carré en lin, rembourrage coton.',
      75.00, 15, '60 × 60 × 8 cm', 'Lin', 'Japon',
-     '/images/products/coussin-zabuton.jpg', 'Coussin de sol bleu posé sur un tatami', FALSE, 2),
+     '/images/products/coussin-zabuton.jpg', 'Coussin de sol bleu posé sur un tatami', FALSE, 2);
 
-    ('Lit bébé Mori', 'Lit bébé en hêtre, sommier réglable sur deux hauteurs.',
-     450.00, 4, '126 × 66 × 90 cm', 'Hêtre', 'Danemark',
-     '/images/products/lit-bebe-mori.jpg', 'Lit bébé en bois clair dans une chambre douce', FALSE, 6),
+-- Lit bébé Mori, Fauteuil Niwa, Calathea et Panier Neko retirés (16/11) : pas encore de vraie photo.
+-- Leurs pièces restent dans la base : le site les affiche « bientôt ».
 
-    ('Fauteuil de balcon Niwa', 'Fauteuil d’extérieur en teck, résistant à la pluie.',
-     320.00, 6, '65 × 70 × 75 cm', 'Teck', 'Portugal',
-     '/images/products/fauteuil-niwa.jpg', 'Fauteuil en teck sur une terrasse en bois', FALSE, 9),
-
-    ('Calathea en pot', 'Plante d’intérieur sans danger pour les chats et les chiens, pot en céramique.',
-     45.00, 12, 'Hauteur 60 cm', 'Plantes', 'Portugal',
-     '/images/products/calathea.jpg', 'Calathea aux feuilles rayées dans un pot blanc', TRUE, 15),
-
-    ('Panier Neko', 'Panier pour chat ou petit chien en rotin, coussin en lin lavable.',
-     95.00, 10, 'Ø 50 × 20 cm', 'Rotin', 'Portugal',
-     '/images/products/panier-neko.jpg', 'Chat endormi dans un panier rond en rotin', TRUE, 13);
 
 
 

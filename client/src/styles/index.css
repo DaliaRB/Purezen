@@ -126,6 +126,8 @@ main:focus { outline: none; }
 .universes .arch { aspect-ratio: 220 / 297; margin-bottom: 4px; }
 .universes__title { font: 500 1.4rem/1.2 var(--titre); margin: 0; }
 .universes__text { font-size: .8rem; color: var(--taupe); }
+/* univers sans meuble pour l'instant : petit badge « Bientôt » à côté du titre */
+.badge-soon { display: inline-block; margin-left: 8px; padding: 2px 10px; border: 1px solid var(--taupe); border-radius: 999px; font: 500 .7rem/1.4 var(--texte, inherit); letter-spacing: .08em; text-transform: uppercase; color: var(--taupe); vertical-align: middle; }
 .ritual { background: var(--chene); color: var(--lin); padding: 72px 0; }
 .ritual__inner { display: grid; gap: 40px; align-items: center; }
 .ritual h2 { font-weight: 400; font-size: clamp(1.6rem, 3.5vw, 2.25rem); margin: 8px 0 16px; }
