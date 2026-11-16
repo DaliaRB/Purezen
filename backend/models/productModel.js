@@ -41,8 +41,9 @@ export const findProductById = async (productId) => {
     return results[0];
 };
 
-export const findProductsByCategory = async (categoryId) => {
-    const [results] = await db.query(FIND_PRODUCTS_BY_CATEGORY, [categoryId]);
+//withPetSafe = true pour la pièce « Plantes sans danger » : on ajoute tous les articles sans danger
+export const findProductsByCategory = async (categoryId, withPetSafe = false) => {
+    const [results] = await db.query(FIND_PRODUCTS_BY_CATEGORY, [categoryId, withPetSafe]);
     return results;
 };
 

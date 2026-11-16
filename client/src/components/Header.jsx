@@ -46,6 +46,14 @@ const Header = () => {
         return groups;
     }, {});
 
+    //menu mobile ouvert : la page derrière ne défile plus, seul le menu défile
+    useEffect(() => {
+        document.body.style.overflow = menuOpen ? "hidden" : "";
+        return () => {
+            document.body.style.overflow = "";
+        };
+    }, [menuOpen]);
+
     const closeMenus = () => {
         setRoomsOpen(false);
         setMenuOpen(false);
