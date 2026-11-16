@@ -1,0 +1,9 @@
+# ce qui n'entre jamais dans l'image
+node_modules
+dist
+npm-debug.log
+.env
+.git
+.gitignore
+Dockerfile
+.dockerignore

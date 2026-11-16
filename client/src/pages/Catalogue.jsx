@@ -37,6 +37,14 @@ const Catalogue = () => {
         };
     }, [key]);
     const loading = result.key !== key;
+
+    //le filtre « sans danger pour les animaux » n'apparaît que s'il existe au moins un meuble concerné
+    const [hasPetSafe, setHasPetSafe] = useState(false);
+    useEffect(() => {
+        api.get("/products", {params: {pet_safe: "true"}})
+            .then((response) => setHasPetSafe(response.data.length > 0))
+            .catch(() => setHasPetSafe(false));
+    }, []);
     const {products, error} = result;
 
     //change un filtre dans l'URL (valeur vide → on l'enlève)
@@ -75,11 +83,14 @@ const Catalogue = () => {
                             {COUNTRIES.map((c) => <option key={c} value={c}>{c}</option>)}
                         </select>
                     </label>
-                    <div className="checkbox">
-                        <input id="pet_safe" type="checkbox" checked={params.get("pet_safe") === "true"}
-                               onChange={(e) => setFilter("pet_safe", e.target.checked ? "true" : "")}/>
-                        <label htmlFor="pet_safe">Sans danger pour les animaux</label>
-                    </div>
+                    {/*caché tant qu'aucun meuble n'est « sans danger pour les animaux » (gardé si l'URL le demande, pour pouvoir le décocher)*/}
+                    {(hasPetSafe || params.get("pet_safe") === "true") && (
+                        <div className="checkbox">
+                            <input id="pet_safe" type="checkbox" checked={params.get("pet_safe") === "true"}
+                                   onChange={(e) => setFilter("pet_safe", e.target.checked ? "true" : "")}/>
+                            <label htmlFor="pet_safe">Plantes sans danger pour les animaux</label>
+                        </div>
+                    )}
                     <button type="button" className="link-button" onClick={() => setParams({})}>Effacer les filtres</button>
                 </aside>
 
@@ -96,8 +107,13 @@ const Catalogue = () => {
                     </div>
 
                     {error && <p className="message message--error" role="alert">{error}</p>}
-                    {!loading && !error && products.length === 0 &&
-                        <p className="state">Aucun meuble ne correspond à ces filtres.</p>}
+                    {/*univers ou « sans danger pour les animaux » encore vides : la sélection arrive bientôt (ce n'est pas une erreur de filtre)*/}
+                    {!loading && !error && products.length === 0 && (
+                        (params.get("universe") || params.get("pet_safe") === "true")
+                        && [...params.keys()].every((k) => ["universe", "pet_safe", "sort"].includes(k))
+                            ? <p className="state">Cette sélection arrive bientôt : nous choisissons encore des meubles dont nous connaissons l’origine.</p>
+                            : <p className="state">Aucun meuble ne correspond à ces filtres.</p>
+                    )}
 
                     <div className="grid">
                         {products.map((p) => <ProductCard key={p.product_id} product={p}/>)}

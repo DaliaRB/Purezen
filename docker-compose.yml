@@ -13,6 +13,7 @@ services:
       MYSQL_DATABASE: ${MYSQL_DATABASE}
       MYSQL_USER: ${MYSQL_USER}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_API_PASSWORD: ${MYSQL_API_PASSWORD:-}   # compte purezen_api, créé par compte-api.sh
 
     command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci   # les accents
     ports:
@@ -64,6 +65,54 @@ services:
     volumes:
       - mongo_data:/data/db                                              # les données sont gardées
       - ./mongo/mongo-init.js:/docker-entrypoint-initdb.d/mongo-init.js:ro  # crée le compte au 1er démarrage
+    healthcheck:                        # Docker vérifie que MongoDB répond
+      test: ['CMD', 'mongosh', '--quiet', '--eval', "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - purezen-network
+
+  # ===== API Node / Express =====
+  backend:
+    build:
+      context: ./backend                # construit avec backend/Dockerfile
+    image: purezen-backend:1.0
+    container_name: purezen-backend
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env                  # mes secrets (JWT, Stripe, mot de passe purezen_api)
+    environment:                        # ce qui change dans Docker (prioritaire sur le .env)
+      NODE_ENV: production
+      PORT: '8800'
+      DB_HOST: mysql                    # le nom du service, pas localhost
+      DB_PORT: '3306'                   # le port DANS le réseau Docker
+      MONGO_URI: mongodb://purezen_logs:${MONGO_APP_PASSWORD}@mongo:27017/purezen_audit?authSource=purezen_audit
+      CLIENT_URL: http://localhost:3000 # CORS et retour de Stripe
+      TRUST_PROXY: '1'                  # Nginx est devant l'API
+    depends_on:
+      mysql:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+    # pas de « ports » : l'API n'est pas ouverte sur le Mac, on passe par Nginx
+    networks:
+      - purezen-network
+
+  # ===== Site React servi par Nginx =====
+  frontend:
+    build:
+      context: ./client                 # construit avec client/Dockerfile
+      args:
+        VITE_API_URL: /api/v1           # même adresse que le site : Nginx transmet à l'API
+    image: purezen-frontend:1.0
+    container_name: purezen-frontend
+    restart: unless-stopped
+    ports:
+      - '3000:80'                       # le site sur http://localhost:3000
+    depends_on:
+      backend:
+        condition: service_healthy      # attend que l'API réponde
     networks:
       - purezen-network
 
@@ -73,13 +122,3 @@ volumes:
 
 networks:
   purezen-network:
-
-
-
-  #   =============================
-  #   Backend
-  #   =============================
-
-  #   =============================
-  #   Frontend
-  #   =============================

@@ -10,6 +10,7 @@ import {errorBuilder} from "../helper/errorBuilder.js";
 import {checkId} from "../helper/checkUtils.js";
 import {findAllCategories, findCategoryById} from "../models/categoryModel.js";
 import {findProductsByCategory} from "../models/productModel.js";
+import {SAFE_PLANTS_ROOM} from "../constants/dbConstants.js";
 
 export const getCategories = () => findAllCategories();
 
@@ -20,6 +21,7 @@ export const getCategoryWithProducts = async (id) => {
     if (!category) {
         throw errorBuilder("Pièce introuvable.", 404);
     }
-    const products = await findProductsByCategory(categoryId);
+    //« Plantes sans danger » est une sélection : ses articles + toutes les plantes non toxiques du site
+    const products = await findProductsByCategory(categoryId, category.name === SAFE_PLANTS_ROOM);
     return {...category, products};
 };

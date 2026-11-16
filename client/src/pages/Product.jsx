@@ -9,7 +9,7 @@ import {useEffect, useState} from "react";
 import {Link, useParams} from "react-router-dom";
 import api, {errorMessage} from "../axios/axiosConfig";
 import {useCart} from "../context/CartContext";
-import {formatPrice} from "../utils/format";
+import {formatPrice, UNIVERSE_LABELS} from "../utils/format";
 import {CLIENT_PATHS, roomPath} from "../routes/path";
 
 const Product = () => {
@@ -43,6 +43,7 @@ const Product = () => {
         <div className="product">
             <nav aria-label="Fil d’Ariane" className="breadcrumb">
                 <Link to={CLIENT_PATHS.catalogue}>Catalogue</Link> / <Link
+                to={`${CLIENT_PATHS.catalogue}?universe=${product.universe}`}>{UNIVERSE_LABELS[product.universe]}</Link> / <Link
                 to={roomPath(product.category_id)}>{product.category_name}</Link> / {product.name}
             </nav>
             <div className="product__layout">

@@ -13,7 +13,11 @@
 
 //===========CATEGORIES==============
 
+//pièce « sélection » : elle montre aussi tous les articles marqués sans danger pour les animaux (les plantes non toxiques)
+export const SAFE_PLANTS_ROOM = "Plantes sans danger";
+
 //left join garde les pièces vides ; on compte les meubles de chaque pièce
+// (pour la pièce « Plantes sans danger », on compte aussi tous les articles sans danger)
 // si ça vaut zéro, le front affichera « bientôt »
 export const FIND_ALL_CATEGORIES = `
     SELECT c.category_id,
@@ -22,7 +26,8 @@ export const FIND_ALL_CATEGORIES = `
            c.display_order,
            COUNT(p.product_id) AS product_count
     FROM categories AS c
-             LEFT JOIN products AS p ON p.category_id = c.category_id
+             LEFT JOIN products AS p
+                       ON p.category_id = c.category_id OR (c.name = ? AND p.pet_safe = TRUE)
     GROUP BY c.category_id, c.name, c.universe, c.display_order
     ORDER BY c.universe, c.display_order
 `;
@@ -102,6 +107,7 @@ export const FIND_PRODUCTS_BY_CATEGORY = `
            pet_safe
     FROM products
     WHERE category_id = ?
+       OR (? = TRUE AND pet_safe = TRUE)
     ORDER BY name
 `;
 
