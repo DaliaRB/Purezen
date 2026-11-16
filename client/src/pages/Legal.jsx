@@ -15,6 +15,8 @@ export const LegalNotice = () => (
         <p>Le site fonctionne en local pendant la formation (Docker). Aucun hébergeur public.</p>
         <h2>Photos</h2>
         <p>Photos d’illustration utilisées uniquement pour ce projet de formation.</p>
+        <p>Photos des meubles et des pièces : Unsplash, sous licence Unsplash (utilisation gratuite). Merci notamment à
+            Jenna Duxbury (Lit bébé Mori), Gildásio Filho (Fauteuil Niwa), feey (Calathea) et José Ángel Ríos (Panier Neko).</p>
     </article>
 );
 

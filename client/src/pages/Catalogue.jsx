@@ -12,8 +12,7 @@ import api, {errorMessage} from "../axios/axiosConfig";
 import ProductCard from "../components/ProductCard";
 import {UNIVERSE_LABELS} from "../utils/format";
 
-//seulement les matériaux des meubles en vente (hêtre, teck, rotin et plantes reviendront avec leurs meubles)
-const MATERIALS = ["Chêne", "Frêne", "Noyer", "Lin", "Papier washi", "Pierre"];
+const MATERIALS = ["Chêne", "Frêne", "Hêtre", "Noyer", "Teck", "Lin", "Papier washi", "Pierre", "Rotin", "Plantes"];
 const COUNTRIES = ["Japon", "France", "Danemark", "Portugal"];
 
 //« chene » dans l'URL doit sélectionner « Chêne » dans la liste (comparaison sans accents ni majuscules)
