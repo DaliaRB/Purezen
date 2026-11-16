@@ -12,7 +12,8 @@ import api, {errorMessage} from "../axios/axiosConfig";
 import ProductCard from "../components/ProductCard";
 import {UNIVERSE_LABELS} from "../utils/format";
 
-const MATERIALS = ["Chêne", "Frêne", "Hêtre", "Noyer", "Teck", "Lin", "Papier washi", "Pierre", "Rotin", "Plantes"];
+//seulement les matériaux des meubles en vente (hêtre, teck, rotin et plantes reviendront avec leurs meubles)
+const MATERIALS = ["Chêne", "Frêne", "Noyer", "Lin", "Papier washi", "Pierre"];
 const COUNTRIES = ["Japon", "France", "Danemark", "Portugal"];
 
 //« chene » dans l'URL doit sélectionner « Chêne » dans la liste (comparaison sans accents ni majuscules)
@@ -96,8 +97,13 @@ const Catalogue = () => {
                     </div>
 
                     {error && <p className="message message--error" role="alert">{error}</p>}
-                    {!loading && !error && products.length === 0 &&
-                        <p className="state">Aucun meuble ne correspond à ces filtres.</p>}
+                    {/*univers ou « sans danger pour les animaux » encore vides : la sélection arrive bientôt (ce n'est pas une erreur de filtre)*/}
+                    {!loading && !error && products.length === 0 && (
+                        (params.get("universe") || params.get("pet_safe") === "true")
+                        && [...params.keys()].every((k) => ["universe", "pet_safe", "sort"].includes(k))
+                            ? <p className="state">Cette sélection arrive bientôt : nous choisissons encore des meubles dont nous connaissons l’origine.</p>
+                            : <p className="state">Aucun meuble ne correspond à ces filtres.</p>
+                    )}
 
                     <div className="grid">
                         {products.map((p) => <ProductCard key={p.product_id} product={p}/>)}

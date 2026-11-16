@@ -6,8 +6,9 @@
  * In English: Home page built from the Figma mock-up.
  * ===== */
 //accueil (maquette « Desktop · Accueil » du Figma, version 3)
-import {useEffect} from "react";
+import {useEffect, useState} from "react";
 import {Link, useLocation} from "react-router-dom";
+import api from "../axios/axiosConfig";
 import {CLIENT_PATHS} from "../routes/path";
 import Enso from "../components/Enso";
 
@@ -44,6 +45,15 @@ const Home = () => {
     useEffect(() => {
         if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
     }, [hash]);
+
+    //univers qui ont au moins un meuble (l'API donne le nombre de meubles de chaque pièce)
+    //tant que la réponse n'est pas là (null), on n'affiche aucun badge « Bientôt »
+    const [filled, setFilled] = useState(null);
+    useEffect(() => {
+        api.get("/categories")
+            .then((response) => setFilled(new Set(response.data.filter((c) => c.product_count > 0).map((c) => c.universe))))
+            .catch(() => setFilled(null));
+    }, []);
 
     return (
     <div className="home">
@@ -109,7 +119,10 @@ const Home = () => {
                     <li key={u.code}>
                         <Link to={`${CLIENT_PATHS.catalogue}?universe=${u.code}`}>
                             <img className="arch" src={IMG + u.image} alt={u.alt} width="220" height="297" loading="lazy"/>
-                            <h3 className="universes__title">{u.title}</h3>
+                            <h3 className="universes__title">
+                                {u.title}
+                                {filled && !filled.has(u.code) && <span className="badge-soon">Bientôt</span>}
+                            </h3>
                             <span className="universes__text">{u.text}</span>
                         </Link>
                     </li>
