@@ -94,6 +94,8 @@ main:focus { outline: none; }
 .submenu ul { list-style: none; margin: 0; padding: 0; }
 .submenu a { text-transform: none; letter-spacing: 0; padding: 6px 0; display: block; }
 .soon { font-size: .7rem; color: var(--taupe); margin-left: 6px; }
+/* pièce sans meuble dans le menu : texte grisé, pas cliquable */
+.submenu__soon { display: block; padding: 6px 0; font: 400 .75rem var(--texte); white-space: nowrap; color: var(--taupe); cursor: default; }
 
 /* accueil (Figma « Desktop · Accueil ») */
 .home { margin-bottom: -64px; }
@@ -122,12 +124,15 @@ main:focus { outline: none; }
 .rooms { padding: 72px 0; }
 .rooms h2 { font-weight: 400; font-size: clamp(1.8rem, 3.5vw, 2.25rem); margin-bottom: 32px; }
 .universes { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
-.universes a { display: grid; gap: 6px; text-decoration: none; color: var(--noyer); }
+.universes__card { position: relative; display: grid; gap: 6px; text-decoration: none; color: var(--noyer); }
+/* univers « bientôt » : photo grisée, pas de lien ; le texte garde un bon contraste */
+.universes__card--soon .arch { filter: grayscale(1); opacity: .55; }
+.universes__card--soon .universes__title { color: var(--taupe); }
 .universes .arch { aspect-ratio: 220 / 297; margin-bottom: 4px; }
 .universes__title { font: 500 1.4rem/1.2 var(--titre); margin: 0; }
 .universes__text { font-size: .8rem; color: var(--taupe); }
-/* univers sans meuble pour l'instant : petit badge « Bientôt » à côté du titre */
-.badge-soon { display: inline-block; margin-left: 8px; padding: 2px 10px; border: 1px solid var(--taupe); border-radius: 999px; font: 500 .7rem/1.4 var(--texte, inherit); letter-spacing: .08em; text-transform: uppercase; color: var(--taupe); vertical-align: middle; }
+/* badge « Bientôt » posé en haut de la photo de l'univers */
+.badge-soon { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); z-index: 1; padding: 3px 12px; border-radius: 999px; background: var(--lin); border: 1px solid var(--taupe); font: 500 .7rem/1.4 var(--texte); letter-spacing: .08em; text-transform: uppercase; color: var(--noyer); white-space: nowrap; }
 .ritual { background: var(--chene); color: var(--lin); padding: 72px 0; }
 .ritual__inner { display: grid; gap: 40px; align-items: center; }
 .ritual h2 { font-weight: 400; font-size: clamp(1.6rem, 3.5vw, 2.25rem); margin: 8px 0 16px; }
@@ -240,6 +245,7 @@ select, input, textarea { min-height: 44px; padding: 8px 12px; border: 1px solid
     .header__account .sr-only { position: absolute; }
     .nav { display: flex; position: static; flex-direction: row; gap: 20px; padding: 0; background: none; border: 0; }
     .nav a, .nav__rooms > button { padding: 0; min-height: 44px; display: inline-flex; align-items: center; }
+    .submenu__soon { padding: 0; min-height: 44px; display: flex; align-items: center; } /* même hauteur que les liens */
     .submenu { position: absolute; top: 100%; left: 64px; right: 64px; background: var(--lin); border: 1px solid var(--calcaire); padding: 24px;
         grid-template-columns: repeat(5, 1fr); box-shadow: 0 12px 24px rgba(34, 26, 18, .08); }
     .hero { grid-template-columns: 1fr 560px; gap: 64px; padding: 72px 0 80px; }

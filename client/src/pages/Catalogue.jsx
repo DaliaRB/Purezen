@@ -38,6 +38,14 @@ const Catalogue = () => {
         };
     }, [key]);
     const loading = result.key !== key;
+
+    //le filtre « sans danger pour les animaux » n'apparaît que s'il existe au moins un meuble concerné
+    const [hasPetSafe, setHasPetSafe] = useState(false);
+    useEffect(() => {
+        api.get("/products", {params: {pet_safe: "true"}})
+            .then((response) => setHasPetSafe(response.data.length > 0))
+            .catch(() => setHasPetSafe(false));
+    }, []);
     const {products, error} = result;
 
     //change un filtre dans l'URL (valeur vide → on l'enlève)
@@ -76,11 +84,14 @@ const Catalogue = () => {
                             {COUNTRIES.map((c) => <option key={c} value={c}>{c}</option>)}
                         </select>
                     </label>
-                    <div className="checkbox">
-                        <input id="pet_safe" type="checkbox" checked={params.get("pet_safe") === "true"}
-                               onChange={(e) => setFilter("pet_safe", e.target.checked ? "true" : "")}/>
-                        <label htmlFor="pet_safe">Sans danger pour les animaux</label>
-                    </div>
+                    {/*caché tant qu'aucun meuble n'est « sans danger pour les animaux » (gardé si l'URL le demande, pour pouvoir le décocher)*/}
+                    {(hasPetSafe || params.get("pet_safe") === "true") && (
+                        <div className="checkbox">
+                            <input id="pet_safe" type="checkbox" checked={params.get("pet_safe") === "true"}
+                                   onChange={(e) => setFilter("pet_safe", e.target.checked ? "true" : "")}/>
+                            <label htmlFor="pet_safe">Sans danger pour les animaux</label>
+                        </div>
+                    )}
                     <button type="button" className="link-button" onClick={() => setParams({})}>Effacer les filtres</button>
                 </aside>
 
