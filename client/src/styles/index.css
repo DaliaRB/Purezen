@@ -242,6 +242,10 @@ select, input, textarea { min-height: 44px; padding: 8px 12px; border: 1px solid
 .footer nav a { text-decoration: none; color: var(--taupe); }
 .footer nav a:hover { color: var(--noyer); }
 .footer__title { font-size: .75rem; letter-spacing: .2em; text-transform: uppercase; color: var(--noyer); margin: 0 0 4px; }
+.footer__contact { display: grid; gap: 10px; align-content: start; }
+.footer__contact address { display: grid; gap: 10px; font-style: normal; color: var(--taupe); }
+.footer__contact a { text-decoration: none; color: var(--taupe); }
+.footer__contact a:hover { color: var(--noyer); text-decoration: underline; }
 .footer__copy { max-width: 1200px; margin: 48px auto 0; padding-top: 32px; border-top: 1px solid var(--calcaire); color: var(--taupe); font-size: .8rem; }
 .cookie-banner { position: fixed; left: 16px; right: 16px; bottom: 16px; background: #fff; border: 1px solid var(--calcaire); border-radius: 8px; padding: 16px; box-shadow: 0 8px 24px rgba(34, 26, 18, .12); z-index: 20; max-width: 480px; }
 .cookie-banner__title { font-family: var(--titre); font-size: 1.2rem; margin: 0; }
@@ -260,7 +264,7 @@ select, input, textarea { min-height: 44px; padding: 8px 12px; border: 1px solid
     .ritual__inner { grid-template-columns: 1fr 420px; gap: 80px; }
     .form--grid { grid-template-columns: 1fr 1fr; }
     .span-2 { grid-column: span 2; }
-    .footer__cols { grid-template-columns: 360px 1fr 1fr; gap: 64px; }
+    .footer__cols { grid-template-columns: 360px 1fr 1fr 1fr; gap: 48px; }
     .cart__item { grid-template-columns: 96px 1fr auto auto; }
 }
 
