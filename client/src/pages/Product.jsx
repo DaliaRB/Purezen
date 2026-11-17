@@ -1,9 +1,9 @@
-/* ===== À DIRE À L’ORAL =====
+/*
  * La fiche d’un meuble : photo, matière, dimensions, pays de fabrication et stock.
  * On ne peut pas ajouter plus que le stock au panier. Si le meuble n’existe pas, l’API répond 404 et j’affiche un message.
  *
  * In English: Product page with details and “add to cart”.
- * ===== */
+ */
 //fiche produit : GET /products/:id
 import {useEffect, useState} from "react";
 import {Link, useParams} from "react-router-dom";

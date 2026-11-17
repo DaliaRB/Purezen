@@ -1,9 +1,9 @@
-/* ===== À DIRE À L’ORAL =====
+/*
  * Le service des pièces : je vérifie l’id, je cherche la pièce (404 si elle n’existe pas), puis ses meubles.
  * Une pièce sans meuble renvoie une liste vide, et le front affiche « Cette pièce arrive bientôt ».
  *
  * In English: Business logic for rooms: checks the id and returns the room with its furniture.
- * ===== */
+ */
 //service contient la logique métier : vérifier, calculer,
 // transformer les données avant de les donner au controller.
 import {errorBuilder} from "../helper/errorBuilder.js";

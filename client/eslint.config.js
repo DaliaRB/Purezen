@@ -1,8 +1,8 @@
-/* ===== À DIRE À L'ORAL =====
+/*
  * ESLint relit le code du front et signale les erreurs AVANT de lancer le site
  * (variable inutilisée, faute de frappe, règle des hooks React non respectée…).
  * Même outil que pour le back : la qualité du code est vérifiée des deux côtés.
- * ===== */
+ */
 import js from "@eslint/js";
 import globals from "globals";
 import reactHooks from "eslint-plugin-react-hooks";

@@ -1,9 +1,9 @@
-/* ===== À DIRE À L’ORAL =====
+/*
  * Le controller des comptes : supprimer mon compte, et pour l’admin, voir, désactiver ou réactiver les comptes.
  * L’id de la personne vient du cookie vérifié, jamais du corps de la requête : on ne peut pas supprimer le compte d’un autre.
  *
  * In English: HTTP layer for account deletion and admin account management.
- * ===== */
+ */
 import {sendError} from "../helper/errorHandler.js";
 import {changeUserActive, deleteAccount, getUsers} from "../services/userService.js";
 import {logEvent} from "../services/auditService.js";

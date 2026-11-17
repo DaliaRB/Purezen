@@ -1,10 +1,10 @@
-/* ===== À DIRE À L’ORAL =====
+/*
  * Le catalogue : les filtres sont rangés dans l’URL, donc une recherche peut se partager.
  * À chaque changement de l’URL, je redemande les meubles à l’API. La réponse est rangée avec les filtres qu’elle concerne : je sais ainsi quand j’attends encore.
  * Sur téléphone, les filtres s’ouvrent avec le bouton « Filtrer ».
  *
  * In English: Catalogue page with filters, search and sort kept in the URL.
- * ===== */
+ */
 //catalogue : les filtres sont dans l'URL (?universe=KIDS&sort=price_asc…), on peut donc partager une recherche
 import {useEffect, useState} from "react";
 import {useSearchParams} from "react-router-dom";

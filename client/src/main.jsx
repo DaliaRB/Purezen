@@ -1,9 +1,9 @@
-/* ===== À DIRE À L’ORAL =====
+/*
  * Le point de départ du site React : je charge les polices, le CSS, puis j’affiche App.
  * Les polices sont installées dans le projet (@fontsource) au lieu de Google Fonts : aucune donnée n’est envoyée à un autre site (RGPD).
  *
  * In English: Entry point of the React app: fonts, global CSS, then the App component.
- * ===== */
+ */
 //point d'entrée : React affiche <App/> dans la div #root de index.html
 import React from "react";
 import ReactDOM from "react-dom/client";

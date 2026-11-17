@@ -1,8 +1,8 @@
-/* ===== À DIRE À L’ORAL =====
+/*
  * Le pied de page, comme dans mon Figma : le logo rond, les liens de la boutique et les liens légaux (mentions, confidentialité, CGV).
  *
  * In English: Site footer with shop and legal links.
- * ===== */
+ */
 import {Link} from "react-router-dom";
 import {CLIENT_PATHS} from "../routes/path";
 

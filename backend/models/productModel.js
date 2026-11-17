@@ -1,11 +1,11 @@
-/* ===== À DIRE À L’ORAL =====
+/*
  * Le model des meubles. Les valeurs arrivent déjà vérifiées par le service.
  * Chaque filtre est envoyé deux fois, parce que chaque ligne du WHERE contient deux « ? ».
  * Le tri vient de la liste blanche, jamais d’un texte tapé par l’utilisateur.
  * lockProduct et decreaseStock reçoivent la connexion de la transaction, comme saveBook chez mon formateur.
  *
  * In English: Reads and writes furniture in MySQL, including the locked reads used by orders.
- * ===== */
+ */
 //la couche qui parle à la base : elle envoie la requête SQL et renvoie les lignes
 import db from "../config/database.js";
 import {
@@ -68,7 +68,7 @@ export const deleteProduct = async (productId) => {
     return result.affectedRows > 0;
 };
 
-//fonctions de la commande : elles reçoivent la connexion de la transaction (comme saveBook du prof)
+//fonctions de la commande : elles reçoivent la connexion de la transaction
 export const lockProduct = async (connection, productId) => {
     const [results] = await connection.query(LOCK_PRODUCT, [productId]);
     return results[0];

@@ -1,5 +1,5 @@
-/* ===== À DIRE À L’ORAL =====
- * J’ai rangé toutes mes requêtes SQL au même endroit, comme dans le projet de mon formateur.
+/*
+ * J’ai rangé toutes mes requêtes SQL au même endroit.
  * Chaque valeur qui vient de l’utilisateur passe par un « ? » : c’est une requête préparée, donc pas d’injection SQL.
  * Pour les filtres, j’écris WHERE (? IS NULL OR colonne = ?) : si j’envoie null, le filtre est « éteint ».
  * On ne peut pas mettre de « ? » dans un ORDER BY : le tri passe par la liste blanche PRODUCT_SORTS.
@@ -7,8 +7,8 @@
  * FOR UPDATE verrouille la ligne d’un meuble pendant la transaction de commande.
  *
  * In English: Every SQL query of the app, written once, with ? placeholders (prepared statements).
- * ===== */
-//carnet des requêtes SQL de l'API (comme le projet du prof)
+ */
+//toutes les requêtes SQL de l'API, préparées (paramètres ?)
 // les valeurs qui viennent de l'utilisateur passent TOUJOURS par des ? (requêtes préparées)
 
 //===========CATEGORIES==============

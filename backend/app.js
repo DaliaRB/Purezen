@@ -1,12 +1,12 @@
-/* ===== À DIRE À L’ORAL =====
+/*
  * Ici, je monte l’application Express, un peu comme on assemble les pièces d’un meuble.
  * L’ordre compte : la route du webhook Stripe passe AVANT express.json, parce que Stripe signe le texte brut.
  * Helmet ajoute des en-têtes de sécurité, CORS n’autorise que mon site, et le JSON est limité à 10 ko.
  * Toutes les adresses commencent par /api/v1 : je pourrai faire une v2 sans casser la v1.
- * Question possible : « À quoi sert CORS ? » → le navigateur bloque les appels d’un autre site, sauf l’origine autorisée.
+ * CORS : le navigateur bloque les appels venant d’un autre site, sauf l’origine autorisée.
  *
  * In English: Builds the Express app: security middlewares, JSON and cookie parsing, then every route under /api/v1.
- * ===== */
+ */
 //preparation des configurations api
 import 'dotenv/config' //charge env
 import express from 'express';

@@ -1,10 +1,10 @@
-/* ===== À DIRE À L’ORAL =====
+/*
  * Le controller des meubles : le catalogue public et les actions de l’admin.
  * req.query, c’est tout ce qui suit le « ? » de l’URL ; req.params.id, l’id dans l’adresse ; req.body, le JSON envoyé.
  * 201 après un ajout. Chaque action de l’admin est notée dans le journal MongoDB, sans attendre (le journal ne ralentit pas la réponse).
  *
  * In English: HTTP layer for furniture: public catalogue and admin actions.
- * ===== */
+ */
 //le controller gère le HTTP : il lit la requête, appelle le service, renvoie la réponse
 import {sendError} from "../helper/errorHandler.js";
 import {
