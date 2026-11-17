@@ -43,7 +43,7 @@ INSERT INTO categories(name, universe, display_order) VALUES
 
     ('Plantes sans danger','PETS', 3);  -- 15
 
-    -- ajout des 23 meubles (dont 3 plantes sans danger pour les animaux)
+    -- ajout des 24 meubles (dont 3 plantes sans danger pour les animaux)
 
 INSERT INTO products
 (name, description, price, stock, dimensions, material, country_of_origin,
@@ -139,9 +139,13 @@ VALUES
 
     ('Palmier Yashi', 'Palmier d’appartement de type Areca, non toxique pour les chats et les chiens, pot blanc.',
      69.00, 8, 'Hauteur 90 cm', 'Plantes', 'Portugal',
-     '/images/products/palmier-yashi-pot-blanc.jpg', 'Palmier d’appartement dans un pot blanc, près d’un canapé', TRUE, 11);
+     '/images/products/palmier-yashi-pot-blanc.jpg', 'Palmier d’appartement dans un pot blanc, près d’un canapé', TRUE, 11),
 
--- photos des 7 derniers articles : Unsplash (licence Unsplash), auteurs cités dans les mentions légales
+    ('Paravent Take', 'Paravent pliant à cadre en bambou, trois panneaux peints de fleurs et d’oiseaux. Il sépare un coin de la pièce sans le fermer et laisse passer la lumière.',
+     349.00, 3, '150 × 2 × 170 cm', 'Bambou', 'Vietnam',
+     '/images/products/paravent-take-bambou.jpg', 'Paravent en bambou à trois panneaux peints de fleurs et d’oiseaux, près d’une fenêtre', FALSE, 4);
+
+-- photos des 8 derniers articles : Unsplash (licence Unsplash), auteurs cités dans les mentions légales
 
 
 
