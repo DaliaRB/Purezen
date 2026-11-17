@@ -1,9 +1,9 @@
-/* ===== À DIRE À L’ORAL =====
+/*
  * Le bandeau cookies. Je n’utilise qu’un cookie, celui de la connexion, qui est nécessaire : je dois informer, pas demander d’accord.
  * Le choix « J’ai compris » est gardé dans le navigateur.
  *
  * In English: Cookie banner: informs that only the necessary login cookie is used.
- * ===== */
+ */
 //bandeau d'information RGPD : un seul cookie, nécessaire (la connexion) → pas besoin de consentement,
 // mais on informe le visiteur ; son choix « J'ai compris » est gardé dans le navigateur
 import {useState} from "react";

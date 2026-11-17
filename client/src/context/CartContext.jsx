@@ -1,10 +1,10 @@
-/* ===== À DIRE À L’ORAL =====
+/*
  * Le panier, gardé dans le navigateur (localStorage) : il n’y a pas de table panier dans la base.
  * Les quantités sont limitées au stock et à 10. Au moment de commander, c’est l’API qui relit les vrais prix.
  * clearCart est en useCallback : la même fonction à chaque rendu, utilisable sans risque dans un useEffect.
  *
  * In English: The shopping cart, stored in the browser and shared with every page.
- * ===== */
+ */
 //le panier : gardé dans le navigateur (localStorage), il n'y a pas de table panier dans la base
 // seuls l'id et la quantité partiront vers l'API : le prix affiché ici n'est qu'une indication
 import {createContext, useCallback, useContext, useEffect, useState} from "react";

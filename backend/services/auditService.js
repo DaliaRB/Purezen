@@ -1,11 +1,11 @@
-/* ===== À DIRE À L’ORAL =====
+/*
  * Le journal d’audit : qui a fait quoi, quand, et depuis quelle adresse IP. Il est rangé dans MongoDB.
  * J’ai choisi NoSQL parce que chaque événement est indépendant, sans jointure, et qu’on en écrit beaucoup plus qu’on n’en lit.
  * Je code de façon défensive : si MongoDB est arrêté, je le note dans le terminal, mais la connexion de l’utilisateur ne plante pas.
  * Jamais de mot de passe dans le journal. Pour l’admin : 50 événements par défaut, 200 au maximum, et 503 si MongoDB ne répond pas.
  *
  * In English: Writes and reads the security journal in MongoDB, without ever blocking the site.
- * ===== */
+ */
 //journal d'audit : qui a fait quoi, quand, depuis quelle adresse IP
 import {errorBuilder} from "../helper/errorBuilder.js";
 import {insertAuditLog, findLastAuditLogs} from "../models/auditModel.js";

@@ -1,10 +1,10 @@
-/* ===== À DIRE À L’ORAL =====
+/*
  * La connexion. En cas d’erreur, le message reste neutre, comme dans l’API.
  * Après la connexion, je renvoie la personne vers la page qu’elle voulait voir.
  *
  * In English: Login page.
- * ===== */
-//comme Login.jsx du prof
+ */
+//page de connexion
 import {useState} from "react";
 import {Link, useLocation, useNavigate} from "react-router-dom";
 import {useAuth} from "../context/AuthContext";

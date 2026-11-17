@@ -1,10 +1,10 @@
-/* ===== À DIRE À L’ORAL =====
+/*
  * La charte de mon Figma en CSS : les 8 couleurs en variables, Cormorant Garamond pour les titres, Jost pour le texte.
  * J’écris d’abord pour le téléphone (mobile first), puis j’ajoute des media queries à 768 px et 1024 px.
  * Accessibilité : zones cliquables d’au moins 44 px, focus toujours visible, textes d’au moins 11 px, contrastes AA.
  *
  * In English: Global styles from the Figma charter, written mobile first.
- * ===== */
+ */
 /* Charte Pure Zen (Figma, version 3) : 8 couleurs, Cormorant Garamond + Jost, mobile first */
 /* Jost n'a pas les voyelles avec un trait (ā ō ū) : le navigateur les fabrique avec un trait mal placé (« Lampe Tōrō »).
    Cette petite police passe EN PREMIER mais ne contient que ces lettres : tout le reste du texte reste en Jost. */

@@ -1,11 +1,11 @@
-/* ===== À DIRE À L’ORAL =====
- * Mon instance axios, comme chez mon formateur, avec une différence : pas de jeton dans le localStorage.
+/*
+ * Mon instance axios, avec un choix de sécurité : pas de jeton dans le localStorage.
  * withCredentials : le navigateur envoie tout seul le cookie de connexion à l’API.
  * errorMessage affiche le message de l’API pour une erreur prévue, et un message neutre pour une panne.
  *
  * In English: Axios instance that sends the login cookie, plus a helper for error messages.
- * ===== */
-//comme le prof, mais SANS localStorage : le jeton est dans un cookie httpOnly
+ */
+//instance axios de l'API, sans localStorage : le jeton est dans un cookie httpOnly
 // withCredentials: true → le navigateur envoie le cookie à l'API à chaque requête
 import axios from "axios";
 

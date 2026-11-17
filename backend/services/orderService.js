@@ -1,4 +1,4 @@
-/* ===== À DIRE À L’ORAL =====
+/*
  * Le cœur de la commande.
  * Dans une transaction : je verrouille chaque meuble, je vérifie le stock, je relis le prix EN BASE, j’enregistre et je réserve le stock.
  * Le prix envoyé par le navigateur est ignoré : personne ne peut acheter un canapé à 1 €.
@@ -6,7 +6,7 @@
  * Si le client abandonne, la session expire : la commande passe en CANCELLED et je rends le stock.
  *
  * In English: Creates orders in a transaction, then marks them paid or cancelled from Stripe’s signed webhook.
- * ===== */
+ */
 //les commandes : créer (transaction + Stripe), lire, et ce que fait le webhook
 import {errorBuilder} from "../helper/errorBuilder.js";
 import {checkId, checkText} from "../helper/checkUtils.js";
