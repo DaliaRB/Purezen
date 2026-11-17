@@ -161,6 +161,19 @@ export const INCREASE_STOCK = `
     WHERE product_id = ?
 `;
 
+//matériaux et pays déjà utilisés : ils remplissent les filtres du catalogue et les suggestions du formulaire admin
+export const FIND_MATERIALS = `
+    SELECT DISTINCT material AS value
+    FROM products
+    ORDER BY material
+`;
+
+export const FIND_COUNTRIES = `
+    SELECT DISTINCT country_of_origin AS value
+    FROM products
+    ORDER BY country_of_origin
+`;
+
 //===========USERS==============
 
 //le hash du mot de passe n'est lu QUE pour la connexion

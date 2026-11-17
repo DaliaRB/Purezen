@@ -12,13 +12,14 @@
 import {errorBuilder} from "../helper/errorBuilder.js";
 import {checkId, checkText, checkOptionalText} from "../helper/checkUtils.js";
 import {PRODUCT_SORTS} from "../constants/dbConstants.js";
-import {COUNTRIES, MATERIALS, PET_SAFE_MATERIAL} from "../constants/catalogConstants.js";
+import {PET_SAFE_MATERIAL} from "../constants/catalogConstants.js";
 import {
     findAllProducts,
     findProductById,
     saveProduct,
     updateProduct,
     deleteProduct,
+    findProductOptions,
 } from "../models/productModel.js";
 
 const ALL_UNIVERS = ["INDOOR", "KIDS", "OUTDOOR", "PLANTS", "PETS"];
@@ -91,10 +92,30 @@ export const getProductById = async (id) => {
     return product;
 };
 
+// ===========MATÉRIAUX ET PAYS=============
+
+//lettres (accents compris), espaces, tirets et apostrophes ; 2 à 40 caractères
+const LABEL_PATTERN = /^\p{L}[\p{L} '’-]{1,39}$/u;
+//« chene », « CHÊNE » et « Chêne » sont le même mot (ni majuscules ni accents)
+const sameText = (a, b) => a.localeCompare(b, "fr", {sensitivity: "base"}) === 0;
+
+//erreur humaine : « chene » devient le « Chêne » déjà en base ; une valeur nouvelle prend une majuscule
+export const normalizeLabel = (value, name, existing = []) => {
+    const clean = checkText(value, name, 40).replace(/\s+/g, " ");
+    if (!LABEL_PATTERN.test(clean)) {
+        throw errorBuilder(`${name} : lettres, espaces et tirets seulement (2 à 40 caractères).`);
+    }
+    const known = existing.find((label) => sameText(label, clean));
+    return known || clean.charAt(0).toLocaleUpperCase("fr") + clean.slice(1);
+};
+
+//matériaux et pays déjà utilisés : filtres du catalogue et suggestions du formulaire admin
+export const getProductOptions = () => findProductOptions();
+
 // ===========ADMIN : AJOUTER / MODIFIER / SUPPRIMER=============
 
 //vérifie tout le formulaire d'un meuble et renvoie un objet propre
-const checkProduct = (body) => {
+const checkProduct = (body, options = {materials: [], countries: []}) => {
     if (!body) throw errorBuilder("Données du meuble obligatoires.");
 
     const price = Number(body.price);
@@ -115,15 +136,9 @@ const checkProduct = (body) => {
         throw errorBuilder("Image : choisissez une photo du site ou envoyez-en une depuis le formulaire.");
     }
 
-    //listes fermées : même orthographe que les filtres du catalogue
-    const material = checkText(body.material, "Matériau", 60);
-    if (!MATERIALS.includes(material)) {
-        throw errorBuilder(`Matériau inconnu (choix : ${MATERIALS.join(", ")}).`);
-    }
-    const country = checkText(body.country_of_origin, "Pays", 60);
-    if (!COUNTRIES.includes(country)) {
-        throw errorBuilder(`Pays inconnu (choix : ${COUNTRIES.join(", ")}).`);
-    }
+    //matériau et pays : texte libre, mais mis en forme et rapproché des valeurs déjà en base (pas de doublon)
+    const material = normalizeLabel(body.material, "Matériau", options.materials);
+    const country = normalizeLabel(body.country_of_origin, "Pays", options.countries);
     if (body.pet_safe && material !== PET_SAFE_MATERIAL) {
         throw errorBuilder("Seules les plantes peuvent être « sans danger pour les animaux ».");
     }
@@ -155,7 +170,7 @@ const translateDbError = (err) => {
 };
 
 export const createProduct = async (body) => {
-    const product = checkProduct(body);
+    const product = checkProduct(body, await findProductOptions());
     try {
         const productId = await saveProduct(product);
         return {product_id: productId, ...product};
@@ -166,7 +181,7 @@ export const createProduct = async (body) => {
 
 export const editProduct = async (id, body) => {
     const productId = checkId(id, "Identifiant du meuble");
-    const product = checkProduct(body);
+    const product = checkProduct(body, await findProductOptions());
     let updated;
     try {
         updated = await updateProduct(productId, product);

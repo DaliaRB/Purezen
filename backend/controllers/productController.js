@@ -13,6 +13,7 @@ import {
     createProduct,
     editProduct,
     removeProduct,
+    getProductOptions,
 } from "../services/productService.js";
 import {logEvent} from "../services/auditService.js";
 
@@ -20,6 +21,15 @@ export const getAllProducts = async (req, res) => {
     try {
         const products = await getProducts(req.query); //tous les filtres de l'URL
         return res.json(products);
+    } catch (err) {
+        return sendError(res, err);
+    }
+};
+
+export const productOptions = async (req, res) => {
+    try {
+        const options = await getProductOptions();
+        return res.json(options);
     } catch (err) {
         return sendError(res, err);
     }

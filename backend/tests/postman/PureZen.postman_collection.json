@@ -306,6 +306,36 @@
           ]
         },
         {
+          "name": "Matériaux et pays du catalogue",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/options",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "options"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('statut 200', () => pm.response.to.have.status(200));",
+                  "pm.test('matériaux et pays', () => { pm.expect(pm.response.json().materials).to.include('Chêne'); pm.expect(pm.response.json().countries).to.include('Japon'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Fiche produit",
           "request": {
             "method": "GET",
@@ -1534,7 +1564,7 @@
           ]
         },
         {
-          "name": "Matériau hors liste → 400",
+          "name": "Matériau invalide (code) → 400",
           "request": {
             "method": "POST",
             "header": [
@@ -1556,7 +1586,7 @@
             "description": "",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Tabouret Postman\",\n  \"description\": \"Meuble créé par la collection Postman\",\n  \"price\": 99.9,\n  \"stock\": 2,\n  \"material\": \"chene\",\n  \"country_of_origin\": \"France\",\n  \"image_url\": \"/images/products/test.jpg\",\n  \"image_alt\": \"Tabouret de test\",\n  \"pet_safe\": false,\n  \"category_id\": 2\n}",
+              "raw": "{\n  \"name\": \"Tabouret Postman\",\n  \"description\": \"Meuble créé par la collection Postman\",\n  \"price\": 99.9,\n  \"stock\": 2,\n  \"material\": \"<script>\",\n  \"country_of_origin\": \"France\",\n  \"image_url\": \"/images/products/test.jpg\",\n  \"image_alt\": \"Tabouret de test\",\n  \"pet_safe\": false,\n  \"category_id\": 2\n}",
               "options": {
                 "raw": {
                   "language": "json"
