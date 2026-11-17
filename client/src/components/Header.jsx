@@ -114,7 +114,6 @@ const Header = () => {
                                 </div>
                             )}
                         </div>
-                        {isAuthenticated && isAdmin && <Link to={CLIENT_PATHS.admin} onClick={closeMenus}>Admin</Link>}
                         {/*sur téléphone, la déconnexion est dans le menu (pas assez de place en haut)*/}
                         {isAuthenticated && <button type="button" className="nav__logout" onClick={handleLogout}>Déconnexion</button>}
                     </nav>

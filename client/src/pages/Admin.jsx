@@ -445,9 +445,9 @@ const Admin = () => {
     return (
         <div className="admin">
             <title>Administration · Pure Zen</title>
-            <p className="eyebrow">Espace administrateur</p>
-            <h1>Bienvenue dans l’administration</h1>
-            <p className="note">Connecté en tant que {user.email}</p>
+            <p className="eyebrow">Espace administrateur · {user.email}</p>
+            <h1>Tableau de bord</h1>
+            <p className="note">L’état de la boutique en un coup d’œil : ventes, commandes, stock et comptes.</p>
             <div className="tabs" role="tablist">
                 {Object.entries(TABS).map(([key, label]) => (
                     <button key={key} type="button" role="tab" aria-selected={tab === key}
