@@ -103,3 +103,27 @@ describe("productService.createProduct : adresse de l'image", () => {
         expect(mockSaveProduct).not.toHaveBeenCalled();
     });
 });
+
+describe("productService.createProduct : listes fermées", () => {
+    const valid = {
+        name: "Tabouret test", description: "Meuble de test", price: 99, stock: 2, material: "Chêne",
+        country_of_origin: "France", image_url: "/images/products/chaise-hinoki.jpg", image_alt: "Tabouret", pet_safe: false, category_id: 2,
+    };
+
+    beforeEach(() => jest.clearAllMocks());
+
+    test.each([
+        ["matériau mal écrit", {material: "chene"}],
+        ["pays inconnu", {country_of_origin: "Frence"}],
+        ["meuble « sans danger pour les animaux » qui n'est pas une plante", {pet_safe: true}],
+    ])("%s → 400, rien n'est enregistré", async (_cas, change) => {
+        await expect(createProduct({...valid, ...change})).rejects.toMatchObject({statusCode: 400});
+        expect(mockSaveProduct).not.toHaveBeenCalled();
+    });
+
+    test("plante « sans danger pour les animaux » → acceptée", async () => {
+        mockSaveProduct.mockResolvedValue(31);
+        await createProduct({...valid, material: "Plantes", pet_safe: true});
+        expect(mockSaveProduct).toHaveBeenCalled();
+    });
+});

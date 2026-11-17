@@ -1,7 +1,8 @@
 /*
  * L’administration en cinq onglets : la vue d’ensemble, les meubles, les commandes, les comptes et le journal.
  * Vue d’ensemble : les chiffres viennent de GET /admin/stats (calculés en SQL), avec les meubles à réapprovisionner.
- * Meubles : l’image se choisit par son nom de fichier, avec un aperçu ; on ne peut pas enregistrer une image introuvable.
+ * Meubles : matériau, pays et image se choisissent dans des listes déroulantes (moins d’erreurs de saisie),
+ * avec un aperçu de l’image ; la case « sans danger pour les animaux » n’apparaît que pour les plantes.
  * Commandes : filtre par statut, recherche par numéro, et détail (client, adresse, lignes).
  * Supprimer un meuble déjà commandé est refusé par l’API (409) : je garde l’historique des commandes.
  * Un admin ne voit pas de bouton pour se désactiver lui-même, et l’API le refuse de toute façon.
@@ -12,16 +13,16 @@
 // chaque appel passe par les routes /admin de l'API, protégées par authenticate + authorizeRoles("ADMIN")
 import {useEffect, useState} from "react";
 import api, {errorMessage} from "../axios/axiosConfig";
-import {formatPrice, STATUS_LABELS} from "../utils/format";
+import {COUNTRIES, formatPrice, MATERIALS, PET_SAFE_MATERIAL, STATUS_LABELS} from "../utils/format";
+//la liste des photos présentes dans public/images/products (fabriquée par vite.config.js)
+import productImages from "virtual:product-images";
 import {useAuth} from "../context/AuthContext";
 
 //même seuil que l'API (statsService) : 3 exemplaires ou moins = stock faible, 0 = rupture
 const LOW_STOCK = 3;
 
-//les photos des meubles sont rangées dans ce dossier ; l'admin ne tape que le nom du fichier
+//les photos des meubles sont rangées dans ce dossier ; l'admin choisit le fichier dans une liste
 const IMAGE_FOLDER = "/images/products/";
-//même règle que l'API : minuscules, chiffres et tirets, puis .jpg, .jpeg, .png ou .webp
-const IMAGE_FILE_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*\.(jpg|jpeg|png|webp)$/;
 
 const EMPTY_PRODUCT = {
     name: "", description: "", price: "", stock: 0, dimensions: "", material: "", country_of_origin: "",
@@ -115,18 +116,22 @@ const ProductsTab = ({initialLowStock = false}) => {
         api.get("/categories").then((r) => setCategories(r.data));
     }, []);
 
-    const imageFile = form.image_url.startsWith(IMAGE_FOLDER) ? form.image_url.slice(IMAGE_FOLDER.length) : form.image_url;
-    const imageFileValid = IMAGE_FILE_PATTERN.test(imageFile);
+    const imageFile = form.image_url.startsWith(IMAGE_FOLDER) ? form.image_url.slice(IMAGE_FOLDER.length) : "";
+    //un meuble déjà enregistré avec une image hors de la liste reste modifiable : on ajoute son fichier à la liste
+    const imageChoices = imageFile && !productImages.includes(imageFile) ? [imageFile, ...productImages] : productImages;
+    const isPlant = form.material === PET_SAFE_MATERIAL;
 
     const handleChange = (e) => {
         const {name, type, checked, value} = e.target;
-        setForm({...form, [name]: type === "checkbox" ? checked : value});
+        const next = {...form, [name]: type === "checkbox" ? checked : value};
+        if (name === "material" && value !== PET_SAFE_MATERIAL) next.pet_safe = false; //réservé aux plantes
+        setForm(next);
     };
 
-    //l'admin tape seulement le nom du fichier : le dossier est ajouté automatiquement
+    //l'admin choisit un fichier de la liste : le dossier est ajouté automatiquement
     const handleImageChange = (e) => {
         setImageFound(null);
-        setForm({...form, image_url: IMAGE_FOLDER + e.target.value.trim()});
+        setForm({...form, image_url: IMAGE_FOLDER + e.target.value});
     };
 
     const resetForm = () => {
@@ -146,9 +151,9 @@ const ProductsTab = ({initialLowStock = false}) => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        //erreur humaine évitée avant l'envoi : nom de fichier mal écrit ou image absente du dossier
-        if (!imageFileValid) {
-            return setMessage({text: "Image : nom de fichier invalide (minuscules, chiffres et tirets, puis .jpg, .png ou .webp).", ok: false});
+        //erreur humaine évitée avant l'envoi : aucune image choisie, ou image qui ne s'affiche pas
+        if (!imageFile) {
+            return setMessage({text: "Choisissez une image dans la liste.", ok: false});
         }
         if (imageFound === false) {
             return setMessage({text: "Image introuvable dans /images/products/ : vérifiez le nom du fichier.", ok: false});
@@ -193,23 +198,31 @@ const ProductsTab = ({initialLowStock = false}) => {
                         {categories.map((c) => <option key={c.category_id} value={c.category_id}>{c.name}</option>)}
                     </select>
                 </label>
-                <label>Matériau<input name="material" value={form.material} onChange={handleChange} maxLength={60} required/></label>
-                <label>Pays de fabrication<input name="country_of_origin" value={form.country_of_origin} onChange={handleChange} maxLength={60} required/></label>
+                <label>Matériau
+                    <select name="material" value={form.material} onChange={handleChange} required>
+                        <option value="">Choisir…</option>
+                        {MATERIALS.map((m) => <option key={m} value={m}>{m}</option>)}
+                    </select>
+                </label>
+                <label>Pays de fabrication
+                    <select name="country_of_origin" value={form.country_of_origin} onChange={handleChange} required>
+                        <option value="">Choisir…</option>
+                        {COUNTRIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                    </select>
+                </label>
                 <label>Dimensions<input name="dimensions" value={form.dimensions} onChange={handleChange} maxLength={60}/></label>
                 <div className="image-field">
-                    <label htmlFor="image_file">Image (nom du fichier)</label>
-                    <div className="image-field__input">
-                        <span className="image-field__folder" aria-hidden="true">{IMAGE_FOLDER}</span>
-                        <input id="image_file" value={imageFile} onChange={handleImageChange} maxLength={120}
-                               placeholder="chaise-hinoki.jpg" aria-describedby="image_aide" spellCheck="false" required/>
-                    </div>
+                    <label htmlFor="image_file">Image</label>
+                    <select id="image_file" value={imageFile} onChange={handleImageChange} aria-describedby="image_aide" required>
+                        <option value="">Choisir une photo…</option>
+                        {imageChoices.map((file) => <option key={file} value={file}>{file}</option>)}
+                    </select>
                     <p id="image_aide" className="note" aria-live="polite">
-                        {!imageFile ? "Le fichier doit déjà être dans le dossier /images/products/ du site."
-                            : !imageFileValid ? "Nom invalide : minuscules, chiffres et tirets, puis .jpg, .png ou .webp."
-                                : imageFound === false ? "Image introuvable : vérifiez le nom du fichier."
-                                    : imageFound ? "Image trouvée." : "Recherche de l’image…"}
+                        {!imageFile ? `${productImages.length} photos disponibles dans ${IMAGE_FOLDER}.`
+                            : imageFound === false ? "Image introuvable : choisissez-en une autre."
+                                : imageFound ? "Aperçu de l’image choisie." : "Chargement de l’aperçu…"}
                     </p>
-                    {imageFileValid && (
+                    {imageFile && (
                         <img className={`image-field__preview ${imageFound === false ? "image-field__preview--hidden" : ""}`}
                              src={form.image_url} alt="Aperçu de l’image choisie"
                              onLoad={() => setImageFound(true)} onError={() => setImageFound(false)}/>
@@ -217,7 +230,8 @@ const ProductsTab = ({initialLowStock = false}) => {
                 </div>
                 <label>Texte alternatif de l’image<input name="image_alt" value={form.image_alt} onChange={handleChange} maxLength={150} required/></label>
                 <label className="span-2">Description<textarea name="description" rows="3" value={form.description} onChange={handleChange} maxLength={2000} required/></label>
-                <div className="checkbox"><input id="pet_safe" type="checkbox" name="pet_safe" checked={form.pet_safe} onChange={handleChange}/><label htmlFor="pet_safe">Sans danger pour les animaux</label></div>
+                {/*réservé aux plantes : la case n'apparaît que si le matériau est « Plantes » (l'API le revérifie)*/}
+                {isPlant && <div className="checkbox"><input id="pet_safe" type="checkbox" name="pet_safe" checked={form.pet_safe} onChange={handleChange}/><label htmlFor="pet_safe">Plante sans danger pour les animaux</label></div>}
                 <div>
                     <button type="submit" className="button">{editingId ? "Enregistrer" : "Ajouter"}</button>
                     {editingId && <button type="button" className="link-button" onClick={resetForm}>Annuler</button>}
