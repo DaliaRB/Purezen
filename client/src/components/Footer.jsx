@@ -29,6 +29,16 @@ const Footer = () => (
                 <Link to={CLIENT_PATHS.privacy}>Confidentialité</Link>
                 <Link to={CLIENT_PATHS.terms}>CGV</Link>
             </nav>
+            {/*coordonnées du service client (fictives, comme le site) ; <address> = contact de la boutique*/}
+            <div className="footer__contact">
+                <p className="footer__title">Nous contacter</p>
+                <address>
+                    <a href="mailto:contact@purezen.test">contact@purezen.test</a>
+                    <a href="tel:+33465710000">04 65 71 00 00</a>
+                    <span>Du lundi au vendredi, de 9 h à 18 h</span>
+                    <span>Pure Zen, 83000 Toulon</span>
+                </address>
+            </div>
         </div>
         <p className="footer__copy">© 2026 Pure Zen — projet de formation DWWM (site fictif)</p>
     </footer>
