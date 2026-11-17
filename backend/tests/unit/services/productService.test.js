@@ -8,17 +8,18 @@ import {beforeEach, describe, expect, jest, test} from "@jest/globals";
 
 const mockFindAllProducts = jest.fn();
 const mockFindProductById = jest.fn();
+const mockSaveProduct = jest.fn();
 
 jest.unstable_mockModule("../../../models/productModel.js", () => ({
     findAllProducts: mockFindAllProducts,
     findProductById: mockFindProductById,
-    saveProduct: jest.fn(),
+    saveProduct: mockSaveProduct,
     updateProduct: jest.fn(),
     deleteProduct: jest.fn(),
 }));
 
 //on importe le service APRÈS avoir remplacé le model
-const {getProducts, getProductById} = await import("../../../services/productService.js");
+const {getProducts, getProductById, createProduct} = await import("../../../services/productService.js");
 
 describe("productService.getProducts", () => {
 
@@ -71,5 +72,34 @@ describe("productService.getProductById", () => {
     test("meuble inexistant → 404", async () => {
         mockFindProductById.mockResolvedValue(undefined);
         await expect(getProductById("999")).rejects.toMatchObject({statusCode: 404});
+    });
+});
+
+describe("productService.createProduct : adresse de l'image", () => {
+    const valid = {
+        name: "Tabouret test", description: "Meuble de test", price: 99, stock: 2, material: "Chêne",
+        country_of_origin: "France", image_alt: "Tabouret", pet_safe: false, category_id: 2,
+    };
+
+    beforeEach(() => {
+        jest.clearAllMocks();
+        mockSaveProduct.mockResolvedValue(30);
+    });
+
+    test("fichier du dossier des photos → accepté", async () => {
+        mockFindProductById.mockResolvedValue({product_id: 30});
+        await createProduct({...valid, image_url: "/images/products/chaise-hinoki.jpg"});
+        expect(mockSaveProduct).toHaveBeenCalled();
+    });
+
+    test.each([
+        ["adresse externe", "https://site-pirate.fr/image.jpg"],
+        ["remontée de dossier", "/images/products/../../index.html"],
+        ["faute de frappe (espace, majuscule)", "/images/products/Chaise Hinoki.jpg"],
+        ["mauvais format", "/images/products/chaise-hinoki.svg"],
+        ["dossier seul", "/images/products/"],
+    ])("%s → 400, rien n'est enregistré", async (_cas, imageUrl) => {
+        await expect(createProduct({...valid, image_url: imageUrl})).rejects.toMatchObject({statusCode: 400});
+        expect(mockSaveProduct).not.toHaveBeenCalled();
     });
 });

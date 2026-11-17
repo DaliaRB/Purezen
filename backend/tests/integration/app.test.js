@@ -29,6 +29,8 @@ jest.unstable_mockModule("../../models/productModel.js", () => ({
 const mockFindUserById = jest.fn();
 const mockFindUserByEmail = jest.fn();
 const mockSaveUser = jest.fn();
+const mockFindProfile = jest.fn();
+const mockUpdateProfile = jest.fn();
 jest.unstable_mockModule("../../models/userModel.js", () => ({
     findUserById: mockFindUserById,
     findUserByEmail: mockFindUserByEmail,
@@ -36,10 +38,13 @@ jest.unstable_mockModule("../../models/userModel.js", () => ({
     deleteUserById: jest.fn(),
     findAllUsers: jest.fn(),
     setUserActive: jest.fn(),
+    findProfile: mockFindProfile,
+    updateProfile: mockUpdateProfile,
 }));
 
 const mockSaveOrder = jest.fn();
 const mockSaveOrderItem = jest.fn();
+const mockFindAllOrders = jest.fn();
 jest.unstable_mockModule("../../models/orderModel.js", () => ({
     saveOrder: mockSaveOrder,
     saveOrderItem: mockSaveOrderItem,
@@ -50,7 +55,18 @@ jest.unstable_mockModule("../../models/orderModel.js", () => ({
     findOrderItems: jest.fn(),
     findOrdersByUser: jest.fn(),
     findOrderByIdForUser: jest.fn(),
-    findAllOrders: jest.fn(),
+    findAllOrders: mockFindAllOrders,
+    findOrderByIdForAdmin: jest.fn(),
+}));
+
+const mockFindRevenue = jest.fn();
+const mockCountOrdersByStatus = jest.fn();
+const mockFindLowStock = jest.fn();
+jest.unstable_mockModule("../../models/statsModel.js", () => ({
+    findRevenue: mockFindRevenue,
+    countOrdersByStatus: mockCountOrdersByStatus,
+    countCustomers: jest.fn(async () => 2),
+    findLowStock: mockFindLowStock,
 }));
 
 //la transaction appelle directement la fonction avec une fausse connexion
@@ -79,6 +95,7 @@ const {default: app} = await import("../../app.js");
 //un cookie de connexion valide pour l'utilisateur n°1
 const cookieFor = (id) => `token=${jwt.sign({id}, process.env.JWT_SECRET)}`;
 const customer = {user_id: 1, first_name: "Léa", last_name: "Martin", email: "lea@exemple.fr", role: "CUSTOMER", is_active: 1};
+const admin = {user_id: 9, first_name: "PureZen", last_name: "Admin", email: "admin@exemple.fr", role: "ADMIN", is_active: 1};
 
 describe("API PureZen", () => {
 
@@ -190,6 +207,82 @@ describe("API PureZen", () => {
 
             expect(response.status).toBe(409);
             expect(mockCreateCheckoutSession).not.toHaveBeenCalled();
+        });
+    });
+
+    describe("Tableau de bord admin", () => {
+        test("GET /admin/stats → 200 : chiffre d'affaires en nombre, tous les statuts présents, stock faible", async () => {
+            //Arrange
+            mockFindUserById.mockResolvedValue(admin);
+            mockFindRevenue.mockResolvedValue({revenue: "1283.00", paid_orders: 2});
+            mockCountOrdersByStatus.mockResolvedValue([{status: "PAID", count: 1}, {status: "SHIPPED", count: 1}]);
+            mockFindLowStock.mockResolvedValue([{product_id: 6, name: "Tabouret Isu", stock: 0}]);
+            //Act
+            const response = await request(app).get("/api/v1/admin/stats").set("Cookie", cookieFor(9));
+            //Assert
+            expect(response.status).toBe(200);
+            expect(response.body.revenue).toBe(1283);
+            expect(response.body.orders_by_status).toMatchObject({PAID: 1, SHIPPED: 1, PENDING_PAYMENT: 0, CANCELLED: 0});
+            expect(response.body.to_ship).toBe(1);
+            expect(response.body.low_stock).toHaveLength(1);
+            expect(mockFindLowStock).toHaveBeenCalledWith(3);
+        });
+
+        test("GET /admin/stats avec un compte client → 403", async () => {
+            mockFindUserById.mockResolvedValue(customer);
+            const response = await request(app).get("/api/v1/admin/stats").set("Cookie", cookieFor(1));
+            expect(response.status).toBe(403);
+            expect(mockFindRevenue).not.toHaveBeenCalled();
+        });
+
+        test("GET /admin/orders?status=PAID&search=PZ-2026 → filtres transmis au model (LIKE)", async () => {
+            mockFindUserById.mockResolvedValue(admin);
+            mockFindAllOrders.mockResolvedValue([]);
+            const response = await request(app).get("/api/v1/admin/orders?status=PAID&search=PZ-2026").set("Cookie", cookieFor(9));
+            expect(response.status).toBe(200);
+            expect(mockFindAllOrders).toHaveBeenCalledWith("PAID", "%PZ-2026%");
+        });
+
+        test("GET /admin/orders?status=' OR 1=1 → 400 (liste blanche), la base n'est pas appelée", async () => {
+            mockFindUserById.mockResolvedValue(admin);
+            const response = await request(app).get("/api/v1/admin/orders?status=' OR 1=1").set("Cookie", cookieFor(9));
+            expect(response.status).toBe(400);
+            expect(mockFindAllOrders).not.toHaveBeenCalled();
+        });
+    });
+
+    describe("Mon profil", () => {
+        test("PATCH /users/me → 200 : l'id vient du cookie, l'e-mail et le rôle envoyés sont ignorés", async () => {
+            //Arrange
+            mockFindUserById.mockResolvedValue(customer);
+            mockUpdateProfile.mockResolvedValue(true);
+            mockFindProfile.mockResolvedValue({user_id: 1, first_name: "Léa", last_name: "Martin", email: "lea@exemple.fr"});
+            //Act
+            const response = await request(app)
+                .patch("/api/v1/users/me")
+                .set("Cookie", cookieFor(1))
+                .send({first_name: " Léa ", last_name: "Martin", address: "12 rue des Oliviers, 83000 Toulon", phone: "06 00 00 00 00",
+                    email: "pirate@exemple.fr", role: "ADMIN", user_id: 9});
+            //Assert
+            expect(response.status).toBe(200);
+            expect(mockUpdateProfile).toHaveBeenCalledWith(1, {
+                lastName: "Martin", firstName: "Léa", address: "12 rue des Oliviers, 83000 Toulon", phone: "06 00 00 00 00",
+            });
+        });
+
+        test("PATCH /users/me avec un téléphone invalide → 400, rien n'est enregistré", async () => {
+            mockFindUserById.mockResolvedValue(customer);
+            const response = await request(app)
+                .patch("/api/v1/users/me")
+                .set("Cookie", cookieFor(1))
+                .send({first_name: "Léa", last_name: "Martin", phone: "<script>"});
+            expect(response.status).toBe(400);
+            expect(mockUpdateProfile).not.toHaveBeenCalled();
+        });
+
+        test("GET /users/me sans cookie → 401", async () => {
+            const response = await request(app).get("/api/v1/users/me");
+            expect(response.status).toBe(401);
         });
     });
 });

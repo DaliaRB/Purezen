@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "PureZen API",
-    "description": "Tests de bout en bout de l'API PureZen sur la vraie base.\n\n1. Lancer l'API : `npm run dev` dans backend.\n2. Importer cette collection et l'environnement « PureZen local ».\n3. Dans l'environnement, remplir adminPassword (jamais commité).\n4. Run collection.\n\nLimites anti-force brute : 5 inscriptions par heure et 5 connexions par 15 minutes. Lancer la collection plus de 2 fois de suite donne des 429 : attendre, ou redémarrer l'API.",
+    "description": "Tests de bout en bout de l'API PureZen sur la vraie base.\n\n1. Lancer l'API : `npm run dev` dans backend.\n2. Importer cette collection et l'environnement « PureZen local ».\n3. Dans l'environnement, remplir adminPassword (jamais commité).\n4. Run collection.\n\nLimites anti-force brute : 5 inscriptions par heure et 5 connexions RATÉES par 15 minutes (les connexions réussies ne comptent pas). Lancer la collection plus de 2 fois de suite donne des 429 : attendre, ou redémarrer l'API.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -935,13 +935,161 @@
               }
             }
           ]
+        },
+        {
+          "name": "Vue d'ensemble admin avec un compte client → 403",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "stats"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('statut 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
     {
-      "name": "4. Supprimer mon compte (RGPD)",
-      "description": "Le compte de test est supprimé à la fin : la base reste propre.",
+      "name": "4. Mon profil et suppression du compte (RGPD)",
+      "description": "Le client lit et corrige ses informations (droit de rectification), puis le compte de test est supprimé : la base reste propre.",
       "item": [
+        {
+          "name": "Mon profil",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('statut 200', () => pm.response.to.have.status(200));",
+                  "pm.test('mon email', () => pm.expect(pm.response.json().email).to.eql(pm.collectionVariables.get('clientEmail')));",
+                  "pm.test('jamais de mot de passe', () => pm.expect(pm.response.json()).to.not.have.property('password_hash'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Corriger mon profil (e-mail et rôle envoyés ignorés)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"Test\",\n  \"last_name\": \"Postman\",\n  \"address\": \"1 rue du Test, 83000 Toulon\",\n  \"phone\": \"06 00 00 00 00\",\n  \"email\": \"pirate@purezen.test\",\n  \"role\": \"ADMIN\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('statut 200', () => pm.response.to.have.status(200));",
+                  "pm.test('adresse enregistrée', () => pm.expect(pm.response.json().address).to.eql('1 rue du Test, 83000 Toulon'));",
+                  "pm.test('e-mail inchangé', () => pm.expect(pm.response.json().email).to.eql(pm.collectionVariables.get('clientEmail')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Téléphone invalide → 400",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"Test\",\n  \"last_name\": \"Postman\",\n  \"phone\": \"<script>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('statut 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
         {
           "name": "Supprimer mon compte",
           "request": {
@@ -1120,6 +1268,49 @@
           ]
         },
         {
+          "name": "Vue d'ensemble (chiffres clés)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "stats"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('adminPassword') && !pm.collectionVariables.get('adminPassword')) {",
+                  "    pm.execution.skipRequest(); //sans mot de passe admin dans l'environnement, le dossier est ignoré",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('statut 200', () => pm.response.to.have.status(200));",
+                  "pm.test('chiffre affaires en nombre', () => pm.expect(pm.response.json().revenue).to.be.a('number'));",
+                  "pm.test('les 6 statuts', () => pm.expect(Object.keys(pm.response.json().orders_by_status)).to.have.lengthOf(6));",
+                  "pm.test('stock faible : 3 ou moins', () => pm.response.json().low_stock.forEach(p => pm.expect(p.stock).to.be.at.most(3)));"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Toutes les commandes",
           "request": {
             "method": "GET",
@@ -1155,6 +1346,242 @@
                 "exec": [
                   "pm.test('statut 200', () => pm.response.to.have.status(200));",
                   "pm.test('un tableau', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Commandes filtrées : payées",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/orders?status=PAID",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "PAID"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('adminPassword') && !pm.collectionVariables.get('adminPassword')) {",
+                  "    pm.execution.skipRequest(); //sans mot de passe admin dans l'environnement, le dossier est ignoré",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('statut 200', () => pm.response.to.have.status(200));",
+                  "pm.test('seulement PAID', () => pm.response.json().forEach(o => pm.expect(o.status).to.eql('PAID')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recherche par numéro",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/orders?search=PZ-2026",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "PZ-2026"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('adminPassword') && !pm.collectionVariables.get('adminPassword')) {",
+                  "    pm.execution.skipRequest(); //sans mot de passe admin dans l'environnement, le dossier est ignoré",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('statut 200', () => pm.response.to.have.status(200));",
+                  "pm.test('numéros contenant PZ-2026', () => pm.response.json().forEach(o => pm.expect(o.order_number).to.include('PZ-2026')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Statut inconnu → 400 (liste blanche)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/orders?status=' OR 1=1 --",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "' OR 1=1 --"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('adminPassword') && !pm.collectionVariables.get('adminPassword')) {",
+                  "    pm.execution.skipRequest(); //sans mot de passe admin dans l'environnement, le dossier est ignoré",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('statut 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Détail d'une commande",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/orders/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "orders",
+                "1"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('adminPassword') && !pm.collectionVariables.get('adminPassword')) {",
+                  "    pm.execution.skipRequest(); //sans mot de passe admin dans l'environnement, le dossier est ignoré",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('statut 200', () => pm.response.to.have.status(200));",
+                  "pm.test('lignes et adresse', () => { pm.expect(pm.response.json().items).to.be.an('array'); pm.expect(pm.response.json().shipping_address).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Image externe refusée → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "products"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Tabouret Postman\",\n  \"description\": \"Meuble créé par la collection Postman\",\n  \"price\": 99.9,\n  \"stock\": 2,\n  \"material\": \"Chêne\",\n  \"country_of_origin\": \"France\",\n  \"image_url\": \"https://site-pirate.fr/image.jpg\",\n  \"image_alt\": \"Tabouret de test\",\n  \"pet_safe\": true,\n  \"category_id\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('adminPassword') && !pm.collectionVariables.get('adminPassword')) {",
+                  "    pm.execution.skipRequest(); //sans mot de passe admin dans l'environnement, le dossier est ignoré",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('statut 400', () => pm.response.to.have.status(400));"
                 ]
               }
             }

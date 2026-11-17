@@ -23,6 +23,7 @@ import {
     findOrdersByUser,
     findOrderByIdForUser,
     findAllOrders,
+    findOrderByIdForAdmin,
 } from "../models/orderModel.js";
 import {createCheckoutSession} from "./paymentService.js";
 
@@ -129,7 +130,42 @@ export const getMyOrder = async (userId, id) => {
 
 // ===========ADMIN=============
 
-export const getAllOrders = () => findAllOrders();
+const ALL_STATUSES = ["PENDING_PAYMENT", "PAID", "SHIPPED", "DELIVERED", "CANCELLED", "REFUNDED"];
+
+//liste des commandes pour l'admin, avec deux filtres facultatifs :
+// ?status=PAID (liste blanche des statuts) et ?search=PZ-2026 (début ou morceau du numéro)
+export const getAllOrders = async (query = {}) => {
+    let status = null;
+    if (query.status !== undefined && query.status !== "") {
+        if (typeof query.status !== "string" || !ALL_STATUSES.includes(query.status)) {
+            throw errorBuilder("Statut inconnu.");
+        }
+        status = query.status;
+    }
+
+    let search = null;
+    if (query.search !== undefined && query.search !== "") {
+        if (typeof query.search !== "string" || query.search.trim().length > 20) {
+            throw errorBuilder("Numéro de commande : 20 caractères maximum.");
+        }
+        //% et _ sont des jokers pour LIKE : on les neutralise pour chercher le texte tel quel
+        const clean = query.search.trim().replace(/[\\%_]/g, "\\$&");
+        search = `%${clean}%`;
+    }
+
+    return findAllOrders(status, search);
+};
+
+//le détail d'une commande pour l'admin : client, adresse de livraison et lignes
+export const getOrderForAdmin = async (id) => {
+    const orderId = checkId(id, "Identifiant de la commande");
+    const order = await findOrderByIdForAdmin(orderId);
+    if (!order) {
+        throw errorBuilder("Commande introuvable.", 404);
+    }
+    const items = await findOrderItems(orderId);
+    return {...order, items};
+};
 
 const ADMIN_STATUSES = ["SHIPPED", "DELIVERED"];
 

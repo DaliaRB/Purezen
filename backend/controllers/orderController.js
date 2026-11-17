@@ -10,6 +10,7 @@ import {
     getMyOrders,
     getMyOrder,
     getAllOrders,
+    getOrderForAdmin,
     changeOrderStatus,
 } from "../services/orderService.js";
 import {logEvent} from "../services/auditService.js";
@@ -46,8 +47,17 @@ export const myOrder = async (req, res) => {
 
 export const allOrders = async (req, res) => {
     try {
-        const orders = await getAllOrders();
+        const orders = await getAllOrders(req.query); //filtres facultatifs : ?status=…&search=…
         return res.json(orders);
+    } catch (err) {
+        return sendError(res, err);
+    }
+};
+
+export const adminOrder = async (req, res) => {
+    try {
+        const order = await getOrderForAdmin(req.params.id);
+        return res.json(order);
     } catch (err) {
         return sendError(res, err);
     }

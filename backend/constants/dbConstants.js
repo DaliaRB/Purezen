@@ -269,12 +269,77 @@ export const FIND_ORDER_BY_ID_FOR_USER = `
       AND user_id = ?
 `;
 
-//admin : toutes les commandes (LEFT JOIN : une commande d'un compte supprimé n'a plus d'utilisateur)
-export const FIND_ALL_ORDERS = `
+//admin : toutes les commandes, avec des filtres facultatifs
+// LEFT JOIN : une commande d'un compte supprimé n'a plus d'utilisateur, mais elle reste dans la liste
+// (status et search sont des paramètres ?, jamais collés dans le SQL)
+// (? IS NULL OR …) : si le filtre est vide, la condition est toujours vraie
+export const FIND_ORDERS_FILTERED = `
     SELECT o.order_id, o.order_number, o.ordered_at, o.status, o.total, u.email
     FROM orders AS o
              LEFT JOIN users AS u ON u.user_id = o.user_id
+    WHERE (? IS NULL OR o.status = ?)
+      AND (? IS NULL OR o.order_number LIKE ?)
     ORDER BY o.ordered_at DESC
+`;
+
+//admin : le détail d'une commande, avec le client (nom et e-mail) s'il existe encore
+export const FIND_ORDER_BY_ID_FOR_ADMIN = `
+    SELECT o.order_id, o.order_number, o.ordered_at, o.status, o.total, o.shipping_address, o.paid_at,
+           u.first_name, u.last_name, u.email
+    FROM orders AS o
+             LEFT JOIN users AS u ON u.user_id = o.user_id
+    WHERE o.order_id = ?
+`;
+
+//===========TABLEAU DE BORD ADMIN==============
+
+//chiffre d'affaires : seulement l'argent vraiment encaissé (payée, expédiée ou livrée)
+export const STATS_REVENUE = `
+    SELECT COALESCE(SUM(total), 0) AS revenue, COUNT(*) AS paid_orders
+    FROM orders
+    WHERE status IN ('PAID', 'SHIPPED', 'DELIVERED')
+`;
+
+//nombre de commandes pour chaque statut (GROUP BY : une ligne par statut)
+export const STATS_ORDERS_BY_STATUS = `
+    SELECT status, COUNT(*) AS count
+    FROM orders
+    GROUP BY status
+`;
+
+//nombre de clients (les comptes admin ne sont pas comptés)
+export const STATS_CUSTOMERS = `
+    SELECT COUNT(*) AS customers
+    FROM users
+    WHERE role = 'CUSTOMER'
+`;
+
+//meubles à réapprovisionner : stock inférieur ou égal au seuil, les ruptures d'abord
+export const FIND_LOW_STOCK = `
+    SELECT product_id, name, stock
+    FROM products
+    WHERE stock <= ?
+    ORDER BY stock, name
+`;
+
+//===========MON PROFIL==============
+
+//les informations du client connecté (jamais le hash du mot de passe)
+export const FIND_PROFILE = `
+    SELECT user_id, last_name, first_name, email, address, phone, created_at
+    FROM users
+    WHERE user_id = ?
+    LIMIT 1
+`;
+
+//l'e-mail et le rôle ne se modifient pas ici : seulement le nom, le prénom, l'adresse et le téléphone
+export const UPDATE_PROFILE = `
+    UPDATE users
+    SET last_name  = ?,
+        first_name = ?,
+        address    = ?,
+        phone      = ?
+    WHERE user_id = ?
 `;
 
 /* En résumé : des requêtes préparées partout, une liste blanche pour le tri, et un verrou FOR UPDATE pour la commande. */

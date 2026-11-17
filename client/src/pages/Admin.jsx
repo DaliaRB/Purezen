@@ -1,29 +1,112 @@
 /*
- * L’administration en quatre onglets : les meubles, les commandes, les comptes et le journal.
+ * L’administration en cinq onglets : la vue d’ensemble, les meubles, les commandes, les comptes et le journal.
+ * Vue d’ensemble : les chiffres viennent de GET /admin/stats (calculés en SQL), avec les meubles à réapprovisionner.
+ * Meubles : l’image se choisit par son nom de fichier, avec un aperçu ; on ne peut pas enregistrer une image introuvable.
+ * Commandes : filtre par statut, recherche par numéro, et détail (client, adresse, lignes).
  * Supprimer un meuble déjà commandé est refusé par l’API (409) : je garde l’historique des commandes.
  * Un admin ne voit pas de bouton pour se désactiver lui-même, et l’API le refuse de toute façon.
  *
- * In English: Admin page: furniture, orders, accounts and audit journal.
+ * In English: Admin page: dashboard, furniture, orders, accounts and audit journal.
  */
-//espace administrateur : meubles, commandes, comptes, journal d'audit
+//espace administrateur : vue d'ensemble, meubles, commandes, comptes, journal d'audit
 // chaque appel passe par les routes /admin de l'API, protégées par authenticate + authorizeRoles("ADMIN")
 import {useEffect, useState} from "react";
 import api, {errorMessage} from "../axios/axiosConfig";
 import {formatPrice, STATUS_LABELS} from "../utils/format";
 import {useAuth} from "../context/AuthContext";
 
+//même seuil que l'API (statsService) : 3 exemplaires ou moins = stock faible, 0 = rupture
+const LOW_STOCK = 3;
+
+//les photos des meubles sont rangées dans ce dossier ; l'admin ne tape que le nom du fichier
+const IMAGE_FOLDER = "/images/products/";
+//même règle que l'API : minuscules, chiffres et tirets, puis .jpg, .jpeg, .png ou .webp
+const IMAGE_FILE_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*\.(jpg|jpeg|png|webp)$/;
+
 const EMPTY_PRODUCT = {
     name: "", description: "", price: "", stock: 0, dimensions: "", material: "", country_of_origin: "",
-    image_url: "/images/products/", image_alt: "", pet_safe: false, category_id: "",
+    image_url: IMAGE_FOLDER, image_alt: "", pet_safe: false, category_id: "",
+};
+
+const formatDate = (value) => new Date(value).toLocaleDateString("fr-FR", {day: "numeric", month: "short", year: "numeric"});
+
+//petite étiquette de stock : rupture (0), stock faible (1 à 3), sinon le nombre seul
+const StockBadge = ({stock}) => {
+    if (stock === 0) return <span className="badge badge--out">Rupture</span>;
+    if (stock <= LOW_STOCK) return <span className="badge badge--low">Stock faible : {stock}</span>;
+    return <>{stock}</>;
+};
+
+// ===========VUE D'ENSEMBLE=============
+const DashboardTab = ({openTab}) => {
+    const [stats, setStats] = useState(null);
+    const [error, setError] = useState("");
+
+    useEffect(() => {
+        api.get("/admin/stats").then((r) => setStats(r.data)).catch((err) => setError(errorMessage(err)));
+    }, []);
+
+    if (error) return <p className="message message--error" role="alert">{error}</p>;
+    if (!stats) return <p className="state">Chargement…</p>;
+
+    const byStatus = stats.orders_by_status;
+    return (
+        <>
+            <div className="kpis">
+                <div className="kpi"><p className="kpi__label">Chiffre d’affaires encaissé</p><p className="kpi__value">{formatPrice(stats.revenue)}</p>
+                    <p className="kpi__note">{stats.paid_orders} commande{stats.paid_orders > 1 ? "s" : ""} payée{stats.paid_orders > 1 ? "s" : ""}</p></div>
+                <div className="kpi"><p className="kpi__label">À expédier</p><p className="kpi__value">{stats.to_ship}</p>
+                    {stats.to_ship > 0 && <button type="button" className="link-button" onClick={() => openTab("orders", {status: "PAID"})}>Voir les commandes à expédier</button>}</div>
+                <div className="kpi"><p className="kpi__label">En attente de paiement</p><p className="kpi__value">{byStatus.PENDING_PAYMENT}</p></div>
+                <div className="kpi"><p className="kpi__label">Clients</p><p className="kpi__value">{stats.customers}</p></div>
+            </div>
+
+            <div className="dashboard">
+                <section>
+                    <h2>Commandes par statut</h2>
+                    <table className="table">
+                        <caption className="sr-only">Nombre de commandes par statut</caption>
+                        <thead><tr><th scope="col">Statut</th><th scope="col">Commandes</th></tr></thead>
+                        <tbody>
+                        {Object.entries(byStatus).map(([status, count]) => (
+                            <tr key={status}><td>{STATUS_LABELS[status]}</td><td>{count}</td></tr>
+                        ))}
+                        </tbody>
+                    </table>
+                </section>
+
+                <section>
+                    <h2>Stock à surveiller</h2>
+                    {stats.low_stock.length === 0 ? (
+                        <p className="state">Aucun meuble sous {stats.low_stock_threshold + 1} exemplaires.</p>
+                    ) : (
+                        <table className="table">
+                            <caption className="sr-only">Meubles en rupture ou en stock faible</caption>
+                            <thead><tr><th scope="col">Meuble</th><th scope="col">Stock</th></tr></thead>
+                            <tbody>
+                            {stats.low_stock.map((p) => (
+                                <tr key={p.product_id}><td>{p.name}</td><td><StockBadge stock={p.stock}/></td></tr>
+                            ))}
+                            </tbody>
+                        </table>
+                    )}
+                    <button type="button" className="link-button" onClick={() => openTab("products", {lowStock: true})}>Gérer le stock</button>
+                </section>
+            </div>
+        </>
+    );
 };
 
 // ===========MEUBLES=============
-const ProductsTab = () => {
+const ProductsTab = ({initialLowStock = false}) => {
     const [products, setProducts] = useState([]);
     const [categories, setCategories] = useState([]);
     const [form, setForm] = useState(EMPTY_PRODUCT);
     const [editingId, setEditingId] = useState(null);
     const [message, setMessage] = useState({text: "", ok: true});
+    const [lowStockOnly, setLowStockOnly] = useState(initialLowStock);
+    //aperçu de l'image : null = pas encore chargée, true = trouvée, false = introuvable
+    const [imageFound, setImageFound] = useState(null);
 
     const load = () => api.get("/products").then((r) => setProducts(r.data));
 
@@ -32,9 +115,24 @@ const ProductsTab = () => {
         api.get("/categories").then((r) => setCategories(r.data));
     }, []);
 
+    const imageFile = form.image_url.startsWith(IMAGE_FOLDER) ? form.image_url.slice(IMAGE_FOLDER.length) : form.image_url;
+    const imageFileValid = IMAGE_FILE_PATTERN.test(imageFile);
+
     const handleChange = (e) => {
         const {name, type, checked, value} = e.target;
         setForm({...form, [name]: type === "checkbox" ? checked : value});
+    };
+
+    //l'admin tape seulement le nom du fichier : le dossier est ajouté automatiquement
+    const handleImageChange = (e) => {
+        setImageFound(null);
+        setForm({...form, image_url: IMAGE_FOLDER + e.target.value.trim()});
+    };
+
+    const resetForm = () => {
+        setForm(EMPTY_PRODUCT);
+        setEditingId(null);
+        setImageFound(null);
     };
 
     const edit = async (id) => {
@@ -42,18 +140,25 @@ const ProductsTab = () => {
         const p = r.data;
         setForm({...EMPTY_PRODUCT, ...p, dimensions: p.dimensions || "", pet_safe: p.pet_safe === 1});
         setEditingId(id);
+        setImageFound(null);
         setMessage({text: "", ok: true});
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        //erreur humaine évitée avant l'envoi : nom de fichier mal écrit ou image absente du dossier
+        if (!imageFileValid) {
+            return setMessage({text: "Image : nom de fichier invalide (minuscules, chiffres et tirets, puis .jpg, .png ou .webp).", ok: false});
+        }
+        if (imageFound === false) {
+            return setMessage({text: "Image introuvable dans /images/products/ : vérifiez le nom du fichier.", ok: false});
+        }
         const body = {...form, price: Number(form.price), stock: Number(form.stock), category_id: Number(form.category_id)};
         try {
             if (editingId) await api.put(`/admin/products/${editingId}`, body);
             else await api.post("/admin/products", body);
             setMessage({text: editingId ? "Meuble modifié." : "Meuble ajouté.", ok: true});
-            setForm(EMPTY_PRODUCT);
-            setEditingId(null);
+            resetForm();
             load();
         } catch (err) {
             setMessage({text: errorMessage(err), ok: false});
@@ -70,6 +175,9 @@ const ProductsTab = () => {
             setMessage({text: errorMessage(err), ok: false}); //ex. 409 : meuble déjà commandé
         }
     };
+
+    const shown = lowStockOnly ? products.filter((p) => p.stock <= LOW_STOCK) : products;
+    const lowCount = products.filter((p) => p.stock <= LOW_STOCK).length;
 
     return (
         <>
@@ -88,23 +196,47 @@ const ProductsTab = () => {
                 <label>Matériau<input name="material" value={form.material} onChange={handleChange} maxLength={60} required/></label>
                 <label>Pays de fabrication<input name="country_of_origin" value={form.country_of_origin} onChange={handleChange} maxLength={60} required/></label>
                 <label>Dimensions<input name="dimensions" value={form.dimensions} onChange={handleChange} maxLength={60}/></label>
-                <label>Image (/images/products/…)<input name="image_url" value={form.image_url} onChange={handleChange} maxLength={255} required/></label>
+                <div className="image-field">
+                    <label htmlFor="image_file">Image (nom du fichier)</label>
+                    <div className="image-field__input">
+                        <span className="image-field__folder" aria-hidden="true">{IMAGE_FOLDER}</span>
+                        <input id="image_file" value={imageFile} onChange={handleImageChange} maxLength={120}
+                               placeholder="chaise-hinoki.jpg" aria-describedby="image_aide" spellCheck="false" required/>
+                    </div>
+                    <p id="image_aide" className="note" aria-live="polite">
+                        {!imageFile ? "Le fichier doit déjà être dans le dossier /images/products/ du site."
+                            : !imageFileValid ? "Nom invalide : minuscules, chiffres et tirets, puis .jpg, .png ou .webp."
+                                : imageFound === false ? "Image introuvable : vérifiez le nom du fichier."
+                                    : imageFound ? "Image trouvée." : "Recherche de l’image…"}
+                    </p>
+                    {imageFileValid && (
+                        <img className={`image-field__preview ${imageFound === false ? "image-field__preview--hidden" : ""}`}
+                             src={form.image_url} alt="Aperçu de l’image choisie"
+                             onLoad={() => setImageFound(true)} onError={() => setImageFound(false)}/>
+                    )}
+                </div>
                 <label>Texte alternatif de l’image<input name="image_alt" value={form.image_alt} onChange={handleChange} maxLength={150} required/></label>
                 <label className="span-2">Description<textarea name="description" rows="3" value={form.description} onChange={handleChange} maxLength={2000} required/></label>
                 <div className="checkbox"><input id="pet_safe" type="checkbox" name="pet_safe" checked={form.pet_safe} onChange={handleChange}/><label htmlFor="pet_safe">Sans danger pour les animaux</label></div>
                 <div>
                     <button type="submit" className="button">{editingId ? "Enregistrer" : "Ajouter"}</button>
-                    {editingId && <button type="button" className="link-button" onClick={() => { setForm(EMPTY_PRODUCT); setEditingId(null); }}>Annuler</button>}
+                    {editingId && <button type="button" className="link-button" onClick={resetForm}>Annuler</button>}
                 </div>
             </form>
 
+            <div className="toolbar">
+                <div className="checkbox">
+                    <input id="low_stock" type="checkbox" checked={lowStockOnly} onChange={(e) => setLowStockOnly(e.target.checked)}/>
+                    <label htmlFor="low_stock">Seulement le stock faible ({lowCount})</label>
+                </div>
+            </div>
             <table className="table">
                 <caption className="sr-only">Meubles</caption>
                 <thead><tr><th scope="col">Meuble</th><th scope="col">Pièce</th><th scope="col">Prix</th><th scope="col">Stock</th><th scope="col">Actions</th></tr></thead>
                 <tbody>
-                {products.map((p) => (
+                {shown.map((p) => (
                     <tr key={p.product_id}>
-                        <td>{p.name}</td><td>{p.category_name}</td><td>{formatPrice(p.price)}</td><td>{p.stock}</td>
+                        <td>{p.name}</td><td>{p.category_name}</td><td>{formatPrice(p.price)}</td><td><StockBadge stock={p.stock}/></td>
                         <td>
                             <button type="button" className="link-button" onClick={() => edit(p.product_id)}>Modifier<span className="sr-only"> {p.name}</span></button>
                             <button type="button" className="link-button" onClick={() => remove(p)}>Supprimer<span className="sr-only"> {p.name}</span></button>
@@ -118,42 +250,117 @@ const ProductsTab = () => {
 };
 
 // ===========COMMANDES=============
-const OrdersTab = () => {
-    const [orders, setOrders] = useState([]);
+const OrdersTab = ({initialStatus = ""}) => {
+    const [orders, setOrders] = useState(null);
     const [error, setError] = useState("");
-    const load = () => api.get("/admin/orders").then((r) => setOrders(r.data)).catch((err) => setError(errorMessage(err)));
-    useEffect(() => { load(); }, []);
+    const [status, setStatus] = useState(initialStatus);
+    const [search, setSearch] = useState("");
+    const [details, setDetails] = useState({}); //détail des commandes ouvertes, par id
 
-    const changeStatus = async (id, status) => {
+    //les filtres sont envoyés à l'API (?status=…&search=…) : c'est la base qui filtre
+    const load = (filters = {status, search}) => {
+        const params = {};
+        if (filters.status) params.status = filters.status;
+        if (filters.search.trim()) params.search = filters.search.trim();
+        return api.get("/admin/orders", {params})
+            .then((r) => { setOrders(r.data); setError(""); })
+            .catch((err) => setError(errorMessage(err)));
+    };
+
+    useEffect(() => {
+        load({status: initialStatus, search: ""});
+    }, []); // eslint-disable-line react-hooks/exhaustive-deps -- premier chargement seulement
+
+    const changeStatus = async (id, newStatus) => {
         try {
-            await api.patch(`/admin/orders/${id}/status`, {status});
+            await api.patch(`/admin/orders/${id}/status`, {status: newStatus});
             load();
         } catch (err) {
             setError(errorMessage(err));
         }
     };
 
+    const toggleDetail = async (id) => {
+        if (details[id]) {
+            const next = {...details};
+            delete next[id];
+            return setDetails(next);
+        }
+        try {
+            const r = await api.get(`/admin/orders/${id}`);
+            setDetails({...details, [id]: r.data});
+        } catch (err) {
+            setError(errorMessage(err));
+        }
+    };
+
+    const handleFilter = (e) => {
+        e.preventDefault();
+        load();
+    };
+
+    const clearFilters = () => {
+        setStatus("");
+        setSearch("");
+        load({status: "", search: ""});
+    };
+
     return (
         <>
             {error && <p className="message message--error" role="alert">{error}</p>}
-            <table className="table">
-                <caption className="sr-only">Commandes</caption>
-                <thead><tr><th scope="col">N°</th><th scope="col">Client</th><th scope="col">Statut</th><th scope="col">Total</th><th scope="col">Action</th></tr></thead>
-                <tbody>
-                {orders.map((o) => (
-                    <tr key={o.order_id}>
-                        <td>{o.order_number}</td>
-                        <td>{o.email || "compte supprimé"}</td>
-                        <td>{STATUS_LABELS[o.status]}</td>
-                        <td>{formatPrice(o.total)}</td>
-                        <td>
-                            {o.status === "PAID" && <button type="button" className="link-button" onClick={() => changeStatus(o.order_id, "SHIPPED")}>Marquer expédiée</button>}
-                            {o.status === "SHIPPED" && <button type="button" className="link-button" onClick={() => changeStatus(o.order_id, "DELIVERED")}>Marquer livrée</button>}
-                        </td>
-                    </tr>
-                ))}
-                </tbody>
-            </table>
+            <form className="toolbar" role="search" onSubmit={handleFilter}>
+                <label>Statut
+                    <select value={status} onChange={(e) => setStatus(e.target.value)}>
+                        <option value="">Tous</option>
+                        {Object.entries(STATUS_LABELS).map(([code, label]) => <option key={code} value={code}>{label}</option>)}
+                    </select>
+                </label>
+                <label>N° de commande
+                    <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} maxLength={20} placeholder="PZ-2026"/>
+                </label>
+                <button type="submit" className="button">Filtrer</button>
+                <button type="button" className="link-button" onClick={clearFilters}>Effacer</button>
+            </form>
+
+            <p aria-live="polite" className="note">{orders === null ? "Chargement…" : `${orders.length} commande${orders.length > 1 ? "s" : ""}`}</p>
+            {orders?.length > 0 && (
+                <table className="table">
+                    <caption className="sr-only">Commandes</caption>
+                    <thead><tr><th scope="col">N°</th><th scope="col">Date</th><th scope="col">Client</th><th scope="col">Statut</th><th scope="col">Total</th><th scope="col">Actions</th></tr></thead>
+                    <tbody>
+                    {orders.map((o) => (
+                        <tr key={o.order_id}>
+                            <td>{o.order_number}</td>
+                            <td>{formatDate(o.ordered_at)}</td>
+                            <td>{o.email || "compte supprimé"}</td>
+                            <td>{STATUS_LABELS[o.status]}</td>
+                            <td>{formatPrice(o.total)}</td>
+                            <td>
+                                <button type="button" className="link-button" aria-expanded={Boolean(details[o.order_id])}
+                                        onClick={() => toggleDetail(o.order_id)}>Détail<span className="sr-only"> de {o.order_number}</span></button>
+                                {o.status === "PAID" && <button type="button" className="link-button" onClick={() => changeStatus(o.order_id, "SHIPPED")}>Marquer expédiée</button>}
+                                {o.status === "SHIPPED" && <button type="button" className="link-button" onClick={() => changeStatus(o.order_id, "DELIVERED")}>Marquer livrée</button>}
+                                {details[o.order_id] && (
+                                    <div className="order-detail">
+                                        <p><strong>Client :</strong> {details[o.order_id].email
+                                            ? `${details[o.order_id].first_name} ${details[o.order_id].last_name} (${details[o.order_id].email})`
+                                            : "compte supprimé (commande gardée pour la comptabilité)"}</p>
+                                        <p><strong>Livraison :</strong> {details[o.order_id].shipping_address}</p>
+                                        {details[o.order_id].paid_at && <p><strong>Payée le :</strong> {formatDate(details[o.order_id].paid_at)}</p>}
+                                        <ul className="order-lines">
+                                            {details[o.order_id].items.map((line) => (
+                                                <li key={line.product_id}>{line.quantity} × {line.name} ({formatPrice(line.unit_price)})</li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                )}
+                            </td>
+                        </tr>
+                    ))}
+                    </tbody>
+                </table>
+            )}
+            {orders?.length === 0 && <p className="state">Aucune commande ne correspond à ces filtres.</p>}
         </>
     );
 };
@@ -222,22 +429,35 @@ const AuditTab = () => {
     );
 };
 
-const TABS = {products: "Meubles", orders: "Commandes", users: "Comptes", audit: "Journal"};
+const TABS = {dashboard: "Vue d’ensemble", products: "Meubles", orders: "Commandes", users: "Comptes", audit: "Journal"};
 
 const Admin = () => {
-    const [tab, setTab] = useState("products");
+    const {user} = useAuth();
+    const [tab, setTab] = useState("dashboard");
+    //options passées à l'onglet ouvert depuis la vue d'ensemble (ex. commandes déjà filtrées sur « Payée »)
+    const [tabOptions, setTabOptions] = useState({});
+
+    const openTab = (key, options = {}) => {
+        setTabOptions(options);
+        setTab(key);
+    };
+
     return (
         <div className="admin">
             <title>Administration · Pure Zen</title>
-            <h1>Administration</h1>
+            <p className="eyebrow">Espace administrateur</p>
+            <h1>Bienvenue dans l’administration</h1>
+            <p className="note">Connecté en tant que {user.email}</p>
             <div className="tabs" role="tablist">
                 {Object.entries(TABS).map(([key, label]) => (
                     <button key={key} type="button" role="tab" aria-selected={tab === key}
-                            className={tab === key ? "tab tab--active" : "tab"} onClick={() => setTab(key)}>{label}</button>
+                            className={tab === key ? "tab tab--active" : "tab"} onClick={() => openTab(key)}>{label}</button>
                 ))}
             </div>
-            {tab === "products" && <ProductsTab/>}
-            {tab === "orders" && <OrdersTab/>}
+            {/*key : l'onglet repart de zéro quand on l'ouvre avec d'autres options*/}
+            {tab === "dashboard" && <DashboardTab openTab={openTab}/>}
+            {tab === "products" && <ProductsTab key={JSON.stringify(tabOptions)} initialLowStock={Boolean(tabOptions.lowStock)}/>}
+            {tab === "orders" && <OrdersTab key={JSON.stringify(tabOptions)} initialStatus={tabOptions.status || ""}/>}
             {tab === "users" && <UsersTab/>}
             {tab === "audit" && <AuditTab/>}
         </div>
@@ -246,4 +466,4 @@ const Admin = () => {
 
 export default Admin;
 
-/* En résumé : tout ce que l’admin peut faire est vérifié une deuxième fois par l’API. */
+/* En résumé : l’admin voit l’essentiel en un coup d’œil, et tout ce qu’il peut faire est vérifié une deuxième fois par l’API. */

@@ -13,6 +13,8 @@ import {
     DELETE_USER,
     FIND_ALL_USERS,
     UPDATE_IS_ACTIVE,
+    FIND_PROFILE,
+    UPDATE_PROFILE,
 } from "../constants/dbConstants.js";
 
 export const findUserByEmail = async (email) => {
@@ -50,3 +52,13 @@ export const setUserActive = async (userId,isActive) => {
     return result.affectedRows > 0;
 };
 
+//« mon profil » : les informations du client connecté
+export const findProfile = async (userId) => {
+    const [result] = await db.query(FIND_PROFILE, [userId]);
+    return result[0];
+};
+
+export const updateProfile = async (userId, {lastName, firstName, address, phone}) => {
+    const [result] = await db.query(UPDATE_PROFILE, [lastName, firstName, address, phone, userId]);
+    return result.affectedRows > 0;
+};
