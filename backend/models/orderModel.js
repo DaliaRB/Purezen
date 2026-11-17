@@ -16,7 +16,8 @@ import {
     FIND_ORDER_ITEMS,
     FIND_ORDERS_BY_USER,
     FIND_ORDER_BY_ID_FOR_USER,
-    FIND_ALL_ORDERS,
+    FIND_ORDERS_FILTERED,
+    FIND_ORDER_BY_ID_FOR_ADMIN,
 } from "../constants/dbConstants.js";
 
 export const saveOrder = async (connection, {orderNumber, total, shippingAddress, userId}) => {
@@ -63,9 +64,15 @@ export const findOrderByIdForUser = async (orderId, userId) => {
     return results[0];
 };
 
-export const findAllOrders = async () => {
-    const [results] = await db.query(FIND_ALL_ORDERS);
+//status et search valent null quand le filtre n'est pas utilisé (chaque valeur est envoyée deux fois : voir la requête)
+export const findAllOrders = async (status = null, search = null) => {
+    const [results] = await db.query(FIND_ORDERS_FILTERED, [status, status, search, search]);
     return results;
+};
+
+export const findOrderByIdForAdmin = async (orderId) => {
+    const [results] = await db.query(FIND_ORDER_BY_ID_FOR_ADMIN, [orderId]);
+    return results[0];
 };
 
 /* En résumé : la commande et ses lignes sont écrites dans la transaction, et chaque lecture est filtrée par client. */

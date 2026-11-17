@@ -11,10 +11,13 @@ import {authenticate} from "../middlewares/authMiddleware.js";
 
 const router = express.Router();
 
-// 5 essais de connexion par 15 minutes et par adresse IP (force brute)
+// 5 essais RATÉS de connexion par 15 minutes et par adresse IP (force brute)
+// skipSuccessfulRequests : une connexion réussie ne compte pas, donc se connecter et se déconnecter
+// souvent ne bloque personne ; seul celui qui essaie des mots de passe faux est freiné
 const loginLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: 5,
+    skipSuccessfulRequests: true,
     message: {error: "Trop de tentatives. Réessayez dans 15 minutes."},
 });
 

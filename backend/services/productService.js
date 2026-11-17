@@ -22,6 +22,9 @@ import {
 
 const ALL_UNIVERS = ["INDOOR", "KIDS", "OUTDOOR", "PLANTS", "PETS"];
 
+//adresse d'une photo de meuble : /images/products/nom-du-fichier.jpg (ou .jpeg, .png, .webp)
+export const IMAGE_URL_PATTERN = /^\/images\/products\/[a-z0-9]+(-[a-z0-9]+)*\.(jpg|jpeg|png|webp)$/;
+
 // ===========FILTRES DU CATALOGUE=============
 
 // univers : absent → null (pas de filtre) ; sinon il doit être dans la liste
@@ -103,9 +106,11 @@ const checkProduct = (body) => {
     if (typeof body.pet_safe !== "boolean") {
         throw errorBuilder("pet_safe doit valoir true ou false.");
     }
+    //l'image doit être un fichier du dossier des photos du site : pas d'adresse externe, pas de « ../ »,
+    //seulement des lettres minuscules, des chiffres et des tirets (évite les fautes de frappe et les adresses piégées)
     const imageUrl = checkText(body.image_url, "Image", 255);
-    if (!imageUrl.startsWith("/images/") && !imageUrl.startsWith("https://")) {
-        throw errorBuilder("Image : adresse invalide.");
+    if (!IMAGE_URL_PATTERN.test(imageUrl)) {
+        throw errorBuilder("Image : choisissez un fichier du dossier /images/products/ (ex. chaise-hinoki.jpg).");
     }
 
     return {

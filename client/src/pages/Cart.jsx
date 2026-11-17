@@ -6,7 +6,7 @@
  * In English: Cart page and checkout start (redirects to Stripe).
  */
 //panier + commande : on envoie seulement les id et quantités, l'API relit les prix et renvoie l'adresse de paiement Stripe
-import {useState} from "react";
+import {useEffect, useState} from "react";
 import {Link, useNavigate} from "react-router-dom";
 import api, {errorMessage} from "../axios/axiosConfig";
 import {useAuth} from "../context/AuthContext";
@@ -22,6 +22,18 @@ const Cart = () => {
     const [acceptTerms, setAcceptTerms] = useState(false);
     const [error, setError] = useState("");
     const [sending, setSending] = useState(false);
+
+    //si le client a enregistré une adresse dans « Mes informations », on la propose (il peut la changer)
+    useEffect(() => {
+        if (!isAuthenticated) return;
+        let active = true;
+        api.get("/users/me")
+            .then((response) => active && response.data.address && setAddress((current) => current || response.data.address))
+            .catch(() => {}); //pas d'adresse enregistrée : le champ reste vide
+        return () => {
+            active = false;
+        };
+    }, [isAuthenticated]);
 
     if (items.length === 0) {
         return (

@@ -136,8 +136,10 @@ const Header = () => {
                     </form>
                     {isAuthenticated ? (
                         <>
-                            <Link to={CLIENT_PATHS.myOrders} className="header__account" onClick={closeMenus} aria-label={`Mon compte (${user.first_name})`}>
-                                <UserIcon/><span>Mon compte</span><span className="sr-only"> de {user.first_name}</span>
+                            {/*message de bienvenue : le prénom du client, ou l'accès direct à l'administration pour l'admin*/}
+                            <Link to={isAdmin ? CLIENT_PATHS.admin : CLIENT_PATHS.myOrders} className="header__account" onClick={closeMenus}
+                                  aria-label={isAdmin ? "Espace administrateur" : `Mon compte, connecté en tant que ${user.first_name}`}>
+                                <UserIcon/><span>{isAdmin ? "Administration" : `Bonjour, ${user.first_name}`}</span>
                             </Link>
                             <button type="button" className="header__logout" onClick={handleLogout} title="Déconnexion">
                                 <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10" fill="none" stroke="currentColor" strokeWidth="1.5"/></svg>

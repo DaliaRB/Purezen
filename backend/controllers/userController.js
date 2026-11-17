@@ -5,7 +5,7 @@
  * In English: HTTP layer for account deletion and admin account management.
  */
 import {sendError} from "../helper/errorHandler.js";
-import {changeUserActive, deleteAccount, getUsers} from "../services/userService.js";
+import {changeProfile, changeUserActive, deleteAccount, getProfile, getUsers} from "../services/userService.js";
 import {logEvent} from "../services/auditService.js";
 
 export const deleteMe = async (req, res) => {
@@ -14,6 +14,25 @@ export const deleteMe = async (req, res) => {
         await logEvent("ACCOUNT_DELETED", {email: req.user.email, ip: req.ip});
         res.clearCookie("token", {httpOnly: true, sameSite: "strict", secure: process.env.NODE_ENV === "production"});
         return res.json({message: "Compte supprimé."});
+    } catch (err) {
+        return sendError(res, err);
+    }
+};
+
+export const myProfile = async (req, res) => {
+    try {
+        const profile = await getProfile(req.user.id);
+        return res.json(profile);
+    } catch (err) {
+        return sendError(res, err);
+    }
+};
+
+export const updateMyProfile = async (req, res) => {
+    try {
+        const profile = await changeProfile(req.user.id, req.body);
+        await logEvent("PROFILE_UPDATED", {email: req.user.email, ip: req.ip});
+        return res.json(profile);
     } catch (err) {
         return sendError(res, err);
     }
