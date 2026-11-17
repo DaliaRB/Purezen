@@ -10,7 +10,7 @@ import {useEffect, useState} from "react";
 import {useSearchParams} from "react-router-dom";
 import api, {errorMessage} from "../axios/axiosConfig";
 import ProductCard from "../components/ProductCard";
-import {COUNTRIES, MATERIALS, UNIVERSE_LABELS} from "../utils/format";
+import {UNIVERSE_LABELS} from "../utils/format";
 
 //« chene » dans l'URL doit sélectionner « Chêne » dans la liste (comparaison sans accents ni majuscules)
 const pick = (list, value) =>
@@ -34,6 +34,12 @@ const Catalogue = () => {
         };
     }, [key]);
     const loading = result.key !== key;
+
+    //matériaux et pays des filtres : ceux des meubles en base (un nouveau matériau ajouté par l'admin apparaît tout seul)
+    const [options, setOptions] = useState({materials: [], countries: []});
+    useEffect(() => {
+        api.get("/products/options").then((response) => setOptions(response.data)).catch(() => {});
+    }, []);
 
     //le filtre « sans danger pour les animaux » n'apparaît que s'il existe au moins un meuble concerné
     const [hasPetSafe, setHasPetSafe] = useState(false);
@@ -69,15 +75,15 @@ const Catalogue = () => {
                         </select>
                     </label>
                     <label>Matériau
-                        <select value={pick(MATERIALS, params.get("material"))} onChange={(e) => setFilter("material", e.target.value)}>
+                        <select value={pick(options.materials, params.get("material"))} onChange={(e) => setFilter("material", e.target.value)}>
                             <option value="">Tous</option>
-                            {MATERIALS.map((m) => <option key={m} value={m}>{m}</option>)}
+                            {options.materials.map((m) => <option key={m} value={m}>{m}</option>)}
                         </select>
                     </label>
                     <label>Fabriqué au / en
-                        <select value={pick(COUNTRIES, params.get("country"))} onChange={(e) => setFilter("country", e.target.value)}>
+                        <select value={pick(options.countries, params.get("country"))} onChange={(e) => setFilter("country", e.target.value)}>
                             <option value="">Tous les pays</option>
-                            {COUNTRIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                            {options.countries.map((c) => <option key={c} value={c}>{c}</option>)}
                         </select>
                     </label>
                     {/*caché tant qu'aucun meuble n'est « sans danger pour les animaux » (gardé si l'URL le demande, pour pouvoir le décocher)*/}

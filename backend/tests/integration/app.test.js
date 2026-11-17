@@ -30,6 +30,7 @@ jest.unstable_mockModule("../../models/productModel.js", () => ({
     lockProduct: mockLockProduct,
     decreaseStock: mockDecreaseStock,
     increaseStock: jest.fn(),
+    findProductOptions: jest.fn(),
 }));
 
 const mockFindUserById = jest.fn();

@@ -14,6 +14,7 @@ jest.unstable_mockModule("../../../models/productModel.js", () => ({
     findAllProducts: mockFindAllProducts,
     findProductById: mockFindProductById,
     saveProduct: mockSaveProduct,
+    findProductOptions: async () => ({materials: ["Chêne", "Plantes"], countries: ["France", "Japon"]}),
     updateProduct: jest.fn(),
     deleteProduct: jest.fn(),
 }));
@@ -104,17 +105,30 @@ describe("productService.createProduct : adresse de l'image", () => {
     });
 });
 
-describe("productService.createProduct : listes fermées", () => {
+describe("productService.createProduct : matériau et pays protégés contre l'erreur humaine", () => {
     const valid = {
         name: "Tabouret test", description: "Meuble de test", price: 99, stock: 2, material: "Chêne",
         country_of_origin: "France", image_url: "/images/products/chaise-hinoki.jpg", image_alt: "Tabouret", pet_safe: false, category_id: 2,
     };
 
-    beforeEach(() => jest.clearAllMocks());
+    beforeEach(() => {
+        jest.clearAllMocks();
+        mockSaveProduct.mockResolvedValue(31);
+    });
+
+    test("« chene » et « FRANCE » → rapprochés de « Chêne » et « France » déjà en base (pas de doublon)", async () => {
+        await createProduct({...valid, material: "  chene ", country_of_origin: "FRANCE"});
+        expect(mockSaveProduct).toHaveBeenCalledWith(expect.objectContaining({material: "Chêne", country_of_origin: "France"}));
+    });
+
+    test("nouvelle valeur « bambou » / « italie » → acceptée avec une majuscule", async () => {
+        await createProduct({...valid, material: "bambou", country_of_origin: "italie"});
+        expect(mockSaveProduct).toHaveBeenCalledWith(expect.objectContaining({material: "Bambou", country_of_origin: "Italie"}));
+    });
 
     test.each([
-        ["matériau mal écrit", {material: "chene"}],
-        ["pays inconnu", {country_of_origin: "Frence"}],
+        ["code dans le matériau", {material: "<script>"}],
+        ["chiffres dans le pays", {country_of_origin: "1234"}],
         ["meuble « sans danger pour les animaux » qui n'est pas une plante", {pet_safe: true}],
     ])("%s → 400, rien n'est enregistré", async (_cas, change) => {
         await expect(createProduct({...valid, ...change})).rejects.toMatchObject({statusCode: 400});
@@ -122,8 +136,7 @@ describe("productService.createProduct : listes fermées", () => {
     });
 
     test("plante « sans danger pour les animaux » → acceptée", async () => {
-        mockSaveProduct.mockResolvedValue(31);
-        await createProduct({...valid, material: "Plantes", pet_safe: true});
-        expect(mockSaveProduct).toHaveBeenCalled();
+        await createProduct({...valid, material: "plantes", pet_safe: true});
+        expect(mockSaveProduct).toHaveBeenCalledWith(expect.objectContaining({material: "Plantes", pet_safe: true}));
     });
 });

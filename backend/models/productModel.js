@@ -19,6 +19,8 @@ import {
     LOCK_PRODUCT,
     DECREASE_STOCK,
     INCREASE_STOCK,
+    FIND_MATERIALS,
+    FIND_COUNTRIES,
 } from "../constants/dbConstants.js";
 
 // filters = { universe, material, country, petSafe, search } (déjà vérifiés par le service)
@@ -80,6 +82,12 @@ export const decreaseStock = async (connection, productId, quantity) => {
 
 export const increaseStock = async (connection, productId, quantity) => {
     await connection.query(INCREASE_STOCK, [quantity, productId]);
+};
+
+//les matériaux et les pays déjà utilisés par au moins un meuble
+export const findProductOptions = async () => {
+    const [[materials], [countries]] = await Promise.all([db.query(FIND_MATERIALS), db.query(FIND_COUNTRIES)]);
+    return {materials: materials.map((r) => r.value), countries: countries.map((r) => r.value)};
 };
 
 /* En résumé : des requêtes préparées, un tri sûr, et des fonctions qui travaillent dans la transaction de commande. */

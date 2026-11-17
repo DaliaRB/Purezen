@@ -1,7 +1,8 @@
 /*
  * L’administration en cinq onglets : la vue d’ensemble, les meubles, les commandes, les comptes et le journal.
  * Vue d’ensemble : les chiffres viennent de GET /admin/stats (calculés en SQL), avec les meubles à réapprovisionner.
- * Meubles : matériau, pays et image se choisissent dans des listes déroulantes (moins d’erreurs de saisie),
+ * Meubles : matériau et pays avec des suggestions (une valeur nouvelle demande une confirmation, l’API la met en forme),
+ * l’image se choisit dans une liste déroulante (moins d’erreurs de saisie),
  * avec un aperçu de l’image ; l’admin peut aussi envoyer une nouvelle photo (POST /admin/images), sans développeur.
  * La case « sans danger pour les animaux » n’apparaît que pour les plantes.
  * Commandes : filtre par statut, recherche par numéro, et détail (client, adresse, lignes).
@@ -14,7 +15,7 @@
 // chaque appel passe par les routes /admin de l'API, protégées par authenticate + authorizeRoles("ADMIN")
 import {useEffect, useState} from "react";
 import api, {errorMessage} from "../axios/axiosConfig";
-import {COUNTRIES, formatPrice, MATERIALS, PET_SAFE_MATERIAL, STATUS_LABELS} from "../utils/format";
+import {formatPrice, PET_SAFE_MATERIAL, STATUS_LABELS} from "../utils/format";
 //la liste des photos présentes dans public/images/products (fabriquée par vite.config.js)
 import productImages from "virtual:product-images";
 import {useAuth} from "../context/AuthContext";
@@ -116,6 +117,7 @@ const ProductsTab = ({initialLowStock = false}) => {
     const [imageFound, setImageFound] = useState(null);
     const [uploaded, setUploaded] = useState([]); //photos envoyées par l'admin (GET /admin/images)
     const [uploading, setUploading] = useState(false);
+    const [options, setOptions] = useState({materials: [], countries: []}); //valeurs déjà en base (suggestions)
 
     const load = () => api.get("/products").then((r) => setProducts(r.data));
 
@@ -123,17 +125,20 @@ const ProductsTab = ({initialLowStock = false}) => {
         load();
         api.get("/categories").then((r) => setCategories(r.data));
         api.get("/admin/images").then((r) => setUploaded(r.data)).catch(() => setUploaded([]));
+        api.get("/products/options").then((r) => setOptions(r.data)).catch(() => {});
     }, []);
 
     //un meuble déjà enregistré avec une image hors des listes reste modifiable : on ajoute son adresse
     const knownImage = [...SITE_IMAGES, ...uploaded].some((img) => img.image_url === form.image_url);
     const extraImage = form.image_url && !knownImage ? [{file: form.image_url.split("/").pop(), image_url: form.image_url}] : [];
-    const isPlant = form.material === PET_SAFE_MATERIAL;
+    //« plantes » ou « Plantes » : même mot (comparaison sans majuscules ni accents, comme l'API)
+    const sameText = (a, b) => a.trim().localeCompare(b.trim(), "fr", {sensitivity: "base"}) === 0;
+    const isPlant = sameText(form.material, PET_SAFE_MATERIAL);
 
     const handleChange = (e) => {
         const {name, type, checked, value} = e.target;
         const next = {...form, [name]: type === "checkbox" ? checked : value};
-        if (name === "material" && value !== PET_SAFE_MATERIAL) next.pet_safe = false; //réservé aux plantes
+        if (name === "material" && !sameText(value, PET_SAFE_MATERIAL)) next.pet_safe = false; //réservé aux plantes
         setForm(next);
     };
 
@@ -197,6 +202,15 @@ const ProductsTab = ({initialLowStock = false}) => {
         if (imageFound === false) {
             return setMessage({text: "Image introuvable : choisissez-en une autre.", ok: false});
         }
+        //valeur absente des suggestions : on demande confirmation (faute de frappe ou vraie nouveauté ?)
+        const newValues = [
+            ["matériau", form.material, options.materials],
+            ["pays", form.country_of_origin, options.countries],
+        ].filter(([, value, known]) => !known.some((k) => sameText(k, value)));
+        if (newValues.length > 0) {
+            const list = newValues.map(([label, value]) => `${label} « ${value.trim()} »`).join(" et ");
+            if (!window.confirm(`Nouveau ${list} : il sera ajouté aux filtres du catalogue. Confirmer ?`)) return;
+        }
         const body = {...form, price: Number(form.price), stock: Number(form.stock), category_id: Number(form.category_id)};
         try {
             if (editingId) await api.put(`/admin/products/${editingId}`, body);
@@ -204,6 +218,7 @@ const ProductsTab = ({initialLowStock = false}) => {
             setMessage({text: editingId ? "Meuble modifié." : "Meuble ajouté.", ok: true});
             resetForm();
             load();
+            api.get("/products/options").then((r) => setOptions(r.data)).catch(() => {}); //nouvelle valeur éventuelle
         } catch (err) {
             setMessage({text: errorMessage(err), ok: false});
         }
@@ -237,17 +252,16 @@ const ProductsTab = ({initialLowStock = false}) => {
                         {categories.map((c) => <option key={c.category_id} value={c.category_id}>{c.name}</option>)}
                     </select>
                 </label>
+                {/*texte libre avec suggestions (datalist) : on choisit une valeur existante ou on en écrit une nouvelle*/}
                 <label>Matériau
-                    <select name="material" value={form.material} onChange={handleChange} required>
-                        <option value="">Choisir…</option>
-                        {MATERIALS.map((m) => <option key={m} value={m}>{m}</option>)}
-                    </select>
+                    <input name="material" list="materiaux" value={form.material} onChange={handleChange}
+                           maxLength={40} placeholder="Choisir ou écrire…" autoComplete="off" required/>
+                    <datalist id="materiaux">{options.materials.map((m) => <option key={m} value={m}/>)}</datalist>
                 </label>
                 <label>Pays de fabrication
-                    <select name="country_of_origin" value={form.country_of_origin} onChange={handleChange} required>
-                        <option value="">Choisir…</option>
-                        {COUNTRIES.map((c) => <option key={c} value={c}>{c}</option>)}
-                    </select>
+                    <input name="country_of_origin" list="pays" value={form.country_of_origin} onChange={handleChange}
+                           maxLength={40} placeholder="Choisir ou écrire…" autoComplete="off" required/>
+                    <datalist id="pays">{options.countries.map((c) => <option key={c} value={c}/>)}</datalist>
                 </label>
                 <label>Dimensions<input name="dimensions" value={form.dimensions} onChange={handleChange} maxLength={60}/></label>
                 <div className="image-field">
