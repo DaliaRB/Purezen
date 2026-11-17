@@ -90,6 +90,9 @@ services:
       MONGO_URI: mongodb://purezen_logs:${MONGO_APP_PASSWORD}@mongo:27017/purezen_audit?authSource=purezen_audit
       CLIENT_URL: http://localhost:3000 # CORS et retour de Stripe
       TRUST_PROXY: '1'                  # Nginx est devant l'API
+      UPLOAD_DIR: /app/uploads          # photos envoyées par l'admin
+    volumes:
+      - product_uploads:/app/uploads    # l'API écrit les photos ici…
     depends_on:
       mysql:
         condition: service_healthy
@@ -110,6 +113,8 @@ services:
     restart: unless-stopped
     ports:
       - '3000:80'                       # le site sur http://localhost:3000
+    volumes:
+      - product_uploads:/usr/share/nginx/html/images/uploads:ro   # …et Nginx les sert, en lecture seule
     depends_on:
       backend:
         condition: service_healthy      # attend que l'API réponde
@@ -119,6 +124,7 @@ services:
 volumes:
   mysql_data:
   mongo_data:
+  product_uploads:                      # photos des meubles envoyées par l'admin (gardées entre deux redémarrages)
 
 networks:
   purezen-network:

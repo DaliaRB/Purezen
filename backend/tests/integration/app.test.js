@@ -5,11 +5,17 @@
  */
 //test d'INTÉGRATION : Supertest appelle les vraies routes (route → middleware → controller → service)
 // seule la base, Stripe et MongoDB sont remplacés par des mocks
-import {beforeEach, describe, expect, jest, test} from "@jest/globals";
+import {afterAll, beforeEach, describe, expect, jest, test} from "@jest/globals";
 import request from "supertest";
 import jwt from "jsonwebtoken";
 
 process.env.JWT_SECRET = "secret_de_test";
+//les photos envoyées pendant les tests vont dans un dossier temporaire, effacé à la fin
+import {mkdtempSync, readdirSync, rmSync} from "node:fs";
+import {tmpdir} from "node:os";
+import path from "node:path";
+const uploadDir = mkdtempSync(path.join(tmpdir(), "purezen-uploads-"));
+process.env.UPLOAD_DIR = uploadDir;
 
 const mockFindAllProducts = jest.fn();
 const mockLockProduct = jest.fn();
@@ -283,6 +289,66 @@ describe("API PureZen", () => {
         test("GET /users/me sans cookie → 401", async () => {
             const response = await request(app).get("/api/v1/users/me");
             expect(response.status).toBe(401);
+        });
+    });
+
+    describe("Envoi d'une photo (admin)", () => {
+        afterAll(() => rmSync(uploadDir, {recursive: true, force: true}));
+
+        //une vraie signature PNG (8 octets) suivie de quelques octets : assez pour être reconnue
+        const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(32)]);
+
+        test("photo PNG → 201, nom fabriqué par le serveur, fichier écrit", async () => {
+            mockFindUserById.mockResolvedValue(admin);
+            const response = await request(app)
+                .post("/api/v1/admin/images")
+                .set("Cookie", cookieFor(9))
+                .attach("image", png, "Table Kaze (bambou).PNG");
+            expect(response.status).toBe(201);
+            expect(response.body.image_url).toMatch(/^\/images\/uploads\/table-kaze-bambou-[0-9a-f]{6}\.png$/);
+            expect(readdirSync(uploadDir)).toContain(response.body.file);
+        });
+
+        test("fichier texte renommé en .jpg → 400 (le contenu est vérifié, pas le nom)", async () => {
+            mockFindUserById.mockResolvedValue(admin);
+            const response = await request(app)
+                .post("/api/v1/admin/images")
+                .set("Cookie", cookieFor(9))
+                .attach("image", Buffer.from("<script>alert('pirate')</script> pas une image"), "photo.jpg");
+            expect(response.status).toBe(400);
+            expect(response.body.error).toMatch(/n'est pas une image/);
+        });
+
+        test("photo de plus de 2 Mo → 400", async () => {
+            mockFindUserById.mockResolvedValue(admin);
+            const big = Buffer.concat([png, Buffer.alloc(2 * 1024 * 1024)]);
+            const response = await request(app)
+                .post("/api/v1/admin/images")
+                .set("Cookie", cookieFor(9))
+                .attach("image", big, "grande.png");
+            expect(response.status).toBe(400);
+            expect(response.body.error).toMatch(/2 Mo/);
+        });
+
+        test("nom de fichier piégé (../) → rangé quand même dans le dossier des photos", async () => {
+            mockFindUserById.mockResolvedValue(admin);
+            const response = await request(app)
+                .post("/api/v1/admin/images")
+                .set("Cookie", cookieFor(9))
+                .attach("image", png, "../../index.png");
+            expect(response.status).toBe(201);
+            expect(response.body.image_url).toMatch(/^\/images\/uploads\/index-[0-9a-f]{6}\.png$/);
+        });
+
+        test("envoi par un client → 403, rien n'est écrit", async () => {
+            mockFindUserById.mockResolvedValue(customer);
+            const before = readdirSync(uploadDir).length;
+            const response = await request(app)
+                .post("/api/v1/admin/images")
+                .set("Cookie", cookieFor(1))
+                .attach("image", png, "client.png");
+            expect(response.status).toBe(403);
+            expect(readdirSync(uploadDir)).toHaveLength(before);
         });
     });
 });
