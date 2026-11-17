@@ -12,6 +12,7 @@
 import {errorBuilder} from "../helper/errorBuilder.js";
 import {checkId, checkText, checkOptionalText} from "../helper/checkUtils.js";
 import {PRODUCT_SORTS} from "../constants/dbConstants.js";
+import {COUNTRIES, MATERIALS, PET_SAFE_MATERIAL} from "../constants/catalogConstants.js";
 import {
     findAllProducts,
     findProductById,
@@ -113,14 +114,27 @@ const checkProduct = (body) => {
         throw errorBuilder("Image : choisissez un fichier du dossier /images/products/ (ex. chaise-hinoki.jpg).");
     }
 
+    //listes fermées : même orthographe que les filtres du catalogue
+    const material = checkText(body.material, "Matériau", 60);
+    if (!MATERIALS.includes(material)) {
+        throw errorBuilder(`Matériau inconnu (choix : ${MATERIALS.join(", ")}).`);
+    }
+    const country = checkText(body.country_of_origin, "Pays", 60);
+    if (!COUNTRIES.includes(country)) {
+        throw errorBuilder(`Pays inconnu (choix : ${COUNTRIES.join(", ")}).`);
+    }
+    if (body.pet_safe && material !== PET_SAFE_MATERIAL) {
+        throw errorBuilder("Seules les plantes peuvent être « sans danger pour les animaux ».");
+    }
+
     return {
         name: checkText(body.name, "Nom", 120),
         description: checkText(body.description, "Description", 2000),
         price: Math.round(price * 100) / 100, //2 chiffres après la virgule
         stock,
         dimensions: checkOptionalText(body.dimensions, "Dimensions", 60),
-        material: checkText(body.material, "Matériau", 60),
-        country_of_origin: checkText(body.country_of_origin, "Pays", 60),
+        material,
+        country_of_origin: country,
         image_url: imageUrl,
         image_alt: checkText(body.image_alt, "Texte alternatif", 150),
         pet_safe: body.pet_safe,

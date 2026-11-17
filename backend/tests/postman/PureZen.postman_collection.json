@@ -1534,6 +1534,60 @@
           ]
         },
         {
+          "name": "Matériau hors liste → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "products"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Tabouret Postman\",\n  \"description\": \"Meuble créé par la collection Postman\",\n  \"price\": 99.9,\n  \"stock\": 2,\n  \"material\": \"chene\",\n  \"country_of_origin\": \"France\",\n  \"image_url\": \"/images/products/test.jpg\",\n  \"image_alt\": \"Tabouret de test\",\n  \"pet_safe\": false,\n  \"category_id\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('adminPassword') && !pm.collectionVariables.get('adminPassword')) {",
+                  "    pm.execution.skipRequest(); //sans mot de passe admin dans l'environnement, le dossier est ignoré",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('statut 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Image externe refusée → 400",
           "request": {
             "method": "POST",
@@ -1556,7 +1610,7 @@
             "description": "",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Tabouret Postman\",\n  \"description\": \"Meuble créé par la collection Postman\",\n  \"price\": 99.9,\n  \"stock\": 2,\n  \"material\": \"Chêne\",\n  \"country_of_origin\": \"France\",\n  \"image_url\": \"https://site-pirate.fr/image.jpg\",\n  \"image_alt\": \"Tabouret de test\",\n  \"pet_safe\": true,\n  \"category_id\": 2\n}",
+              "raw": "{\n  \"name\": \"Tabouret Postman\",\n  \"description\": \"Meuble créé par la collection Postman\",\n  \"price\": 99.9,\n  \"stock\": 2,\n  \"material\": \"Chêne\",\n  \"country_of_origin\": \"France\",\n  \"image_url\": \"https://site-pirate.fr/image.jpg\",\n  \"image_alt\": \"Tabouret de test\",\n  \"pet_safe\": false,\n  \"category_id\": 2\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1610,7 +1664,7 @@
             "description": "",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Tabouret Postman\",\n  \"description\": \"Meuble créé par la collection Postman\",\n  \"price\": -5,\n  \"stock\": 2,\n  \"material\": \"Chêne\",\n  \"country_of_origin\": \"France\",\n  \"image_url\": \"/images/products/test.jpg\",\n  \"image_alt\": \"Tabouret de test\",\n  \"pet_safe\": true,\n  \"category_id\": 2\n}",
+              "raw": "{\n  \"name\": \"Tabouret Postman\",\n  \"description\": \"Meuble créé par la collection Postman\",\n  \"price\": -5,\n  \"stock\": 2,\n  \"material\": \"Chêne\",\n  \"country_of_origin\": \"France\",\n  \"image_url\": \"/images/products/test.jpg\",\n  \"image_alt\": \"Tabouret de test\",\n  \"pet_safe\": false,\n  \"category_id\": 2\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1664,7 +1718,7 @@
             "description": "",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Tabouret Postman\",\n  \"description\": \"Meuble créé par la collection Postman\",\n  \"price\": 99.9,\n  \"stock\": 2,\n  \"material\": \"Chêne\",\n  \"country_of_origin\": \"France\",\n  \"image_url\": \"/images/products/test.jpg\",\n  \"image_alt\": \"Tabouret de test\",\n  \"pet_safe\": true,\n  \"category_id\": 2\n}",
+              "raw": "{\n  \"name\": \"Tabouret Postman\",\n  \"description\": \"Meuble créé par la collection Postman\",\n  \"price\": 99.9,\n  \"stock\": 2,\n  \"material\": \"Chêne\",\n  \"country_of_origin\": \"France\",\n  \"image_url\": \"/images/products/test.jpg\",\n  \"image_alt\": \"Tabouret de test\",\n  \"pet_safe\": false,\n  \"category_id\": 2\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1720,7 +1774,7 @@
             "description": "",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Tabouret Postman\",\n  \"description\": \"Meuble créé par la collection Postman\",\n  \"price\": 89,\n  \"stock\": 2,\n  \"material\": \"Chêne\",\n  \"country_of_origin\": \"France\",\n  \"image_url\": \"/images/products/test.jpg\",\n  \"image_alt\": \"Tabouret de test\",\n  \"pet_safe\": true,\n  \"category_id\": 2\n}",
+              "raw": "{\n  \"name\": \"Tabouret Postman\",\n  \"description\": \"Meuble créé par la collection Postman\",\n  \"price\": 89,\n  \"stock\": 2,\n  \"material\": \"Chêne\",\n  \"country_of_origin\": \"France\",\n  \"image_url\": \"/images/products/test.jpg\",\n  \"image_alt\": \"Tabouret de test\",\n  \"pet_safe\": false,\n  \"category_id\": 2\n}",
               "options": {
                 "raw": {
                   "language": "json"

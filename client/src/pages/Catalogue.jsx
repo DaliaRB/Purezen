@@ -10,10 +10,7 @@ import {useEffect, useState} from "react";
 import {useSearchParams} from "react-router-dom";
 import api, {errorMessage} from "../axios/axiosConfig";
 import ProductCard from "../components/ProductCard";
-import {UNIVERSE_LABELS} from "../utils/format";
-
-const MATERIALS = ["Chêne", "Frêne", "Hêtre", "Noyer", "Teck", "Lin", "Papier washi", "Pierre", "Rotin", "Plantes"];
-const COUNTRIES = ["Japon", "France", "Danemark", "Portugal"];
+import {COUNTRIES, MATERIALS, UNIVERSE_LABELS} from "../utils/format";
 
 //« chene » dans l'URL doit sélectionner « Chêne » dans la liste (comparaison sans accents ni majuscules)
 const pick = (list, value) =>

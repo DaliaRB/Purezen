@@ -26,3 +26,10 @@ export const STATUS_LABELS = {
     CANCELLED: "Annulée",
     REFUNDED: "Remboursée",
 };
+
+//listes fermées du catalogue : mêmes valeurs que l'API (backend/constants/catalogConstants.js)
+//elles remplissent les filtres du catalogue ET les listes déroulantes du formulaire admin
+export const MATERIALS = ["Chêne", "Frêne", "Hêtre", "Noyer", "Teck", "Lin", "Papier washi", "Pierre", "Rotin", "Plantes"];
+export const COUNTRIES = ["Japon", "France", "Danemark", "Portugal"];
+//seules les plantes peuvent être « sans danger pour les animaux »
+export const PET_SAFE_MATERIAL = "Plantes";
