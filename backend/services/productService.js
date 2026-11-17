@@ -23,8 +23,9 @@ import {
 
 const ALL_UNIVERS = ["INDOOR", "KIDS", "OUTDOOR", "PLANTS", "PETS"];
 
-//adresse d'une photo de meuble : /images/products/nom-du-fichier.jpg (ou .jpeg, .png, .webp)
-export const IMAGE_URL_PATTERN = /^\/images\/products\/[a-z0-9]+(-[a-z0-9]+)*\.(jpg|jpeg|png|webp)$/;
+//adresse d'une photo de meuble : /images/products/… (photos du site) ou /images/uploads/… (envoyées par l'admin),
+//nom en minuscules, chiffres et tirets, puis .jpg, .jpeg, .png ou .webp
+export const IMAGE_URL_PATTERN = /^\/images\/(products|uploads)\/[a-z0-9]+(-[a-z0-9]+)*\.(jpg|jpeg|png|webp)$/;
 
 // ===========FILTRES DU CATALOGUE=============
 
@@ -111,7 +112,7 @@ const checkProduct = (body) => {
     //seulement des lettres minuscules, des chiffres et des tirets (évite les fautes de frappe et les adresses piégées)
     const imageUrl = checkText(body.image_url, "Image", 255);
     if (!IMAGE_URL_PATTERN.test(imageUrl)) {
-        throw errorBuilder("Image : choisissez un fichier du dossier /images/products/ (ex. chaise-hinoki.jpg).");
+        throw errorBuilder("Image : choisissez une photo du site ou envoyez-en une depuis le formulaire.");
     }
 
     //listes fermées : même orthographe que les filtres du catalogue

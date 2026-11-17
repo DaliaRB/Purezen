@@ -2,7 +2,8 @@
  * L’administration en cinq onglets : la vue d’ensemble, les meubles, les commandes, les comptes et le journal.
  * Vue d’ensemble : les chiffres viennent de GET /admin/stats (calculés en SQL), avec les meubles à réapprovisionner.
  * Meubles : matériau, pays et image se choisissent dans des listes déroulantes (moins d’erreurs de saisie),
- * avec un aperçu de l’image ; la case « sans danger pour les animaux » n’apparaît que pour les plantes.
+ * avec un aperçu de l’image ; l’admin peut aussi envoyer une nouvelle photo (POST /admin/images), sans développeur.
+ * La case « sans danger pour les animaux » n’apparaît que pour les plantes.
  * Commandes : filtre par statut, recherche par numéro, et détail (client, adresse, lignes).
  * Supprimer un meuble déjà commandé est refusé par l’API (409) : je garde l’historique des commandes.
  * Un admin ne voit pas de bouton pour se désactiver lui-même, et l’API le refuse de toute façon.
@@ -21,12 +22,17 @@ import {useAuth} from "../context/AuthContext";
 //même seuil que l'API (statsService) : 3 exemplaires ou moins = stock faible, 0 = rupture
 const LOW_STOCK = 3;
 
-//les photos des meubles sont rangées dans ce dossier ; l'admin choisit le fichier dans une liste
+//photos du site (livrées avec le code) : leur adresse commence par ce dossier
 const IMAGE_FOLDER = "/images/products/";
+const SITE_IMAGES = productImages.map((file) => ({file, image_url: IMAGE_FOLDER + file}));
+
+//envoi d'une photo : mêmes limites que l'API (confort : l'API revérifie le contenu du fichier)
+const UPLOAD_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const UPLOAD_MAX = 2 * 1024 * 1024;
 
 const EMPTY_PRODUCT = {
     name: "", description: "", price: "", stock: 0, dimensions: "", material: "", country_of_origin: "",
-    image_url: IMAGE_FOLDER, image_alt: "", pet_safe: false, category_id: "",
+    image_url: "", image_alt: "", pet_safe: false, category_id: "",
 };
 
 const formatDate = (value) => new Date(value).toLocaleDateString("fr-FR", {day: "numeric", month: "short", year: "numeric"});
@@ -108,17 +114,20 @@ const ProductsTab = ({initialLowStock = false}) => {
     const [lowStockOnly, setLowStockOnly] = useState(initialLowStock);
     //aperçu de l'image : null = pas encore chargée, true = trouvée, false = introuvable
     const [imageFound, setImageFound] = useState(null);
+    const [uploaded, setUploaded] = useState([]); //photos envoyées par l'admin (GET /admin/images)
+    const [uploading, setUploading] = useState(false);
 
     const load = () => api.get("/products").then((r) => setProducts(r.data));
 
     useEffect(() => {
         load();
         api.get("/categories").then((r) => setCategories(r.data));
+        api.get("/admin/images").then((r) => setUploaded(r.data)).catch(() => setUploaded([]));
     }, []);
 
-    const imageFile = form.image_url.startsWith(IMAGE_FOLDER) ? form.image_url.slice(IMAGE_FOLDER.length) : "";
-    //un meuble déjà enregistré avec une image hors de la liste reste modifiable : on ajoute son fichier à la liste
-    const imageChoices = imageFile && !productImages.includes(imageFile) ? [imageFile, ...productImages] : productImages;
+    //un meuble déjà enregistré avec une image hors des listes reste modifiable : on ajoute son adresse
+    const knownImage = [...SITE_IMAGES, ...uploaded].some((img) => img.image_url === form.image_url);
+    const extraImage = form.image_url && !knownImage ? [{file: form.image_url.split("/").pop(), image_url: form.image_url}] : [];
     const isPlant = form.material === PET_SAFE_MATERIAL;
 
     const handleChange = (e) => {
@@ -128,10 +137,40 @@ const ProductsTab = ({initialLowStock = false}) => {
         setForm(next);
     };
 
-    //l'admin choisit un fichier de la liste : le dossier est ajouté automatiquement
+    //l'admin choisit une photo dans la liste (sa valeur est déjà l'adresse complète)
     const handleImageChange = (e) => {
         setImageFound(null);
-        setForm({...form, image_url: IMAGE_FOLDER + e.target.value});
+        setForm({...form, image_url: e.target.value});
+    };
+
+    //l'admin envoie une nouvelle photo : elle est ajoutée à la liste et choisie tout de suite
+    const handleUpload = async (e) => {
+        const input = e.target;
+        const file = input.files[0];
+        if (!file) return;
+        if (!UPLOAD_TYPES.includes(file.type)) {
+            input.value = "";
+            return setMessage({text: "Photo au format JPEG, PNG ou WebP seulement.", ok: false});
+        }
+        if (file.size > UPLOAD_MAX) {
+            input.value = "";
+            return setMessage({text: "Photo trop lourde : 2 Mo maximum.", ok: false});
+        }
+        const data = new FormData();
+        data.append("image", file);
+        setUploading(true);
+        try {
+            const r = await api.post("/admin/images", data); //axios met l'en-tête multipart/form-data
+            setUploaded((list) => [...list, r.data]);
+            setImageFound(null);
+            setForm((current) => ({...current, image_url: r.data.image_url}));
+            setMessage({text: `Photo envoyée : ${r.data.file}. Pensez au texte alternatif.`, ok: true});
+        } catch (err) {
+            setMessage({text: errorMessage(err), ok: false});
+        } finally {
+            setUploading(false);
+            input.value = "";
+        }
     };
 
     const resetForm = () => {
@@ -152,11 +191,11 @@ const ProductsTab = ({initialLowStock = false}) => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         //erreur humaine évitée avant l'envoi : aucune image choisie, ou image qui ne s'affiche pas
-        if (!imageFile) {
-            return setMessage({text: "Choisissez une image dans la liste.", ok: false});
+        if (!form.image_url) {
+            return setMessage({text: "Choisissez une photo dans la liste, ou envoyez-en une.", ok: false});
         }
         if (imageFound === false) {
-            return setMessage({text: "Image introuvable dans /images/products/ : vérifiez le nom du fichier.", ok: false});
+            return setMessage({text: "Image introuvable : choisissez-en une autre.", ok: false});
         }
         const body = {...form, price: Number(form.price), stock: Number(form.stock), category_id: Number(form.category_id)};
         try {
@@ -213,16 +252,28 @@ const ProductsTab = ({initialLowStock = false}) => {
                 <label>Dimensions<input name="dimensions" value={form.dimensions} onChange={handleChange} maxLength={60}/></label>
                 <div className="image-field">
                     <label htmlFor="image_file">Image</label>
-                    <select id="image_file" value={imageFile} onChange={handleImageChange} aria-describedby="image_aide" required>
+                    <select id="image_file" value={form.image_url} onChange={handleImageChange} aria-describedby="image_aide" required>
                         <option value="">Choisir une photo…</option>
-                        {imageChoices.map((file) => <option key={file} value={file}>{file}</option>)}
+                        {extraImage.map((img) => <option key={img.image_url} value={img.image_url}>{img.file}</option>)}
+                        <optgroup label="Photos du site">
+                            {SITE_IMAGES.map((img) => <option key={img.image_url} value={img.image_url}>{img.file}</option>)}
+                        </optgroup>
+                        {uploaded.length > 0 && (
+                            <optgroup label="Photos envoyées">
+                                {uploaded.map((img) => <option key={img.image_url} value={img.image_url}>{img.file}</option>)}
+                            </optgroup>
+                        )}
                     </select>
+                    <label className="image-field__upload">Ou envoyer une nouvelle photo (JPEG, PNG ou WebP, 2 Mo maximum)
+                        <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleUpload} disabled={uploading}/>
+                    </label>
                     <p id="image_aide" className="note" aria-live="polite">
-                        {!imageFile ? `${productImages.length} photos disponibles dans ${IMAGE_FOLDER}.`
-                            : imageFound === false ? "Image introuvable : choisissez-en une autre."
-                                : imageFound ? "Aperçu de l’image choisie." : "Chargement de l’aperçu…"}
+                        {uploading ? "Envoi de la photo…"
+                            : !form.image_url ? `${SITE_IMAGES.length + uploaded.length} photos disponibles.`
+                                : imageFound === false ? "Image introuvable : choisissez-en une autre."
+                                    : imageFound ? "Aperçu de l’image choisie." : "Chargement de l’aperçu…"}
                     </p>
-                    {imageFile && (
+                    {form.image_url && (
                         <img className={`image-field__preview ${imageFound === false ? "image-field__preview--hidden" : ""}`}
                              src={form.image_url} alt="Aperçu de l’image choisie"
                              onLoad={() => setImageFound(true)} onError={() => setImageFound(false)}/>

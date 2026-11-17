@@ -16,6 +16,9 @@ RUN npm ci --omit=dev
 # puis le code (le .dockerignore écarte node_modules, .env, tests, coverage)
 COPY . .
 
+# dossier des photos envoyées par l'admin (monté sur un volume Docker), propriété de l'utilisateur node
+RUN mkdir -p /app/uploads && chown node:node /app/uploads
+
 USER node
 
 EXPOSE 8800

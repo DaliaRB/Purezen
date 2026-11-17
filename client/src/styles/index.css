@@ -213,6 +213,8 @@ select, input, textarea { min-height: 44px; padding: 8px 12px; border: 1px solid
 .order-detail p { margin: 0 0 4px; }
 .image-field { display: grid; gap: 4px; font-size: .9rem; }
 .image-field .note { margin: 0; }
+.image-field__upload { display: grid; gap: 4px; font-size: .85rem; color: var(--taupe); }
+.image-field__upload input { font: inherit; color: var(--noyer); }
 .image-field__preview { width: 96px; height: 120px; object-fit: cover; border-radius: 4px; border: 1px solid var(--calcaire); }
 .image-field__preview--hidden { display: none; }
 .summary { display: grid; gap: 4px; background: var(--papier); border-radius: 8px; padding: 16px; margin: 0 0 24px; }
