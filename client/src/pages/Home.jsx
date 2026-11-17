@@ -1,10 +1,10 @@
-/* ===== À DIRE À L’ORAL =====
+/*
  * L’accueil, fidèle à ma maquette Figma : l’accroche, la photo en arche avec l’ensō derrière, la réassurance, le manifeste, mes trois promesses, les cinq univers et « Le rituel du soir ».
  * Un seul h1 sur la page, et chaque photo a son texte alternatif.
  * Les univers mènent au catalogue déjà filtré (?universe=KIDS…).
  *
  * In English: Home page built from the Figma mock-up.
- * ===== */
+ */
 //accueil (maquette « Desktop · Accueil » du Figma, version 3)
 import {useEffect, useState} from "react";
 import {Link, useLocation} from "react-router-dom";

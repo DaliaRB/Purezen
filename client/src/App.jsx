@@ -1,11 +1,11 @@
-/* ===== À DIRE À L’ORAL =====
+/*
  * Toutes les pages du site et leur adresse, avec React Router.
  * AuthProvider et CartProvider entourent tout : chaque page sait qui est connecté et ce qu’il y a dans le panier.
  * Les pages du compte passent par ProtectedRoute, et l’administration par AdminRoute.
  *
  * In English: Declares every page and its URL, wrapped in the auth and cart providers.
- * ===== */
-//les routes du site (comme App.js du prof)
+ */
+//les routes du site
 import {BrowserRouter as Router, Route, Routes} from "react-router-dom";
 import {AuthProvider} from "./context/AuthContext";
 import {CartProvider} from "./context/CartContext";

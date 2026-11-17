@@ -1,10 +1,10 @@
-/* ===== À DIRE À L’ORAL =====
+/*
  * Le panier, puis la commande.
  * J’envoie seulement les id et les quantités : jamais les prix, que l’API relit en base.
  * Il faut être connecté, donner une adresse et accepter les CGV. Ensuite, le client part sur la page de paiement de Stripe.
  *
  * In English: Cart page and checkout start (redirects to Stripe).
- * ===== */
+ */
 //panier + commande : on envoie seulement les id et quantités, l'API relit les prix et renvoie l'adresse de paiement Stripe
 import {useState} from "react";
 import {Link, useNavigate} from "react-router-dom";

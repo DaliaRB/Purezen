@@ -1,11 +1,11 @@
-/* ===== À DIRE À L’ORAL =====
+/*
  * L’inscription et la connexion.
  * À l’inscription : RGPD coché, mot de passe solide (12 caractères, 4 types), e-mail en minuscules, puis hachage bcrypt.
  * Mes messages sont volontairement neutres : un inconnu ne peut pas savoir si un e-mail a déjà un compte.
  * À la connexion, je vérifie si le compte est désactivé APRÈS le mot de passe : je ne dis rien à quelqu’un qui n’a pas le bon mot de passe.
  *
  * In English: Registration and login: strong password, bcrypt hash, neutral error messages.
- * ===== */
+ */
 import { errorBuilder} from "../helper/errorBuilder.js";
 import {checkText} from "../helper/checkUtils.js";
 import {findUserByEmail, saveUser} from "../models/userModel.js";

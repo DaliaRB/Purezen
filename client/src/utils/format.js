@@ -1,9 +1,9 @@
-/* ===== À DIRE À L’ORAL =====
+/*
  * De petites fonctions et des libellés partagés par plusieurs pages.
  * Je les ai sortis des composants : un fichier de composant React ne doit exporter que des composants (règle ESLint de Vite).
  *
  * In English: Shared helpers: price formatting and labels.
- * ===== */
+ */
 //prix en euros à la française : 289 → « 289,00 € »
 export const formatPrice = (value) =>
     Number(value).toLocaleString("fr-FR", {style: "currency", currency: "EUR"});

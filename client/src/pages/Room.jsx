@@ -1,9 +1,9 @@
-/* ===== À DIRE À L’ORAL =====
+/*
  * La page d’une pièce : son nom, son univers et ses meubles.
  * Une pièce sans meuble affiche « Cette pièce arrive bientôt » au lieu d’une page vide.
  *
  * In English: Room page listing its furniture.
- * ===== */
+ */
 //page pièce : UNE seule page pour les 15 pièces, remplie par l'API (GET /categories/:id)
 import {useEffect, useState} from "react";
 import {Link, useParams} from "react-router-dom";

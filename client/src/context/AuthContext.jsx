@@ -1,10 +1,10 @@
-/* ===== À DIRE À L’ORAL =====
+/*
  * Le contexte de connexion : il garde la personne connectée et la partage avec toutes les pages.
  * Au chargement, je demande à l’API « qui est connecté ? » (/auth/me). Le cookie, lui, reste invisible pour le JavaScript.
  *
  * In English: Keeps the logged-in user and shares it with every page.
- * ===== */
-//comme le prof : l'utilisateur connecté, partagé avec toutes les pages
+ */
+//l'utilisateur connecté, partagé avec toutes les pages
 import {createContext, useContext, useEffect, useState} from "react";
 import api from "../axios/axiosConfig";
 

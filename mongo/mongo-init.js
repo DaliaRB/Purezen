@@ -1,9 +1,9 @@
-/* ===== À DIRE À L'ORAL =====
+/*
  * Lancé UNE seule fois par Docker, au tout premier démarrage de MongoDB (comme schema.sql pour MySQL).
  * Crée le compte purezen_logs avec le rôle readWrite sur purezen_audit SEULEMENT (moindre privilège).
  * Le mot de passe vient du .env (process.env.MONGO_APP_PASSWORD), il n'est jamais écrit dans le code.
  * Index sur created_at : la lecture « les derniers événements d'abord » reste rapide.
- * ===== */
+ */
 // (comme schema.sql pour MySQL)
 // crée la base purezen_audit et un compte réservé à l'API,
 // avec seulement le droit de lire et d'écrire dedans

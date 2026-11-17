@@ -1,9 +1,9 @@
-/* ===== À DIRE À L’ORAL =====
+/*
  * Les routes des commandes, toutes réservées aux personnes connectées.
  * /orders/me est déclaré avant /orders/:id, sinon « me » serait pris pour un id.
  *
  * In English: Order routes, all behind authentication.
- * ===== */
+ */
 import express from "express";
 import {addOrder, myOrder, myOrders} from "../controllers/orderController.js";
 import {authenticate} from "../middlewares/authMiddleware.js";

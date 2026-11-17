@@ -1,4 +1,4 @@
-/* ===== À DIRE À L’ORAL =====
+/*
  * C’est le contrôle à l’entrée du catalogue : tout ce qui arrive de l’URL ou du formulaire admin passe par ici.
  * L’univers doit faire partie d’une liste de 5 valeurs ; je nettoie le texte avec trim() et toUpperCase().
  * Contre l’injection SQL, j’ai deux protections : cette liste blanche ET la requête préparée.
@@ -6,7 +6,7 @@
  * Je traduis aussi les erreurs MySQL : pièce inconnue → 400, meuble déjà commandé → 409.
  *
  * In English: Validates and cleans every catalogue input before it reaches the database.
- * ===== */
+ */
 //service contient la logique métier : il vérifie ce qui arrive (URL ou formulaire)
 // avant de l'envoyer au model (contrôle à l'entrée)
 import {errorBuilder} from "../helper/errorBuilder.js";

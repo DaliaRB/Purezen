@@ -1,9 +1,9 @@
-/* ===== À DIRE À L’ORAL =====
+/*
  * Toutes les routes de l’administration.
  * Une seule ligne, router.use(authenticate, authorizeRoles("ADMIN")), protège toutes celles qui suivent : impossible d’en oublier une.
  *
  * In English: Admin routes, all protected by one router.use line.
- * ===== */
+ */
 //toutes les routes de l'administrateur, au même endroit
 import express from "express";
 import {authenticate} from "../middlewares/authMiddleware.js";
@@ -27,7 +27,7 @@ router.delete("/products/:id", deleteOneProduct);
 router.get("/orders", allOrders);
 router.patch("/orders/:id/status", updateStatus);
 
-// =======COMPTES (comme userRoutes du prof)==========
+// =======COMPTES==========
 router.get("/users", getAllUsers);
 router.patch("/users/:id/deactivate", deactivate);
 router.patch("/users/:id/activate", activate);
