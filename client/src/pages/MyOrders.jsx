@@ -1,10 +1,10 @@
-/* ===== À DIRE À L’ORAL =====
+/*
  * Mon compte : mes commandes et leur détail, puis « Supprimer mon compte ».
  * La suppression se fait en deux temps, avec une confirmation, parce qu’elle est définitive.
  * Après la suppression, je retourne d’abord à l’accueil, puis j’oublie l’utilisateur ; sinon on était renvoyé vers la connexion.
  *
  * In English: My account page: my orders and account deletion.
- * ===== */
+ */
 //page utilisateur : mes commandes + supprimer mon compte (RGPD)
 import {useEffect, useRef, useState} from "react";
 import {Navigate} from "react-router-dom";

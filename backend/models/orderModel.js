@@ -1,9 +1,9 @@
-/* ===== À DIRE À L’ORAL =====
+/*
  * Le model des commandes : enregistrer la commande et ses lignes, retrouver les commandes, changer un statut.
  * Une commande d’un client est toujours cherchée avec SON id : impossible de voir celle d’un autre.
  *
  * In English: Reads and writes orders and their lines in MySQL.
- * ===== */
+ */
 //les commandes : les écritures reçoivent la connexion de la transaction
 import db from "../config/database.js";
 import {

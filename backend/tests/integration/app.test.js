@@ -1,10 +1,10 @@
-/* ===== À DIRE À L'ORAL =====
+/*
  * Test d'INTÉGRATION : Supertest appelle les VRAIES routes (route → middleware → controller → service).
  * Seuls la base, Stripe, MongoDB et bcrypt sont simulés : le test ne dépend pas de Docker.
  * On vérifie les codes HTTP (200, 400, 401, 403, 409, 500), le cookie httpOnly, et que le prix envoyé par le navigateur est ignoré.
- * ===== */
+ */
 //test d'INTÉGRATION : Supertest appelle les vraies routes (route → middleware → controller → service)
-// seule la base, Stripe et MongoDB sont remplacés par des mocks (comme le prof)
+// seule la base, Stripe et MongoDB sont remplacés par des mocks
 import {beforeEach, describe, expect, jest, test} from "@jest/globals";
 import request from "supertest";
 import jwt from "jsonwebtoken";

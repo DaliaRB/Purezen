@@ -1,10 +1,10 @@
-/* ===== À DIRE À L’ORAL =====
+/*
  * Le model des comptes : chercher par e-mail ou par id, créer, supprimer, activer ou désactiver.
  * Je ne renvoie jamais le hash du mot de passe, sauf à la connexion, où le service en a besoin pour comparer.
  * Le rôle n’est jamais envoyé à l’INSERT : la base met CUSTOMER par défaut, donc personne ne peut s’inscrire ADMIN.
  *
  * In English: Reads and writes user accounts in MySQL.
- * ===== */
+ */
 import db from "../config/database.js";
 import {
     FIND_USER_BY_EMAIL,

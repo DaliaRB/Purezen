@@ -1,10 +1,10 @@
-/* ===== À DIRE À L’ORAL =====
+/*
  * Je me connecte à MongoDB une seule fois, au premier besoin, puis je réutilise la connexion.
  * Si MongoDB est arrêté, j’abandonne au bout de 2 secondes au lieu de bloquer le site.
  * Le compte utilisé ne peut lire et écrire que dans la base du journal (purezen_audit).
  *
  * In English: Opens a single, reused connection to the MongoDB audit database.
- * ===== */
+ */
 //connexion à MongoDB (journal d'audit), ouverte une seule fois puis réutilisée
 import {MongoClient} from "mongodb";
 

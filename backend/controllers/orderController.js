@@ -1,9 +1,9 @@
-/* ===== À DIRE À L’ORAL =====
+/*
  * Le controller des commandes : passer commande, voir mes commandes, et pour l’admin, toutes les commandes et leur statut.
  * Le client reçoit l’adresse de la page Stripe et y est redirigé par le front.
  *
  * In English: HTTP layer for orders: create, list mine, and admin status updates.
- * ===== */
+ */
 import {sendError} from "../helper/errorHandler.js";
 import {
     createOrder,

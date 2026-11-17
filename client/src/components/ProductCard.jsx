@@ -1,9 +1,9 @@
-/* ===== À DIRE À L’ORAL =====
+/*
  * La carte d’un meuble, réutilisée dans le catalogue et dans chaque pièce.
  * Le texte alternatif de la photo vient de la base (image_alt), et le nom du meuble est un titre h2.
  *
  * In English: Product card reused by the catalogue and room pages.
- * ===== */
+ */
 //carte d'un meuble (composant « Carte produit » du Figma)
 import {Link} from "react-router-dom";
 import {productPath} from "../routes/path";

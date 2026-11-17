@@ -1,9 +1,9 @@
-/* ===== À DIRE À L’ORAL =====
+/*
  * Les adresses des pages, écrites une seule fois : si j’en change une, je ne la change qu’ici.
  *
  * In English: All front-end URLs in one place.
- * ===== */
-//comme le prof : toutes les adresses du site au même endroit
+ */
+//toutes les adresses du site au même endroit
 export const CLIENT_PATHS = {
     home: "/",
     catalogue: "/catalogue",

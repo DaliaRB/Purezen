@@ -1,9 +1,9 @@
-/* ===== À DIRE À L’ORAL =====
+/*
  * Les actions sur les comptes : supprimer le sien (RGPD), et pour l’admin, désactiver ou réactiver un client.
  * Un administrateur ne peut pas se désactiver lui-même : sinon plus personne ne pourrait gérer le site.
  *
  * In English: Account actions: delete my account, and admin activation/deactivation.
- * ===== */
+ */
 import {errorBuilder} from "../helper/errorBuilder.js";
 import {checkId} from "../helper/checkUtils.js";
 import {deleteUserById, findAllUsers, setUserActive} from "../models/userModel.js";

@@ -1,10 +1,10 @@
-/* ===== À DIRE À L’ORAL =====
+/*
  * L’administration en quatre onglets : les meubles, les commandes, les comptes et le journal.
  * Supprimer un meuble déjà commandé est refusé par l’API (409) : je garde l’historique des commandes.
  * Un admin ne voit pas de bouton pour se désactiver lui-même, et l’API le refuse de toute façon.
  *
  * In English: Admin page: furniture, orders, accounts and audit journal.
- * ===== */
+ */
 //espace administrateur : meubles, commandes, comptes, journal d'audit
 // chaque appel passe par les routes /admin de l'API, protégées par authenticate + authorizeRoles("ADMIN")
 import {useEffect, useState} from "react";

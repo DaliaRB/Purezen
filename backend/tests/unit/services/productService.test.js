@@ -1,8 +1,8 @@
-/* ===== À DIRE À L'ORAL =====
+/*
  * Test UNITAIRE du service : le model est remplacé par un MOCK (jest.unstable_mockModule) → pas besoin de base de données.
  * On vérifie le contrôle à l'entrée : valeurs nettoyées, injection refusée (400), base jamais appelée en cas d'erreur.
  * Le service est importé APRÈS le mock (await import), sinon il utiliserait le vrai model.
- * ===== */
+ */
 //test UNITAIRE du service : la base est remplacée par un faux model (mock)
 import {beforeEach, describe, expect, jest, test} from "@jest/globals";
 

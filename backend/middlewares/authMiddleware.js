@@ -1,11 +1,11 @@
-/* ===== À DIRE À L’ORAL =====
+/*
  * Ce middleware répond à la question « qui es-tu ? ». Il se place entre la route et le controller.
  * Je lis le jeton dans le cookie httpOnly, je vérifie sa signature et sa date, puis je revérifie en base que le compte existe et est actif.
  * Le rôle vient de la base, pas du jeton : un compte désactivé ou supprimé est bloqué tout de suite.
  * 401 = pas connecté ; 403 = connecté, mais compte désactivé.
  *
  * In English: Answers “who are you?”: reads the JWT cookie, checks it, then reloads the user from the database.
- * ===== */
+ */
 // (le JavaScript du navigateur ne peut pas le lire → un script pirate ne peut pas le voler)
 
 import jwt from "jsonwebtoken";
