@@ -1,5 +1,5 @@
 /*
- * L’accueil, fidèle à ma maquette Figma : l’accroche, la photo en arche avec l’ensō derrière, la réassurance, le manifeste, mes trois promesses, les cinq univers et « Le rituel du soir ».
+ * L’accueil, fidèle à ma maquette Figma : l’accroche, la photo en arche avec l’ensō derrière, la réassurance, le manifeste, mes trois promesses, « Nos meilleures ventes », les cinq univers et « Le rituel du soir ».
  * Un seul h1 sur la page, et chaque photo a son texte alternatif.
  * Les univers mènent au catalogue déjà filtré (?universe=KIDS…).
  *
@@ -11,6 +11,7 @@ import {Link, useLocation} from "react-router-dom";
 import api from "../axios/axiosConfig";
 import {CLIENT_PATHS} from "../routes/path";
 import Enso from "../components/Enso";
+import ProductCard from "../components/ProductCard";
 
 const PROMISES = [
     {num: "01", title: "Peu de meubles, bien choisis", image: "promesse-couloir.jpg",
@@ -40,7 +41,8 @@ const UNIVERSES = [
 const IMG = "/images/home/";
 
 // L'accueil, fidèle à la maquette Figma : l'accroche, la photo en arche et l'ensō, la réassurance, le manifeste,
-// les 5 univers (grisés « bientôt » s'ils sont vides, grâce à /categories) et « Le rituel du soir ».
+// les meilleures ventes (/products/best-sellers), les 5 univers (grisés « bientôt » s'ils sont vides, grâce à /categories)
+// et « Le rituel du soir ».
 // Le lien « Pièces à vivre » du pied de page descend jusqu'à la section #pieces.
 const Home = () => {
     const {hash} = useLocation();
@@ -56,6 +58,15 @@ const Home = () => {
         api.get("/categories")
             .then((response) => setFilled(new Set(response.data.filter((c) => c.product_count > 0).map((c) => c.universe))))
             .catch(() => setFilled(null));
+    }, []);
+
+    //« Nos meilleures ventes » : les 4 meubles les plus vendus, calculés par l'API à partir des commandes payées.
+    //Si l'API ne répond pas, la section ne s'affiche pas (l'accueil reste utilisable).
+    const [bestSellers, setBestSellers] = useState([]);
+    useEffect(() => {
+        api.get("/products/best-sellers")
+            .then((response) => setBestSellers(response.data))
+            .catch(() => setBestSellers([]));
     }, []);
 
     return (
@@ -113,6 +124,21 @@ const Home = () => {
                 </div>
             </div>
         </section>
+
+        {bestSellers.length > 0 && (
+            <section className="best" aria-labelledby="meilleures-ventes">
+                <div className="best__head">
+                    <div>
+                        <p className="eyebrow">Les plus aimés</p>
+                        <h2 id="meilleures-ventes">Nos meilleures ventes</h2>
+                    </div>
+                    <Link to={CLIENT_PATHS.catalogue} className="link-more">Tout voir<span className="sr-only"> le catalogue</span></Link>
+                </div>
+                <div className="grid grid--4">
+                    {bestSellers.map((p) => <ProductCard key={p.product_id} product={p} headingLevel={3}/>)}
+                </div>
+            </section>
+        )}
 
         <section className="rooms" id="pieces">
             <p className="eyebrow">Pièce par pièce</p>

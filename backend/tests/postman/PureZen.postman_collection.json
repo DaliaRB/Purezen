@@ -406,6 +406,38 @@
           ]
         },
         {
+          "name": "Meilleures ventes de l'accueil",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/best-sellers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "best-sellers"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('statut 200', () => pm.response.to.have.status(200));",
+                  "const p = pm.response.json();",
+                  "pm.test('4 meubles au plus', () => pm.expect(p.length).to.be.at.most(4));",
+                  "pm.test('du plus vendu au moins vendu', () => { for (let i = 1; i < p.length; i++) pm.expect(p[i - 1].sold).to.be.at.least(p[i].sold); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Fiche produit",
           "request": {
             "method": "GET",

@@ -10,6 +10,7 @@ const mockFindAllProducts = jest.fn();
 const mockFindProductById = jest.fn();
 const mockSaveProduct = jest.fn();
 const mockCountProducts = jest.fn();
+const mockFindBestSellers = jest.fn();
 
 jest.unstable_mockModule("../../../models/productModel.js", () => ({
     findAllProducts: mockFindAllProducts,
@@ -19,10 +20,11 @@ jest.unstable_mockModule("../../../models/productModel.js", () => ({
     findProductOptions: async () => ({materials: ["Chêne", "Plantes"], countries: ["France", "Japon"]}),
     updateProduct: jest.fn(),
     deleteProduct: jest.fn(),
+    findBestSellers: mockFindBestSellers,
 }));
 
 //on importe le service APRÈS avoir remplacé le model
-const {getProducts, getProductById, createProduct, getProductsPage} = await import("../../../services/productService.js");
+const {getProducts, getProductById, createProduct, getProductsPage, getBestSellers} = await import("../../../services/productService.js");
 
 describe("productService.getProducts", () => {
 
@@ -163,5 +165,14 @@ describe("productService.getProductsPage : pagination", () => {
 
     test("?limit=100 → 400 (48 au maximum)", async () => {
         await expect(getProductsPage({page: "1", limit: "100"})).rejects.toMatchObject({statusCode: 400});
+    });
+});
+
+describe("productService.getBestSellers", () => {
+    test("demande toujours 4 meubles au model (le nombre ne vient jamais de l'URL)", async () => {
+        mockFindBestSellers.mockResolvedValue([{product_id: 2, name: "Chaise Hinoki", sold: 4}]);
+        const result = await getBestSellers();
+        expect(mockFindBestSellers).toHaveBeenCalledWith(4);
+        expect(result[0].name).toBe("Chaise Hinoki");
     });
 });

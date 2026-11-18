@@ -107,6 +107,16 @@ cd backend && npm test     # API : Jest + Supertest
 cd client && npm test      # site : Vitest + React Testing Library
 ```
 
+Tests de bout en bout (un vrai navigateur sur le vrai site, avec Playwright) : le site doit tourner avec Docker.
+
+```bash
+cd e2e && npm install      # une seule fois
+npx playwright test        # 4 parcours, sur ordinateur et sur téléphone (8 tests) ; utilise le Google Chrome installé
+npx playwright test --headed   # pour regarder le navigateur cliquer
+```
+
+Les parcours : accueil → meilleure vente → fiche → panier ; catalogue filtré par l'URL ; pages protégées (redirection et 401) ; inscription → e-mail lu dans Mailpit → adresse confirmée → commande possible. Chaque lancement crée 2 comptes de test : l'API accepte 5 inscriptions par heure, `docker compose restart backend` remet le compteur à zéro.
+
 La collection Postman (`backend/tests/postman/`) teste l'API réelle : importer la collection et l'environnement, mettre `baseUrl` à `http://localhost:3000/api/v1` avec Docker, remplir `adminPassword`.
 
 **Intégration continue** : à chaque push et à chaque pull request, GitHub Actions (`.github/workflows/ci.yml`) lance ESLint et les tests de l'API et du site, construit le site et les deux images Docker.
@@ -126,4 +136,4 @@ La collection Postman (`backend/tests/postman/`) teste l'API réelle : importer 
 - **Security:** e-mail address confirmation (hashed one-time token, Mailpit locally), bcrypt password hashing, JWT stored in an httpOnly SameSite=Strict cookie, role-based access (CUSTOMER / ADMIN), rate limiting, prepared statements, Helmet and CORS, least-privilege database account.
 - **Run it:** copy `.env.example` to `.env` and `backend/.env.example` to `backend/.env`, fill in the passwords, then run `docker compose up -d --build` and open http://localhost:3000.
 - **Architecture:** Nginx serves the React build and proxies `/api` to the Express container, so the browser only talks to one origin. The API container runs as a non-root user and is not exposed outside the Docker network.
-- **Tests:** Jest + Supertest (`npm test` in `backend`), Vitest + React Testing Library (`npm test` in `client`), a Postman collection, and a GitHub Actions CI on every push and pull request.
+- **Tests:** Jest + Supertest (`npm test` in `backend`), Vitest + React Testing Library (`npm test` in `client`), Playwright end-to-end tests in a real browser (`npx playwright test` in `e2e`), a Postman collection, and a GitHub Actions CI on every push and pull request.
