@@ -60,4 +60,9 @@ test("inscription → commande bloquée → e-mail dans Mailpit → adresse conf
     await page.goto("/panier");
     await expect(page.getByText("Confirmez votre adresse e-mail pour pouvoir commander.")).toHaveCount(0);
     await expect(page.getByRole("button", {name: "Passer commande et payer"})).toBeEnabled();
+
+    // 6. On supprime le compte de test (DELETE /users/me, le droit à l'effacement du RGPD) :
+    //    la base reste propre, le tableau de bord de l'admin ne compte pas les comptes des tests.
+    const removed = await page.request.delete("/api/v1/users/me");
+    expect(removed.status()).toBe(200);
 });
