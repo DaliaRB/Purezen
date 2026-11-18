@@ -43,6 +43,18 @@ export const FIND_CATEGORY_BY_ID = `
 //colonnes utiles pour la grille du catalogue + nom de la pièce et univers
 // chaque filtre peut être « éteint » : si on envoie null, ? IS NULL est vrai et la ligne laisse tout passer
 // chaque ligne a 2 ? : on envoie chaque valeur 2 fois
+//pagination : le nombre total de meubles qui correspondent aux filtres (mêmes « ? » que FIND_ALL_PRODUCTS)
+export const COUNT_PRODUCTS = `
+    SELECT COUNT(*) AS total
+    FROM products AS p
+             JOIN categories AS c ON c.category_id = p.category_id
+    WHERE (? IS NULL OR c.universe = ?)
+      AND (? IS NULL OR p.material = ?)
+      AND (? IS NULL OR p.country_of_origin = ?)
+      AND (? IS NULL OR p.pet_safe = ?)
+      AND (? IS NULL OR p.name LIKE ?)
+`;
+
 export const FIND_ALL_PRODUCTS = `
     SELECT p.product_id,
            p.name,
@@ -63,6 +75,31 @@ export const FIND_ALL_PRODUCTS = `
       AND (? IS NULL OR p.country_of_origin = ?)
       AND (? IS NULL OR p.pet_safe = ?)
       AND (? IS NULL OR p.name LIKE ?)
+`;
+
+//accueil, « Nos meilleures ventes » : les meubles les plus vendus, sans nouvelle table.
+// On additionne les quantités de order_items, seulement pour les commandes vraiment payées (payée, expédiée, livrée).
+// LEFT JOIN : un meuble jamais vendu reste dans la liste avec 0 vente ; il complète la liste (les plus récents d'abord)
+// tant que la boutique a peu de commandes. Les meubles en rupture de stock ne sont pas mis en avant.
+export const FIND_BEST_SELLERS = `
+    SELECT p.product_id,
+           p.name,
+           p.price,
+           p.stock,
+           p.material,
+           p.image_url,
+           p.image_alt,
+           p.pet_safe,
+           c.name AS category_name,
+           COALESCE(SUM(CASE WHEN o.status IN ('PAID', 'SHIPPED', 'DELIVERED') THEN oi.quantity END), 0) AS sold
+    FROM products AS p
+             JOIN categories AS c ON c.category_id = p.category_id
+             LEFT JOIN order_items AS oi ON oi.product_id = p.product_id
+             LEFT JOIN orders AS o ON o.order_id = oi.order_id
+    WHERE p.stock > 0
+    GROUP BY p.product_id, c.name
+    ORDER BY sold DESC, p.created_at DESC, p.name
+    LIMIT ?
 `;
 
 //le tri : on ne peut pas mettre de ? dans ORDER BY,
@@ -94,21 +131,24 @@ export const FIND_PRODUCT_BY_ID = `
     WHERE p.product_id = ?
 `;
 
-//page pièce : les meubles d'une pièce
+//page pièce : les meubles d'une pièce, avec le nom de LEUR pièce (pour la ligne « Salon · Chêne » de la carte ;
+// dans « Plantes sans danger », les plantes viennent d'autres pièces, d'où la jointure plutôt que le nom de la page)
 export const FIND_PRODUCTS_BY_CATEGORY = `
-    SELECT product_id,
-           name,
-           price,
-           stock,
-           material,
-           country_of_origin,
-           image_url,
-           image_alt,
-           pet_safe
-    FROM products
-    WHERE category_id = ?
-       OR (? = TRUE AND pet_safe = TRUE)
-    ORDER BY name
+    SELECT p.product_id,
+           p.name,
+           p.price,
+           p.stock,
+           p.material,
+           p.country_of_origin,
+           p.image_url,
+           p.image_alt,
+           p.pet_safe,
+           c.name AS category_name
+    FROM products AS p
+             JOIN categories AS c ON c.category_id = p.category_id
+    WHERE p.category_id = ?
+       OR (? = TRUE AND p.pet_safe = TRUE)
+    ORDER BY p.name
 `;
 
 //admin : ajouter, modifier, supprimer un meuble
@@ -161,11 +201,24 @@ export const INCREASE_STOCK = `
     WHERE product_id = ?
 `;
 
+//matériaux et pays déjà utilisés : ils remplissent les filtres du catalogue et les suggestions du formulaire admin
+export const FIND_MATERIALS = `
+    SELECT DISTINCT material AS value
+    FROM products
+    ORDER BY material
+`;
+
+export const FIND_COUNTRIES = `
+    SELECT DISTINCT country_of_origin AS value
+    FROM products
+    ORDER BY country_of_origin
+`;
+
 //===========USERS==============
 
 //le hash du mot de passe n'est lu QUE pour la connexion
 export const FIND_USER_BY_EMAIL = `
-    SELECT user_id, last_name, first_name, email, password_hash, role, is_active
+    SELECT user_id, last_name, first_name, email, password_hash, role, is_active, email_verified
     FROM users
     WHERE email = ?
     LIMIT 1
@@ -173,7 +226,7 @@ export const FIND_USER_BY_EMAIL = `
 
 //ici pas de password_hash : cette requête sert à savoir qui est connecté
 export const FIND_USER_BY_ID = `
-    SELECT user_id, last_name, first_name, email, role, is_active
+    SELECT user_id, last_name, first_name, email, role, is_active, email_verified
     FROM users
     WHERE user_id = ?
     LIMIT 1
@@ -269,12 +322,105 @@ export const FIND_ORDER_BY_ID_FOR_USER = `
       AND user_id = ?
 `;
 
-//admin : toutes les commandes (LEFT JOIN : une commande d'un compte supprimé n'a plus d'utilisateur)
-export const FIND_ALL_ORDERS = `
+//admin : toutes les commandes, avec des filtres facultatifs
+// LEFT JOIN : une commande d'un compte supprimé n'a plus d'utilisateur, mais elle reste dans la liste
+// (status et search sont des paramètres ?, jamais collés dans le SQL)
+// (? IS NULL OR …) : si le filtre est vide, la condition est toujours vraie
+export const FIND_ORDERS_FILTERED = `
     SELECT o.order_id, o.order_number, o.ordered_at, o.status, o.total, u.email
     FROM orders AS o
              LEFT JOIN users AS u ON u.user_id = o.user_id
+    WHERE (? IS NULL OR o.status = ?)
+      AND (? IS NULL OR o.order_number LIKE ?)
     ORDER BY o.ordered_at DESC
+`;
+
+//admin : le détail d'une commande, avec le client (nom et e-mail) s'il existe encore
+export const FIND_ORDER_BY_ID_FOR_ADMIN = `
+    SELECT o.order_id, o.order_number, o.ordered_at, o.status, o.total, o.shipping_address, o.paid_at,
+           u.first_name, u.last_name, u.email
+    FROM orders AS o
+             LEFT JOIN users AS u ON u.user_id = o.user_id
+    WHERE o.order_id = ?
+`;
+
+//===========TABLEAU DE BORD ADMIN==============
+
+//chiffre d'affaires : seulement l'argent vraiment encaissé (payée, expédiée ou livrée)
+export const STATS_REVENUE = `
+    SELECT COALESCE(SUM(total), 0) AS revenue, COUNT(*) AS paid_orders
+    FROM orders
+    WHERE status IN ('PAID', 'SHIPPED', 'DELIVERED')
+`;
+
+//nombre de commandes pour chaque statut (GROUP BY : une ligne par statut)
+export const STATS_ORDERS_BY_STATUS = `
+    SELECT status, COUNT(*) AS count
+    FROM orders
+    GROUP BY status
+`;
+
+//nombre de clients (les comptes admin ne sont pas comptés)
+export const STATS_CUSTOMERS = `
+    SELECT COUNT(*) AS customers
+    FROM users
+    WHERE role = 'CUSTOMER'
+`;
+
+//meubles à réapprovisionner : stock inférieur ou égal au seuil, les ruptures d'abord
+export const FIND_LOW_STOCK = `
+    SELECT product_id, name, stock
+    FROM products
+    WHERE stock <= ?
+    ORDER BY stock, name
+`;
+
+//===========CONFIRMATION DE L'E-MAIL==============
+
+//on range l'EMPREINTE du jeton (SHA-256) et sa date de fin : 24 heures
+export const SET_VERIFICATION = `
+    UPDATE users
+    SET verification_token_hash = ?,
+        verification_expires_at = DATE_ADD(NOW(), INTERVAL 24 HOUR)
+    WHERE user_id = ?
+`;
+
+//le lien n'est valable que s'il n'a pas expiré
+export const FIND_USER_BY_VERIFICATION = `
+    SELECT user_id, email
+    FROM users
+    WHERE verification_token_hash = ?
+      AND verification_expires_at > NOW()
+    LIMIT 1
+`;
+
+//adresse confirmée : le jeton est effacé, il ne peut servir qu'une fois
+export const MARK_EMAIL_VERIFIED = `
+    UPDATE users
+    SET email_verified          = TRUE,
+        verification_token_hash = NULL,
+        verification_expires_at = NULL
+    WHERE user_id = ?
+`;
+
+//===========MON PROFIL==============
+
+//les informations du client connecté (jamais le hash du mot de passe)
+export const FIND_PROFILE = `
+    SELECT user_id, last_name, first_name, email, address, phone, created_at
+    FROM users
+    WHERE user_id = ?
+    LIMIT 1
+`;
+
+//l'e-mail et le rôle ne se modifient pas ici : seulement le nom, le prénom, l'adresse et le téléphone
+export const UPDATE_PROFILE = `
+    UPDATE users
+    SET last_name  = ?,
+        first_name = ?,
+        address    = ?,
+        phone      = ?
+    WHERE user_id = ?
 `;
 
 /* En résumé : des requêtes préparées partout, une liste blanche pour le tri, et un verrou FOR UPDATE pour la commande. */

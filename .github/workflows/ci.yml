@@ -1,0 +1,54 @@
+# Intégration continue : à chaque push et à chaque pull request, GitHub vérifie le projet tout seul.
+# 3 tâches en parallèle : l'API (ESLint + Jest), le site (ESLint + Vitest + construction), les images Docker.
+# Si une étape échoue, la pull request affiche une croix rouge : on ne fusionne pas un code cassé.
+# Aucun secret n'est nécessaire : les tests remplacent la base, MongoDB et Stripe par des faux (mocks).
+name: CI
+
+on:
+  push:
+  pull_request:
+    branches: [main]
+
+jobs:
+  api:
+    name: API (ESLint + Jest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npx eslint .
+      - run: npm test
+
+  site:
+    name: Site (ESLint + Vitest + build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - run: npm ci
+      - run: npx eslint .
+      - run: npm test
+      - run: npm run build
+
+  images:
+    name: Images Docker
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t purezen-backend:ci ./backend
+      - run: docker build -t purezen-frontend:ci ./client

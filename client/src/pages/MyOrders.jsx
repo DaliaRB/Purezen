@@ -1,20 +1,27 @@
 /*
- * Mon compte : mes commandes et leur détail, puis « Supprimer mon compte ».
+ * Mon compte : un message de bienvenue, un résumé, mes commandes avec leur suivi, mes informations,
+ * puis « Supprimer mon compte ».
  * La suppression se fait en deux temps, avec une confirmation, parce qu’elle est définitive.
  * Après la suppression, je retourne d’abord à l’accueil, puis j’oublie l’utilisateur ; sinon on était renvoyé vers la connexion.
  *
  * In English: My account page: my orders and account deletion.
  */
-//page utilisateur : mes commandes + supprimer mon compte (RGPD)
+//page utilisateur : bienvenue, résumé, mes commandes (suivi), mes informations, supprimer mon compte (RGPD)
 import {useEffect, useRef, useState} from "react";
 import {Navigate} from "react-router-dom";
 import api, {errorMessage} from "../axios/axiosConfig";
 import {useAuth} from "../context/AuthContext";
 import {formatPrice, STATUS_LABELS} from "../utils/format";
 import {CLIENT_PATHS} from "../routes/path";
+import OrderSteps from "../components/OrderSteps";
+import ProfileForm from "../components/ProfileForm";
+import EmailNotice from "../components/EmailNotice";
 
+// Date longue à la française (« 17 novembre 2026 »).
 const formatDate = (value) => new Date(value).toLocaleDateString("fr-FR", {day: "numeric", month: "long", year: "numeric"});
 
+// « Mon compte » : bienvenue, bandeau de confirmation d'e-mail, résumé, commandes avec leur suivi,
+// « Mes informations » et « Supprimer mon compte » (en deux temps, car c'est définitif).
 const MyOrders = () => {
     const {user, setUser} = useAuth();
     const [orders, setOrders] = useState(null);
@@ -65,8 +72,18 @@ const MyOrders = () => {
     return (
         <div className="account">
             <title>Mon compte · Pure Zen</title>
-            <h1>Mon compte</h1>
-            <p>{user.first_name} {user.last_name} · {user.email}</p>
+            <p className="eyebrow">Mon compte</p>
+            <h1>Bienvenue, {user.first_name}</h1>
+            <EmailNotice/>
+
+            {/*résumé : calculé à partir de la liste des commandes (la plus récente est la première)*/}
+            {orders?.length > 0 && (
+                <div className="summary">
+                    <p className="summary__item"><span className="summary__value">{orders.length}</span> commande{orders.length > 1 ? "s" : ""}</p>
+                    <p className="summary__item">Dernière commande : <strong>{orders[0].order_number}</strong>, le {formatDate(orders[0].ordered_at)},
+                        statut <strong>{STATUS_LABELS[orders[0].status]}</strong></p>
+                </div>
+            )}
 
             <h2>Mes commandes</h2>
             {error && <p className="message message--error" role="alert">{error}</p>}
@@ -84,7 +101,7 @@ const MyOrders = () => {
                         <tr key={o.order_id}>
                             <td>{o.order_number}</td>
                             <td>{formatDate(o.ordered_at)}</td>
-                            <td>{STATUS_LABELS[o.status]}</td>
+                            <td><OrderSteps status={o.status}/></td>
                             <td>{formatPrice(o.total)}</td>
                             <td>
                                 <button type="button" className="link-button" aria-expanded={Boolean(details[o.order_id])}
@@ -102,6 +119,9 @@ const MyOrders = () => {
                     </tbody>
                 </table>
             )}
+
+            <h2>Mes informations</h2>
+            <ProfileForm/>
 
             <h2>Supprimer mon compte</h2>
             <p>Vos données personnelles seront effacées. Vos commandes restent pour la comptabilité, mais ne sont plus liées
@@ -123,4 +143,4 @@ const MyOrders = () => {
 
 export default MyOrders;
 
-/* En résumé : le client voit seulement ses commandes et peut effacer ses données quand il veut. */
+/* En résumé : le client voit seulement ses commandes, corrige ses informations et peut effacer ses données quand il veut. */

@@ -12,6 +12,7 @@ import {createContext, useCallback, useContext, useEffect, useState} from "react
 const CartContext = createContext();
 const STORAGE_KEY = "purezen-cart";
 
+// Relit le panier rangé dans le localStorage au démarrage (un panier abîmé → panier vide, sans planter).
 const readCart = () => {
     try {
         return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
@@ -20,6 +21,9 @@ const readCart = () => {
     }
 };
 
+// Le « fournisseur » du panier : ajouter, changer la quantité (limitée au stock), retirer, vider, total.
+// À chaque changement, le panier est réécrit dans le localStorage (useEffect) : il survit au rechargement.
+// Le prix gardé ici sert seulement à l'affichage : à la commande, l'API relit le vrai prix en base.
 export const CartProvider = ({children}) => {
     const [items, setItems] = useState(readCart);
 
@@ -43,6 +47,8 @@ export const CartProvider = ({children}) => {
                 image_url: product.image_url,
                 image_alt: product.image_alt,
                 stock: product.stock,
+                material: product.material, //affichés dans le panier (« Frêne · 45 × 52 × 80 cm »)
+                dimensions: product.dimensions,
                 quantity: Math.min(quantity, product.stock, 10),
             }];
         });
@@ -71,6 +77,7 @@ export const CartProvider = ({children}) => {
     );
 };
 
+// Raccourci pour lire le panier dans une page : const {items, total} = useCart();
 export const useCart = () => useContext(CartContext);
 
 /* En résumé : le panier est pratique côté navigateur, mais le prix final vient toujours de la base. */

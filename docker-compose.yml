@@ -90,12 +90,29 @@ services:
       MONGO_URI: mongodb://purezen_logs:${MONGO_APP_PASSWORD}@mongo:27017/purezen_audit?authSource=purezen_audit
       CLIENT_URL: http://localhost:3000 # CORS et retour de Stripe
       TRUST_PROXY: '1'                  # Nginx est devant l'API
+      UPLOAD_DIR: /app/uploads          # photos envoyées par l'admin
+      SMTP_HOST: mailpit                # les e-mails partent vers Mailpit (faux serveur, rien ne sort sur internet)
+      SMTP_PORT: '1025'
+    volumes:
+      - product_uploads:/app/uploads    # l'API écrit les photos ici…
     depends_on:
       mysql:
         condition: service_healthy
       mongo:
         condition: service_healthy
     # pas de « ports » : l'API n'est pas ouverte sur le Mac, on passe par Nginx
+    networks:
+      - purezen-network
+
+  # ===== Mailpit : faux serveur d'e-mails (confirmation de l'inscription) =====
+  # il garde les e-mails envoyés par l'API et les montre sur http://localhost:8025 ; aucun e-mail ne part sur internet
+  mailpit:
+    image: axllent/mailpit:v1.33.0
+    container_name: purezen-mailpit
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:8025:8025'          # la boîte de réception, seulement depuis mon Mac
+      - '127.0.0.1:1025:1025'          # le SMTP, pour l'API lancée sans Docker (npm run dev)
     networks:
       - purezen-network
 
@@ -110,6 +127,8 @@ services:
     restart: unless-stopped
     ports:
       - '3000:80'                       # le site sur http://localhost:3000
+    volumes:
+      - product_uploads:/usr/share/nginx/html/images/uploads:ro   # …et Nginx les sert, en lecture seule
     depends_on:
       backend:
         condition: service_healthy      # attend que l'API réponde
@@ -119,6 +138,7 @@ services:
 volumes:
   mysql_data:
   mongo_data:
+  product_uploads:                      # photos des meubles envoyées par l'admin (gardées entre deux redémarrages)
 
 networks:
   purezen-network:

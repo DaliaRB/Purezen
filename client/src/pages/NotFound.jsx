@@ -6,6 +6,7 @@
 import { Link} from "react-router-dom";
 import {CLIENT_PATHS} from "../routes/path.js";
 
+// La page 404, affichée pour toute adresse inconnue (route « * » dans App.jsx).
 const NotFound = () =>(
     <div className="empty">
         <title>Page introuvable · Pure Zen</title>

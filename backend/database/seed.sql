@@ -43,15 +43,15 @@ INSERT INTO categories(name, universe, display_order) VALUES
 
     ('Plantes sans danger','PETS', 3);  -- 15
 
-    -- ajout des 23 meubles (dont 3 plantes sans danger pour les animaux)
+    -- ajout des 24 meubles (dont 3 plantes sans danger pour les animaux)
 
 INSERT INTO products
 (name, description, price, stock, dimensions, material, country_of_origin,
  image_url, image_alt, pet_safe, category_id)
 VALUES
-    ('Chaise Hinoki', 'Chaise basse à lattes, assemblage tenon-mortaise. Frêne massif huilé.',
+    ('Chaise Hinoki', 'Chaise à accoudoirs en frêne teinté foncé, assise et dossier cannés, assemblage tenon-mortaise.',
      289.00, 5, '45 × 52 × 80 cm', 'Frêne', 'Japon',
-     '/images/products/chaise-hinoki.jpg', 'Chaise en frêne clair avec assise cannée, dans une pièce ensoleillée', FALSE, 3),
+     '/images/products/chaise-hinoki.jpg', 'Chaise à accoudoirs en bois foncé, assise et dossier cannés, sur un tapis en fibres naturelles', FALSE, 3),
 
     ('Table basse Kumo', 'Table basse ronde en chêne, plateau en marbre veiné.',
      540.00, 4, 'Ø 45 × 45 cm', 'Chêne', 'Japon',
@@ -101,9 +101,9 @@ VALUES
      2450.00, 2, '210 × 90 × 80 cm', 'Lin', 'France',
      '/images/products/canape-yasumi.jpg', 'Canapé beige en lin près d’une fenêtre', FALSE, 2),
 
-    ('Meuble TV Hikui', 'Meuble TV bas en chêne, deux portes coulissantes.',
-     890.00, 3, '160 × 40 × 50 cm', 'Chêne', 'France',
-     '/images/products/meuble-tv-hikui.jpg', 'Meuble TV bas en bois foncé', FALSE, 2),
+    ('Meuble TV Hikui', 'Meuble TV bas en noyer, deux grands tiroirs en bois clair.',
+     890.00, 3, '160 × 40 × 50 cm', 'Noyer', 'France',
+     '/images/products/meuble-tv-hikui-bois.jpg', 'Meuble TV bas en bois foncé avec deux tiroirs en bois clair, une plante posée dessus', FALSE, 2),
 
     ('Table d’appoint Ishi', 'Petite table d’appoint en pierre travertin.',
      290.00, 5, 'Ø 40 × 50 cm', 'Pierre', 'Portugal',
@@ -139,21 +139,26 @@ VALUES
 
     ('Palmier Yashi', 'Palmier d’appartement de type Areca, non toxique pour les chats et les chiens, pot blanc.',
      69.00, 8, 'Hauteur 90 cm', 'Plantes', 'Portugal',
-     '/images/products/palmier-yashi-pot-blanc.jpg', 'Palmier d’appartement dans un pot blanc, près d’un canapé', TRUE, 11);
+     '/images/products/palmier-yashi-pot-blanc.jpg', 'Palmier d’appartement dans un pot blanc, près d’un canapé', TRUE, 11),
 
--- photos des 7 derniers articles : Unsplash (licence Unsplash), auteurs cités dans les mentions légales
+    ('Paravent Take', 'Paravent pliant à cadre en bambou, trois panneaux peints de fleurs et d’oiseaux. Il sépare un coin de la pièce sans le fermer et laisse passer la lumière.',
+     349.00, 3, '150 × 2 × 170 cm', 'Bambou', 'Vietnam',
+     '/images/products/paravent-take-bambou.jpg', 'Paravent en bambou à trois panneaux peints de fleurs et d’oiseaux, près d’une fenêtre', FALSE, 4);
+
+-- photos des 8 derniers articles et du Meuble TV Hikui : Unsplash (licence Unsplash), auteurs cités dans les mentions légales
 
 
 
 
 
 -- 2 comptes de test : 1 administrateur, 1 client
-INSERT INTO users (last_name, first_name, email, password_hash, role, address, phone) VALUES
+-- comptes de test déjà confirmés (email_verified = TRUE)
+INSERT INTO users (last_name, first_name, email, password_hash, role, address, phone, email_verified) VALUES
                                                                                           ('Admin', 'PureZen', 'admin@purezen.test',
-                                                                                           '$2b$10$MTBW2G0DceuxmNYUY5w/ZuhbQMhfWOuhicSd.uPqxDH4u3n8g1Gby', 'ADMIN', NULL, NULL),
+                                                                                           '$2b$10$MTBW2G0DceuxmNYUY5w/ZuhbQMhfWOuhicSd.uPqxDH4u3n8g1Gby', 'ADMIN', NULL, NULL, TRUE),
                                                                                           ('Martin', 'Léa', 'lea@purezen.test',
                                                                                            '$2b$10$Y/TsLxGZCm8BVpBku67qy.r6VtqgDb6h.w/ZorQhOVyY03Ke/Nftm', 'CUSTOMER',
-                                                                                           '12 rue des Oliviers, 83000 Toulon', '0600000000');
+                                                                                           '12 rue des Oliviers, 83000 Toulon', '0600000000', TRUE);
 
 
 -- 1 commande payée de Léa (user_id = 2)

@@ -23,6 +23,7 @@ import {
     findOrdersByUser,
     findOrderByIdForUser,
     findAllOrders,
+    findOrderByIdForAdmin,
 } from "../models/orderModel.js";
 import {createCheckoutSession} from "./paymentService.js";
 
@@ -50,6 +51,11 @@ const checkItems = (items) => {
 
 // ===========CRÉER UNE COMMANDE=============
 
+// Créer une commande. Le cœur du site marchand, dans une transaction (tout ou rien) :
+// 1. pour chaque meuble : verrou FOR UPDATE, prix relu EN BASE, stock suffisant ? (sinon 409) ;
+// 2. la commande et ses lignes sont écrites, le stock est baissé ;
+// 3. la page de paiement Stripe est créée. Si Stripe échoue, tout est annulé (ROLLBACK).
+// Appelé par orderController.addOrder ; renvoie l'adresse de la page Stripe vers laquelle le front redirige.
 export const createOrder = async (userId, body) => {
     const items = checkItems(body?.items);
     const shippingAddress = checkText(body?.shipping_address, "Adresse de livraison", 255);
@@ -90,6 +96,8 @@ export const createOrder = async (userId, body) => {
 
 // ===========CE QUE STRIPE NOUS DIT (WEBHOOK)=============
 
+// Ce que fait le webhook selon le message de Stripe : paiement fini → PAID ;
+// page expirée sans paiement → commande annulée et stock rendu (dans une transaction).
 export const handleStripeEvent = async (event) => {
     const session = event.data.object;
 
@@ -114,8 +122,10 @@ export const handleStripeEvent = async (event) => {
 
 // ===========LIRE LES COMMANDES=============
 
+// Les commandes du client connecté (l'id vient du cookie).
 export const getMyOrders = (userId) => findOrdersByUser(userId);
 
+// Le détail d'une commande du client connecté, avec ses lignes. 404 si elle n'est pas à lui.
 export const getMyOrder = async (userId, id) => {
     const orderId = checkId(id, "Identifiant de la commande");
     const order = await findOrderByIdForUser(orderId, userId);
@@ -129,10 +139,46 @@ export const getMyOrder = async (userId, id) => {
 
 // ===========ADMIN=============
 
-export const getAllOrders = () => findAllOrders();
+const ALL_STATUSES = ["PENDING_PAYMENT", "PAID", "SHIPPED", "DELIVERED", "CANCELLED", "REFUNDED"];
+
+//liste des commandes pour l'admin, avec deux filtres facultatifs :
+// ?status=PAID (liste blanche des statuts) et ?search=PZ-2026 (début ou morceau du numéro)
+export const getAllOrders = async (query = {}) => {
+    let status = null;
+    if (query.status !== undefined && query.status !== "") {
+        if (typeof query.status !== "string" || !ALL_STATUSES.includes(query.status)) {
+            throw errorBuilder("Statut inconnu.");
+        }
+        status = query.status;
+    }
+
+    let search = null;
+    if (query.search !== undefined && query.search !== "") {
+        if (typeof query.search !== "string" || query.search.trim().length > 20) {
+            throw errorBuilder("Numéro de commande : 20 caractères maximum.");
+        }
+        //% et _ sont des jokers pour LIKE : on les neutralise pour chercher le texte tel quel
+        const clean = query.search.trim().replace(/[\\%_]/g, "\\$&");
+        search = `%${clean}%`;
+    }
+
+    return findAllOrders(status, search);
+};
+
+//le détail d'une commande pour l'admin : client, adresse de livraison et lignes
+export const getOrderForAdmin = async (id) => {
+    const orderId = checkId(id, "Identifiant de la commande");
+    const order = await findOrderByIdForAdmin(orderId);
+    if (!order) {
+        throw errorBuilder("Commande introuvable.", 404);
+    }
+    const items = await findOrderItems(orderId);
+    return {...order, items};
+};
 
 const ADMIN_STATUSES = ["SHIPPED", "DELIVERED"];
 
+// L'admin change le statut : seulement SHIPPED ou DELIVERED (liste blanche).
 export const changeOrderStatus = async (id, status) => {
     const orderId = checkId(id, "Identifiant de la commande");
     if (!ADMIN_STATUSES.includes(status)) {

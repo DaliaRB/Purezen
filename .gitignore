@@ -12,3 +12,9 @@ dist/
 #le fichier de sauvegarde
 backups/
 
+# photos envoyées par l'admin en développement (ne vont pas dans Git)
+client/public/images/uploads/
+
+#rapports et traces des tests Playwright (régénérés à chaque lancement)
+e2e/playwright-report/
+e2e/test-results/
