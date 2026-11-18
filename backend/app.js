@@ -21,7 +21,6 @@ import userRoutes from "./routes/userRoutes.js";
 import orderRoutes from "./routes/orderRoutes.js";
 import adminRoutes from "./routes/adminRoutes.js";
 import webhookRoutes from "./routes/webhookRoutes.js";
-import newsletterRoutes from "./routes/newsletterRoutes.js";
 
 const app = express(); // cree app
 
@@ -47,7 +46,6 @@ app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/users", userRoutes);
 app.use("/api/v1/orders", orderRoutes);
 app.use("/api/v1/admin", adminRoutes);
-app.use("/api/v1/newsletter", newsletterRoutes);
 
 app.get('/api/v1/health', (req, res) => {
     res.json({status: 'ok'})
