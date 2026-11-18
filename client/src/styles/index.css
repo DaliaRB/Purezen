@@ -188,6 +188,11 @@ select, input, textarea { min-height: 44px; padding: 8px 12px; border: 1px solid
 .form--grid { max-width: none; grid-template-columns: 1fr; align-items: start; background: var(--papier); padding: 16px; border-radius: 8px; margin-bottom: 24px; }
 .form--grid label { display: grid; gap: 4px; }
 .auth { max-width: 520px; margin: 0 auto; }
+/* champ mot de passe + bouton « Afficher / Masquer » collé à droite */
+.password-field { display: flex; }
+.password-field input { flex: 1; min-width: 0; border-radius: 4px 0 0 4px; }
+.password-field__toggle { min-width: 88px; min-height: 44px; padding: 0 12px; border: 1px solid var(--calcaire); border-left: 0; border-radius: 0 4px 4px 0; background: var(--papier); color: var(--noyer); font: 500 .8rem var(--texte); cursor: pointer; }
+.password-field__toggle:hover { background: var(--calcaire); }
 .table { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .table th, .table td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--calcaire); vertical-align: top; }
 .order-lines { margin: 6px 0 0; padding-left: 18px; }
