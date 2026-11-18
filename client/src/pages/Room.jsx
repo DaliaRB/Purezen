@@ -12,6 +12,7 @@ import ProductCard from "../components/ProductCard";
 import {UNIVERSE_LABELS} from "../utils/format";
 import {CLIENT_PATHS} from "../routes/path";
 
+// La page d'une pièce (/pieces/:id) : ses meubles, et un fil d'Ariane cliquable (Accueil / univers / pièce).
 const Room = () => {
     const {id} = useParams();
     //la réponse est rangée avec l'id de la pièce qu'elle concerne (voir Product.jsx)

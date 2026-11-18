@@ -12,6 +12,10 @@ import jwt from "jsonwebtoken";
 import {errorBuilder} from "../helper/errorBuilder.js";
 import {findUserById} from "../models/userModel.js";
 
+// « Qui es-tu ? » : placé devant les routes qui demandent d'être connecté.
+// 1. lit le cookie « token » ; 2. vérifie la signature et la date du JWT ; 3. relit l'utilisateur en base
+// (compte supprimé ou désactivé depuis ? → refusé) ; 4. range ses infos dans req.user pour la suite.
+// Pas de cookie ou jeton faux → 401. Ensuite, next() passe la main au middleware ou au controller suivant.
 export const authenticate = async (req, res, next) => {
     try {
         const token =req.cookies?.token;

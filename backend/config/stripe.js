@@ -10,6 +10,9 @@ import Stripe from "stripe";
 
 let stripe = null;
 
+// Donne l'objet Stripe, créé avec la clé secrète du .env (sk_test_… en mode test).
+// Créé à la première utilisation : les tests peuvent ainsi remplacer Stripe par un faux sans clé.
+// Qui l'appelle ? paymentService.js (créer la page de paiement, vérifier le webhook).
 export const getStripe = () => {
     if (!stripe) {
         if (!process.env.STRIPE_SECRET_KEY) {

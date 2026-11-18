@@ -39,6 +39,9 @@ const UNIVERSES = [
 
 const IMG = "/images/home/";
 
+// L'accueil, fidèle à la maquette Figma : l'accroche, la photo en arche et l'ensō, la réassurance, le manifeste,
+// les 5 univers (grisés « bientôt » s'ils sont vides, grâce à /categories) et « Le rituel du soir ».
+// Le lien « Pièces à vivre » du pied de page descend jusqu'à la section #pieces.
 const Home = () => {
     const {hash} = useLocation();
     //lien « Pièces à vivre » du pied de page (/#pieces) : on descend jusqu’à la section

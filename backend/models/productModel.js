@@ -53,6 +53,7 @@ export const countProducts = async (filters) => {
     return Number(results[0].total);
 };
 
+// Un meuble par son id, avec sa pièce et son univers (jointure avec categories).
 export const findProductById = async (productId) => {
     const [results] = await db.query(FIND_PRODUCT_BY_ID, [productId]);
     return results[0];
@@ -70,16 +71,19 @@ const productValues = (p) => [
     p.country_of_origin, p.image_url, p.image_alt, p.pet_safe, p.category_id,
 ];
 
+// Ajoute un meuble déjà vérifié par le service ; renvoie son nouvel id (insertId).
 export const saveProduct = async (product) => {
     const [result] = await db.query(INSERT_PRODUCT, productValues(product));
     return result.insertId; //l'id créé par AUTO_INCREMENT
 };
 
+// Modifie un meuble déjà vérifié ; renvoie true si le meuble existait.
 export const updateProduct = async (productId, product) => {
     const [result] = await db.query(UPDATE_PRODUCT, [...productValues(product), productId]);
     return result.affectedRows > 0; //false si l'id n'existe pas
 };
 
+// Supprime un meuble. MySQL refuse (clé étrangère) s'il est dans une commande : le service traduit en 409.
 export const deleteProduct = async (productId) => {
     const [result] = await db.query(DELETE_PRODUCT, [productId]);
     return result.affectedRows > 0;
@@ -91,10 +95,12 @@ export const lockProduct = async (connection, productId) => {
     return results[0];
 };
 
+// Baisse le stock pendant la transaction de commande (le stock est « réservé » dès la commande).
 export const decreaseStock = async (connection, productId, quantity) => {
     await connection.query(DECREASE_STOCK, [quantity, productId]);
 };
 
+// Rend le stock quand une page de paiement expire sans paiement.
 export const increaseStock = async (connection, productId, quantity) => {
     await connection.query(INCREASE_STOCK, [quantity, productId]);
 };

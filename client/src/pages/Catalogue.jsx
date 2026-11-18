@@ -17,6 +17,9 @@ import {UNIVERSE_LABELS} from "../utils/format";
 const pick = (list, value) =>
     list.find((item) => item.localeCompare(value || "", "fr", {sensitivity: "base"}) === 0) || "";
 
+// Le catalogue : les filtres et la page sont dans l'URL (useSearchParams), donc une recherche se partage.
+// À chaque changement de l'URL, useEffect redemande les meubles à l'API ; « key » permet de savoir
+// si la réponse affichée correspond encore aux filtres (sinon on affiche « Chargement… »).
 const Catalogue = () => {
     const [params, setParams] = useSearchParams();
     //la réponse est rangée avec les filtres qu'elle concerne (key) : si l'URL change, on sait qu'on charge

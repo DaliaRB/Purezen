@@ -7,6 +7,7 @@
  */
 import {getMailer, MAIL_FROM} from "../config/mail.js";
 
+// Remplace < > & " ' par leur code HTML : un texte saisi par quelqu'un ne peut pas devenir du code dans l'e-mail.
 const escapeHtml = (text) => String(text)
     .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
 
@@ -40,6 +41,7 @@ export const sendNewsletterIssue = async ({email, subject, message, unsubscribeT
     });
 };
 
+// L'e-mail « Confirmez votre adresse » envoyé à l'inscription, avec le lien /confirmer-email?token=…
 export const sendVerificationEmail = async ({email, firstName, token}) => {
     const link = `${process.env.CLIENT_URL}/confirmer-email?token=${token}`;
     await getMailer().sendMail({

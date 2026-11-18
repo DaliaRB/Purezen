@@ -12,6 +12,8 @@ import {CLIENT_PATHS} from "../routes/path";
 
 const KEY = "purezen-cookies-info";
 
+// Le bandeau d'information sur les cookies. Le site n'utilise qu'un cookie nécessaire (la connexion) :
+// pas besoin de demander un consentement, on informe seulement. « J'ai compris » est retenu dans le localStorage.
 const CookieBanner = () => {
     const [visible, setVisible] = useState(() => localStorage.getItem(KEY) !== "ok");
 

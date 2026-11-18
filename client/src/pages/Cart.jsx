@@ -15,6 +15,9 @@ import {formatPrice} from "../utils/format";
 import EmailNotice from "../components/EmailNotice";
 import {CLIENT_PATHS, productPath} from "../routes/path";
 
+// Le panier : quantités, total, adresse (proposée depuis « Mes informations »), CGV, puis « Passer commande ».
+// handleOrder envoie seulement les id et quantités à POST /orders ; l'API répond avec l'adresse de la page Stripe
+// et on y redirige le navigateur. Le bouton est désactivé tant que l'adresse e-mail n'est pas confirmée.
 const Cart = () => {
     const {items, updateQuantity, removeFromCart, total} = useCart();
     const {isAuthenticated, user} = useAuth();

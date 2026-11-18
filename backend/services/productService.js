@@ -113,6 +113,7 @@ export const getProductsPage = async (query) => {
     return {products, total, page, limit};
 };
 
+// La fiche d'un meuble : id vérifié (400), meuble inconnu (404).
 export const getProductById = async (id) => {
     const product = await findProductById(checkId(id, "Identifiant du meuble"));
     if (!product) {
@@ -198,6 +199,8 @@ const translateDbError = (err) => {
     return err;
 };
 
+// Ajouter un meuble : checkProduct vérifie et met en forme tout le formulaire (avec les matériaux et pays
+// déjà en base pour éviter les doublons), puis le model l'enregistre. Une pièce inconnue devient un 400 clair.
 export const createProduct = async (body) => {
     const product = checkProduct(body, await findProductOptions());
     try {
@@ -208,6 +211,7 @@ export const createProduct = async (body) => {
     }
 };
 
+// Modifier un meuble : mêmes vérifications que l'ajout.
 export const editProduct = async (id, body) => {
     const productId = checkId(id, "Identifiant du meuble");
     const product = checkProduct(body, await findProductOptions());
@@ -221,6 +225,7 @@ export const editProduct = async (id, body) => {
     return {product_id: productId, ...product};
 };
 
+// Supprimer un meuble : 409 s'il a déjà été commandé (on garde l'historique).
 export const removeProduct = async (id) => {
     const productId = checkId(id, "Identifiant du meuble");
     let deleted;

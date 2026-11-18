@@ -17,6 +17,7 @@ const MODES = {
     unsubscribe: {path: "/newsletter/unsubscribe", title: "Désinscription de la newsletter", tab: "Désinscription"},
 };
 
+// Une seule page pour deux liens d'e-mail : la prop « mode » choisit l'adresse de l'API et les textes.
 const NewsletterLink = ({mode}) => {
     const [params] = useSearchParams();
     const [state, setState] = useState({status: "loading", text: "Un instant…"});

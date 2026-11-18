@@ -17,6 +17,10 @@ const COOKIE_OPTIONS = {
     maxAge: 24 * 60 * 60 * 1000, //1 jour, comme le jeton
 };
 
+// POST /api/v1/auth/register : créer un compte.
+// 1. authService.registerUser vérifie tout, hache le mot de passe et envoie l'e-mail de confirmation.
+// 2. On note l'inscription dans le journal, puis on pose le cookie de connexion (httpOnly) : la personne est connectée.
+// Le jeton n'est JAMAIS dans le JSON : seulement dans le cookie, que le JavaScript ne peut pas lire.
 export const register = async (req, res) => {
     try {
         const result = await registerUser(req.body);
@@ -28,6 +32,9 @@ export const register = async (req, res) => {
     }
 };
 
+// POST /api/v1/auth/login : se connecter.
+// Si c'est bon : journal « LOGIN_SUCCESS » et cookie. Si c'est raté (401 ou 403) : journal « LOGIN_FAILED »,
+// utile pour repérer quelqu'un qui essaie des mots de passe (force brute). Le message reste neutre.
 export const login = async (req, res) => {
     try {
         const result = await loginUser(req.body);
@@ -43,6 +50,8 @@ export const login = async (req, res) => {
     }
 };
 
+// POST /api/v1/auth/logout : se déconnecter = effacer le cookie (avec les mêmes options qu'à la création,
+// sinon le navigateur ne le reconnaît pas et ne l'efface pas).
 export const logout = (req, res) => {
     res.clearCookie("token", COOKIE_OPTIONS);
     return res.json({message: "Déconnexion réussie."});

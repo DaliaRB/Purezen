@@ -12,6 +12,8 @@ import {useAuth} from "../context/AuthContext";
 
 const EMPTY = {first_name: "", last_name: "", address: "", phone: ""};
 
+// « Mes informations » : charge le profil (GET /users/me), le met dans le formulaire, puis l'enregistre
+// (PATCH /users/me). Après l'enregistrement, on met à jour AuthContext : le « Bonjour » de l'en-tête change tout de suite.
 const ProfileForm = () => {
     const {user, setUser} = useAuth();
     const [form, setForm] = useState(EMPTY);

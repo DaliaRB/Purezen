@@ -16,6 +16,7 @@ export const deleteAccount = async (userId) => {
     }
 };
 
+// La liste des comptes pour l'admin.
 export const getUsers = () => findAllUsers();
 
 //admin : désactiver ou réactiver un compte (on ne se désactive pas soi-même)
@@ -35,6 +36,7 @@ export const changeUserActive = async (adminId, id, isActive) => {
 //téléphone facultatif : chiffres, espaces, +, points, tirets et parenthèses, 6 à 20 caractères
 const PHONE_PATTERN = /^[0-9 +().-]{6,20}$/;
 
+// Les informations du client connecté pour « Mes informations ».
 export const getProfile = async (userId) => {
     const profile = await findProfile(userId);
     if (!profile) {

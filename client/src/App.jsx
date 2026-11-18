@@ -28,6 +28,9 @@ import Admin from "./pages/Admin";
 import {LegalNotice, Privacy, Terms} from "./pages/Legal";
 import NotFound from "./pages/NotFound";
 
+// Le composant racine : il range tout le site dans les « fournisseurs » de données partagées
+// (AuthProvider = qui est connecté, CartProvider = le panier), puis déclare chaque adresse et la page qu'elle affiche.
+// Layout entoure toutes les pages (en-tête, pied de page) ; ProtectedRoute et AdminRoute gardent les pages privées.
 function App() {
     return (
         <AuthProvider>

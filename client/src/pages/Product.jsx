@@ -12,6 +12,8 @@ import {useCart} from "../context/CartContext";
 import {formatPrice, UNIVERSE_LABELS} from "../utils/format";
 import {CLIENT_PATHS, roomPath} from "../routes/path";
 
+// La fiche d'un meuble : l'id vient de l'URL (/produits/:id), on demande le meuble à l'API,
+// puis on affiche photo, matériau, dimensions, origine, stock et « Ajouter au panier » (quantité limitée au stock).
 const Product = () => {
     const {id} = useParams();
     const {addToCart} = useCart();

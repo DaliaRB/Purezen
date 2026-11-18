@@ -25,4 +25,5 @@ export const CLIENT_PATHS = {
 
 //construit une adresse avec un id : roomPath(3) → "/pieces/3"
 export const roomPath = (id) => `/pieces/${id}`;
+// Construit l'adresse d'une fiche produit : productPath(3) → « /produits/3 ».
 export const productPath = (id) => `/produits/${id}`;

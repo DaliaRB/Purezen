@@ -9,6 +9,8 @@ import {useState} from "react";
 import api, {errorMessage} from "../axios/axiosConfig";
 import {useAuth} from "../context/AuthContext";
 
+// Affiché dans « Mon compte » et dans le panier tant que l'adresse n'est pas confirmée.
+// Il lit l'utilisateur dans AuthContext (email_verified) ; le bouton appelle POST /auth/resend-verification.
 const EmailNotice = () => {
     const {user} = useAuth();
     const [message, setMessage] = useState({text: "", ok: true});

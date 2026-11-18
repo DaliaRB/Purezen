@@ -10,6 +10,9 @@ import {MongoClient} from "mongodb";
 
 let db = null;
 
+// Donne la connexion à MongoDB (la base du journal). Elle est ouverte une seule fois, à la première demande,
+// puis réutilisée : ouvrir une connexion à chaque événement serait lent.
+// Qui l'appelle ? auditModel.js, chaque fois qu'il faut écrire ou lire le journal.
 export const getMongoDb = async () => {
     if (db) return db;
     if (!process.env.MONGO_URI) {
