@@ -1,5 +1,5 @@
 /*
- * L’administration en cinq onglets : la vue d’ensemble, les meubles, les commandes, les comptes et le journal.
+ * L’administration en six onglets : la vue d’ensemble, les meubles, les commandes, les comptes, la newsletter et le journal.
  * Vue d’ensemble : les chiffres viennent de GET /admin/stats (calculés en SQL), avec les meubles à réapprovisionner.
  * Meubles : matériau et pays avec des suggestions (une valeur nouvelle demande une confirmation, l’API la met en forme),
  * l’image se choisit dans une liste déroulante (moins d’erreurs de saisie),
@@ -482,6 +482,54 @@ const UsersTab = () => {
     );
 };
 
+// ===========NEWSLETTER=============
+//le nombre d'abonnés (confirmés / en attente) et le formulaire d'envoi ; l'API n'envoie qu'aux abonnés confirmés
+const NewsletterTab = () => {
+    const [stats, setStats] = useState(null);
+    const [form, setForm] = useState({subject: "", message: ""});
+    const [result, setResult] = useState({text: "", ok: true});
+    const [sending, setSending] = useState(false);
+
+    const load = () => api.get("/admin/newsletter").then((r) => setStats(r.data)).catch((err) => setResult({text: errorMessage(err), ok: false}));
+    useEffect(() => { load(); }, []);
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        //un envoi part chez de vraies personnes : on demande une confirmation
+        if (!window.confirm(`Envoyer « ${form.subject} » à ${stats?.confirmed ?? 0} abonné(s) confirmé(s) ?`)) return;
+        setSending(true);
+        try {
+            const r = await api.post("/admin/newsletter/send", form);
+            setResult({text: r.data.message, ok: true});
+            setForm({subject: "", message: ""});
+        } catch (err) {
+            setResult({text: errorMessage(err), ok: false});
+        } finally {
+            setSending(false);
+        }
+    };
+
+    return (
+        <>
+            <div className="kpis">
+                <div className="kpi"><p className="kpi__label">Abonnés confirmés</p><p className="kpi__value">{stats ? stats.confirmed : "…"}</p></div>
+                <div className="kpi"><p className="kpi__label">En attente de confirmation</p><p className="kpi__value">{stats ? stats.pending : "…"}</p>
+                    <p className="kpi__note">Ils ne reçoivent rien tant qu’ils n’ont pas cliqué sur le lien.</p></div>
+            </div>
+            {result.text && <p className={`message ${result.ok ? "message--ok" : "message--error"}`} role="status">{result.text}</p>}
+            <form className="form form--grid" onSubmit={handleSubmit}>
+                <h2 className="span-2">Envoyer une newsletter</h2>
+                <label className="span-2">Objet<input value={form.subject} onChange={(e) => setForm({...form, subject: e.target.value})} maxLength={120} required/></label>
+                <label className="span-2">Message (texte simple ; une ligne vide = nouveau paragraphe)
+                    <textarea rows="8" value={form.message} onChange={(e) => setForm({...form, message: e.target.value})} maxLength={5000} required/>
+                </label>
+                <p className="span-2 note">Le lien de désinscription est ajouté automatiquement à la fin de chaque e-mail.</p>
+                <div><button type="submit" className="button" disabled={sending || !stats?.confirmed}>{sending ? "Envoi…" : "Envoyer"}</button></div>
+            </form>
+        </>
+    );
+};
+
 // ===========JOURNAL D'AUDIT (MongoDB)=============
 const AuditTab = () => {
     const [logs, setLogs] = useState([]);
@@ -508,7 +556,7 @@ const AuditTab = () => {
     );
 };
 
-const TABS = {dashboard: "Vue d’ensemble", products: "Meubles", orders: "Commandes", users: "Comptes", audit: "Journal"};
+const TABS = {dashboard: "Vue d’ensemble", products: "Meubles", orders: "Commandes", users: "Comptes", newsletter: "Newsletter", audit: "Journal"};
 
 const Admin = () => {
     const {user} = useAuth();
@@ -538,6 +586,7 @@ const Admin = () => {
             {tab === "products" && <ProductsTab key={JSON.stringify(tabOptions)} initialLowStock={Boolean(tabOptions.lowStock)}/>}
             {tab === "orders" && <OrdersTab key={JSON.stringify(tabOptions)} initialStatus={tabOptions.status || ""}/>}
             {tab === "users" && <UsersTab/>}
+            {tab === "newsletter" && <NewsletterTab/>}
             {tab === "audit" && <AuditTab/>}
         </div>
     );

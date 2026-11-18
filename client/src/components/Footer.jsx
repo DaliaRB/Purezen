@@ -5,6 +5,7 @@
  */
 import {Link} from "react-router-dom";
 import {CLIENT_PATHS} from "../routes/path";
+import NewsletterForm from "./NewsletterForm";
 
 const Footer = () => (
     <footer className="footer">
@@ -40,6 +41,8 @@ const Footer = () => (
                 </address>
             </div>
         </div>
+        {/*inscription à la newsletter : double consentement, désinscription en un clic*/}
+        <div className="footer__newsletter"><NewsletterForm/></div>
         <p className="footer__copy">© 2026 Pure Zen — projet de formation DWWM (site fictif)</p>
     </footer>
 );

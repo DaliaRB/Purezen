@@ -263,6 +263,13 @@ select, input, textarea { min-height: 44px; padding: 8px 12px; border: 1px solid
 .footer__contact address { display: grid; gap: 10px; font-style: normal; color: var(--taupe); }
 .footer__contact a { text-decoration: none; color: var(--taupe); }
 .footer__contact a:hover { color: var(--noyer); text-decoration: underline; }
+.footer__newsletter { max-width: 1200px; margin: 40px auto 0; padding-top: 32px; border-top: 1px solid var(--calcaire); }
+.newsletter { display: grid; gap: 8px; max-width: 560px; }
+.newsletter__text { margin: 0; color: var(--taupe); }
+.newsletter__row { display: flex; gap: 8px; flex-wrap: wrap; }
+.newsletter__row input { flex: 1; min-width: 200px; }
+.newsletter__consent label { font-size: .8rem; color: var(--taupe); }
+.newsletter .message { margin: 4px 0 0; }
 .footer__copy { max-width: 1200px; margin: 48px auto 0; padding-top: 32px; border-top: 1px solid var(--calcaire); color: var(--taupe); font-size: .8rem; }
 .cookie-banner { position: fixed; left: 16px; right: 16px; bottom: 16px; background: #fff; border: 1px solid var(--calcaire); border-radius: 8px; padding: 16px; box-shadow: 0 8px 24px rgba(34, 26, 18, .12); z-index: 20; max-width: 480px; }
 .cookie-banner__title { font-family: var(--titre); font-size: 1.2rem; margin: 0; }

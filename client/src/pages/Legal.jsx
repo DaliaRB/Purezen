@@ -17,7 +17,7 @@ export const LegalNotice = () => (
         <p>Photos d’illustration utilisées uniquement pour ce projet de formation.</p>
         <p>Photos des meubles et des pièces : Unsplash, sous licence Unsplash (utilisation gratuite). Merci notamment à
             Jenna Duxbury (Lit bébé Mori), Gildásio Filho (Fauteuil Niwa), feey (Calathea et Fougère Shida), José Ángel Ríos (Panier Neko),
-            Lucian Alexe (Plante araignée Orizuru), T, @t0nn (Palmier Yashi) et Annie Spratt (Paravent Take).</p>
+            Lucian Alexe (Plante araignée Orizuru), T, @t0nn (Palmier Yashi), Annie Spratt (Paravent Take) et Leanna Cushman (Meuble TV Hikui).</p>
     </article>
 );
 
@@ -36,9 +36,13 @@ export const Privacy = () => (
             mesure d’audience. Le panier est gardé dans votre navigateur.</p>
         <h2>Paiement</h2>
         <p>Le paiement se fait sur la page de Stripe : Pure Zen ne voit ni n’enregistre jamais votre numéro de carte.</p>
+        <h2>Newsletter</h2>
+        <p>Si vous vous inscrivez, nous gardons seulement votre adresse e-mail. Vous ne recevez rien tant que vous n’avez pas
+            confirmé votre inscription par le lien reçu (double consentement). Chaque newsletter contient un lien de
+            désinscription en un clic, qui efface votre adresse.</p>
         <h2>Vos droits</h2>
-        <p>Vous pouvez supprimer votre compte à tout moment depuis « Mon compte » : vos données personnelles sont
-            effacées, vos commandes sont gardées sans lien avec vous (obligation comptable).</p>
+        <p>Vous pouvez corriger vos informations ou supprimer votre compte à tout moment depuis « Mon compte » : vos données
+            personnelles sont effacées, vos commandes sont gardées sans lien avec vous (obligation comptable).</p>
     </article>
 );
 
