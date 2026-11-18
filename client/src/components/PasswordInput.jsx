@@ -1,0 +1,26 @@
+/*
+ * Un champ mot de passe avec un bouton « Afficher / Masquer », pour vérifier ce qu’on a tapé
+ * (recommandé par la CNIL et utile sur téléphone, où les fautes de frappe sont fréquentes).
+ * Le bouton change seulement le type du champ (password ↔ text) : le mot de passe ne quitte pas le navigateur.
+ * Accessibilité : aria-pressed dit au lecteur d’écran si le mot de passe est visible, aria-controls relie le bouton au champ.
+ * Toutes les autres propriétés (name, value, onChange, aria-invalid…) sont transmises au champ.
+ *
+ * In English: Password field with a show / hide toggle button.
+ */
+import {useState} from "react";
+
+const PasswordInput = ({id, ...inputProps}) => {
+    const [visible, setVisible] = useState(false);
+
+    return (
+        <div className="password-field">
+            <input id={id} type={visible ? "text" : "password"} {...inputProps}/>
+            <button type="button" className="password-field__toggle" onClick={() => setVisible(!visible)}
+                    aria-pressed={visible} aria-controls={id}>
+                {visible ? "Masquer" : "Afficher"}<span className="sr-only"> le mot de passe</span>
+            </button>
+        </div>
+    );
+};
+
+export default PasswordInput;
