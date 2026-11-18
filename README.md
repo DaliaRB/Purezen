@@ -12,7 +12,7 @@ Site fictif, paiement Stripe en **mode test** uniquement.
 | Données | MySQL 8.4 (boutique) et MongoDB 8 (journal d'audit) |
 | Paiement | Stripe Checkout (mode test) et webhook signé |
 | Sécurité | bcrypt, JWT dans un cookie httpOnly SameSite=Strict, Helmet, CORS, limite d'essais, requêtes préparées |
-| Tests | Jest + Supertest, collection Postman |
+| Tests | Jest + Supertest (API), Vitest + React Testing Library (site), collection Postman, CI GitHub Actions |
 | Déploiement | Docker et Docker Compose, Nginx |
 
 ## Organisation du dépôt
@@ -88,7 +88,16 @@ cd backend && npm install && npm run dev      # API sur http://localhost:8800
 cd client && npm install && npm run dev       # site sur http://localhost:5173
 ```
 
-Tests : `cd backend && npm test`.
+Tests :
+
+```bash
+cd backend && npm test     # API : Jest + Supertest
+cd client && npm test      # site : Vitest + React Testing Library
+```
+
+La collection Postman (`backend/tests/postman/`) teste l'API réelle : importer la collection et l'environnement, mettre `baseUrl` à `http://localhost:3000/api/v1` avec Docker, remplir `adminPassword`.
+
+**Intégration continue** : à chaque push et à chaque pull request, GitHub Actions (`.github/workflows/ci.yml`) lance ESLint et les tests de l'API et du site, construit le site et les deux images Docker.
 
 ## Reste à faire pour une vraie mise en ligne
 
@@ -105,4 +114,4 @@ Tests : `cd backend && npm test`.
 - **Security:** bcrypt password hashing, JWT stored in an httpOnly SameSite=Strict cookie, role-based access (USER / ADMIN), rate limiting, prepared statements, Helmet and CORS, least-privilege database account.
 - **Run it:** copy `.env.example` to `.env` and `backend/.env.example` to `backend/.env`, fill in the passwords, then run `docker compose up -d --build` and open http://localhost:3000.
 - **Architecture:** Nginx serves the React build and proxies `/api` to the Express container, so the browser only talks to one origin. The API container runs as a non-root user and is not exposed outside the Docker network.
-- **Tests:** Jest + Supertest (`npm test` in `backend`) and a Postman collection.
+- **Tests:** Jest + Supertest (`npm test` in `backend`), Vitest + React Testing Library (`npm test` in `client`), a Postman collection, and a GitHub Actions CI on every push and pull request.
