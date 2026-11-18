@@ -10,6 +10,7 @@ import {useEffect, useState} from "react";
 import {useSearchParams} from "react-router-dom";
 import api, {errorMessage} from "../axios/axiosConfig";
 import ProductCard from "../components/ProductCard";
+import Pagination from "../components/Pagination";
 import {UNIVERSE_LABELS} from "../utils/format";
 
 //« chene » dans l'URL doit sélectionner « Chêne » dans la liste (comparaison sans accents ni majuscules)
@@ -19,16 +20,18 @@ const pick = (list, value) =>
 const Catalogue = () => {
     const [params, setParams] = useSearchParams();
     //la réponse est rangée avec les filtres qu'elle concerne (key) : si l'URL change, on sait qu'on charge
-    const [result, setResult] = useState({key: null, products: [], error: ""});
+    const [result, setResult] = useState({key: null, products: [], total: 0, error: ""});
     const [showFilters, setShowFilters] = useState(false); //sur mobile, les filtres s'ouvrent avec le bouton « Filtrer »
 
     //à chaque changement de l'URL, on redemande les meubles à l'API avec les mêmes filtres
     const key = params.toString();
     useEffect(() => {
         let active = true;
-        api.get("/products", {params: Object.fromEntries(new URLSearchParams(key))})
-            .then((response) => active && setResult({key, products: response.data, error: ""}))
-            .catch((err) => active && setResult({key, products: [], error: errorMessage(err, "Le catalogue est indisponible pour le moment.")}));
+        //12 meubles par page : l'API renvoie la page demandée et le total dans l'en-tête X-Total-Count
+        const query = Object.fromEntries(new URLSearchParams(key));
+        api.get("/products", {params: {...query, page: query.page || "1"}})
+            .then((response) => active && setResult({key, products: response.data, total: Number(response.headers["x-total-count"]) || response.data.length, error: ""}))
+            .catch((err) => active && setResult({key, products: [], total: 0, error: errorMessage(err, "Le catalogue est indisponible pour le moment.")}));
         return () => {
             active = false;
         };
@@ -48,13 +51,25 @@ const Catalogue = () => {
             .then((response) => setHasPetSafe(response.data.length > 0))
             .catch(() => setHasPetSafe(false));
     }, []);
-    const {products, error} = result;
+    const {products, total, error} = result;
+    const PAGE_SIZE = 12; //même valeur que l'API (productService)
+    const page = Math.max(1, Number(params.get("page")) || 1);
+    const pages = Math.ceil(total / PAGE_SIZE);
 
     //change un filtre dans l'URL (valeur vide → on l'enlève)
     const setFilter = (key, value) => {
         const next = new URLSearchParams(params);
         if (value) next.set(key, value); else next.delete(key);
+        next.delete("page"); //un nouveau filtre repart de la page 1
         setParams(next);
+    };
+
+    //changer de page : la page est aussi dans l'URL (partageable), puis on remonte en haut de la liste
+    const goToPage = (n) => {
+        const next = new URLSearchParams(params);
+        if (n > 1) next.set("page", String(n)); else next.delete("page");
+        setParams(next);
+        window.scrollTo(0, 0);
     };
 
     return (
@@ -99,7 +114,7 @@ const Catalogue = () => {
 
                 <section>
                     <div className="catalogue__top">
-                        <p aria-live="polite">{loading ? "Chargement…" : `${products.length} résultat${products.length > 1 ? "s" : ""}`}</p>
+                        <p aria-live="polite">{loading ? "Chargement…" : `${total} résultat${total > 1 ? "s" : ""}${pages > 1 ? ` · page ${page} sur ${pages}` : ""}`}</p>
                         <label>Trier par
                             <select value={params.get("sort") || "name"} onChange={(e) => setFilter("sort", e.target.value === "name" ? "" : e.target.value)}>
                                 <option value="name">Nom</option>
@@ -121,6 +136,7 @@ const Catalogue = () => {
                     <div className="grid">
                         {products.map((p) => <ProductCard key={p.product_id} product={p}/>)}
                     </div>
+                    {!loading && <Pagination page={page} pages={pages} onChange={goToPage}/>}
                 </section>
             </div>
         </div>

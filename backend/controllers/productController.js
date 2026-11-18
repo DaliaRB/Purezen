@@ -9,6 +9,7 @@
 import {sendError} from "../helper/errorHandler.js";
 import {
     getProducts,
+    getProductsPage,
     getProductById,
     createProduct,
     editProduct,
@@ -19,6 +20,12 @@ import {logEvent} from "../services/auditService.js";
 
 export const getAllProducts = async (req, res) => {
     try {
+        //?page=… : une seule page ; le total part dans l'en-tête X-Total-Count (la réponse reste une liste)
+        if (req.query.page !== undefined) {
+            const {products, total} = await getProductsPage(req.query);
+            res.set("X-Total-Count", String(total));
+            return res.json(products);
+        }
         const products = await getProducts(req.query); //tous les filtres de l'URL
         return res.json(products);
     } catch (err) {

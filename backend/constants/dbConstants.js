@@ -43,6 +43,18 @@ export const FIND_CATEGORY_BY_ID = `
 //colonnes utiles pour la grille du catalogue + nom de la pièce et univers
 // chaque filtre peut être « éteint » : si on envoie null, ? IS NULL est vrai et la ligne laisse tout passer
 // chaque ligne a 2 ? : on envoie chaque valeur 2 fois
+//pagination : le nombre total de meubles qui correspondent aux filtres (mêmes « ? » que FIND_ALL_PRODUCTS)
+export const COUNT_PRODUCTS = `
+    SELECT COUNT(*) AS total
+    FROM products AS p
+             JOIN categories AS c ON c.category_id = p.category_id
+    WHERE (? IS NULL OR c.universe = ?)
+      AND (? IS NULL OR p.material = ?)
+      AND (? IS NULL OR p.country_of_origin = ?)
+      AND (? IS NULL OR p.pet_safe = ?)
+      AND (? IS NULL OR p.name LIKE ?)
+`;
+
 export const FIND_ALL_PRODUCTS = `
     SELECT p.product_id,
            p.name,
