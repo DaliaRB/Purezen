@@ -30,7 +30,7 @@ test.describe("Visiteur", () => {
         await expect(page.getByRole("link", {name: /^Panier, 1 article/})).toBeVisible();
 
         await page.goto("/panier");
-        await expect(page.getByRole("heading", {name: "Panier", level: 1})).toBeVisible();
+        await expect(page.getByRole("heading", {name: "Votre panier", level: 1})).toBeVisible();
         await expect(page.getByText(name).first()).toBeVisible();
         //sans compte, on ne peut pas commander : le site propose de se connecter
         await expect(page.getByRole("button", {name: "Se connecter pour commander"})).toBeVisible();
@@ -42,6 +42,20 @@ test.describe("Visiteur", () => {
         const cards = page.locator(".card");
         await expect(cards).toHaveCount(1);
         await expect(cards.first()).toContainText("Lit bébé Mori");
+    });
+
+    // La page pièce suit la maquette Figma : ouverture (texte + arche), « Voir aussi », meubles, « Idées d'ambiance ».
+    test("page pièce Salon : intro, autres pièces, meubles et idées d'ambiance", async ({page}) => {
+        await page.goto("/pieces/2");
+        await expect(page.getByRole("heading", {name: "Salon", level: 1})).toBeVisible();
+        await expect(page.getByText("La pièce où l’on se pose.")).toBeVisible();
+        await expect(page.getByRole("link", {name: "Entrée", exact: true})).toBeVisible();
+        await expect(page.getByRole("heading", {name: "Nos pièces pour cet espace"})).toBeVisible();
+        await expect(page.locator("#meubles .card")).toHaveCount(7);
+        await expect(page.getByRole("heading", {name: "Composer votre salon"})).toBeVisible();
+        //le lien « 7 pièces à découvrir ↓ » descend jusqu'aux meubles
+        await page.getByRole("link", {name: /pièces à découvrir/}).click();
+        await expect(page).toHaveURL(/#meubles$/);
     });
 
     // Deux protections différentes : le front renvoie vers la connexion (confort),

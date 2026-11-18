@@ -47,6 +47,8 @@ export const CartProvider = ({children}) => {
                 image_url: product.image_url,
                 image_alt: product.image_alt,
                 stock: product.stock,
+                material: product.material, //affichés dans le panier (« Frêne · 45 × 52 × 80 cm »)
+                dimensions: product.dimensions,
                 quantity: Math.min(quantity, product.stock, 10),
             }];
         });
