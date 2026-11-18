@@ -85,7 +85,7 @@ const Home = () => {
             <div className="hero__art">
                 <Enso className="hero__enso" size={520}/>
                 <img className="arch hero__photo" src={`${IMG}hero-salon-the.jpg`}
-                     srcSet={`${IMG}hero-salon-the-700.jpg 700w, ${IMG}hero-salon-the.jpg 1200w`}
+                     srcSet={`${IMG}hero-salon-the-700.jpg 490w, ${IMG}hero-salon-the.jpg 840w`}
                      sizes="(min-width: 1024px) 420px, 75vw" fetchPriority="high"
                      alt="Salle à manger japonaise en bois sombre, éclairée par des lanternes" width="420" height="600"/>
             </div>
