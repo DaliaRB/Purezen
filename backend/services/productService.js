@@ -20,6 +20,7 @@ import {
     updateProduct,
     deleteProduct,
     findProductOptions,
+    findBestSellers,
     countProducts,
 } from "../models/productModel.js";
 
@@ -141,6 +142,14 @@ export const normalizeLabel = (value, name, existing = []) => {
 
 //matériaux et pays déjà utilisés : filtres du catalogue et suggestions du formulaire admin
 export const getProductOptions = () => findProductOptions();
+
+// ===========MEILLEURES VENTES (accueil)=============
+
+export const BEST_SELLERS_COUNT = 4; //4 cartes sur une ligne, comme dans la maquette Figma
+
+// Les 4 meubles les plus vendus (commandes payées, expédiées ou livrées). Le nombre est fixé ici, pas par l'URL :
+// personne ne peut demander 10 000 lignes. Tant que la boutique a peu de ventes, la requête complète avec les plus récents.
+export const getBestSellers = () => findBestSellers(BEST_SELLERS_COUNT);
 
 // ===========ADMIN : AJOUTER / MODIFIER / SUPPRIMER=============
 

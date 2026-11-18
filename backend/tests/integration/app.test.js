@@ -21,6 +21,7 @@ const mockFindAllProducts = jest.fn();
 const mockCountProducts = jest.fn();
 const mockLockProduct = jest.fn();
 const mockDecreaseStock = jest.fn();
+const mockFindBestSellers = jest.fn();
 jest.unstable_mockModule("../../models/productModel.js", () => ({
     findAllProducts: mockFindAllProducts,
     findProductById: jest.fn(),
@@ -33,6 +34,7 @@ jest.unstable_mockModule("../../models/productModel.js", () => ({
     increaseStock: jest.fn(),
     findProductOptions: jest.fn(),
     countProducts: mockCountProducts,
+    findBestSellers: mockFindBestSellers,
 }));
 
 const mockFindUserById = jest.fn();
@@ -142,6 +144,14 @@ describe("API PureZen", () => {
             expect(response.status).toBe(200);
             expect(response.headers["x-total-count"]).toBe("24");
             expect(Array.isArray(response.body)).toBe(true);
+        });
+
+        test("GET /products/best-sellers → 200, les meilleures ventes (la route passe avant /:id)", async () => {
+            mockFindBestSellers.mockResolvedValue([{product_id: 2, name: "Chaise Hinoki", sold: 4}]);
+            const response = await request(app).get("/api/v1/products/best-sellers");
+            expect(response.status).toBe(200);
+            expect(response.body[0]).toMatchObject({name: "Chaise Hinoki", sold: 4});
+            expect(mockFindBestSellers).toHaveBeenCalledWith(4);
         });
 
         test("GET /products?universe=CUISINE → 400 avec un message clair", async () => {

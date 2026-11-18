@@ -77,6 +77,31 @@ export const FIND_ALL_PRODUCTS = `
       AND (? IS NULL OR p.name LIKE ?)
 `;
 
+//accueil, « Nos meilleures ventes » : les meubles les plus vendus, sans nouvelle table.
+// On additionne les quantités de order_items, seulement pour les commandes vraiment payées (payée, expédiée, livrée).
+// LEFT JOIN : un meuble jamais vendu reste dans la liste avec 0 vente ; il complète la liste (les plus récents d'abord)
+// tant que la boutique a peu de commandes. Les meubles en rupture de stock ne sont pas mis en avant.
+export const FIND_BEST_SELLERS = `
+    SELECT p.product_id,
+           p.name,
+           p.price,
+           p.stock,
+           p.material,
+           p.image_url,
+           p.image_alt,
+           p.pet_safe,
+           c.name AS category_name,
+           COALESCE(SUM(CASE WHEN o.status IN ('PAID', 'SHIPPED', 'DELIVERED') THEN oi.quantity END), 0) AS sold
+    FROM products AS p
+             JOIN categories AS c ON c.category_id = p.category_id
+             LEFT JOIN order_items AS oi ON oi.product_id = p.product_id
+             LEFT JOIN orders AS o ON o.order_id = oi.order_id
+    WHERE p.stock > 0
+    GROUP BY p.product_id, c.name
+    ORDER BY sold DESC, p.created_at DESC, p.name
+    LIMIT ?
+`;
+
 //le tri : on ne peut pas mettre de ? dans ORDER BY,
 // alors on choisit dans une liste fermée (liste blanche) : rien d'autre ne peut être ajouté à la requête
 export const PRODUCT_SORTS = {

@@ -125,6 +125,11 @@ main:focus { outline: none; }
 .promises h3 { font-size: 1.4rem; margin-bottom: .4em; }
 .rooms { padding: 72px 0; }
 .rooms h2 { font-weight: 400; font-size: clamp(1.8rem, 3.5vw, 2.25rem); margin-bottom: 32px; }
+/* « Nos meilleures ventes » (accueil) : titre à gauche, lien « Tout voir » à droite, 4 cartes produit */
+.best { padding: 72px 0 0; }
+.best__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 32px; }
+.best h2 { font-weight: 400; font-size: clamp(1.8rem, 3.5vw, 2.25rem); margin: 0; }
+.link-more { display: inline-flex; align-items: center; min-height: 44px; font-size: .75rem; letter-spacing: .15em; text-transform: uppercase; color: var(--noyer); white-space: nowrap; }
 .universes { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
 .universes__card { position: relative; display: grid; gap: 6px; text-decoration: none; color: var(--noyer); }
 /* univers « bientôt » : photo grisée, pas de lien ; le texte garde un bon contraste */
@@ -273,6 +278,7 @@ select, input, textarea { min-height: 44px; padding: 8px 12px; border: 1px solid
     .dashboard { grid-template-columns: 1fr 1fr; }
     main { padding: 32px 24px 80px; }
     .grid { grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .grid.grid--4 { grid-template-columns: repeat(4, 1fr); } /* les 4 meilleures ventes sur une ligne */
     .home { margin-bottom: -80px; }
     .product__layout { grid-template-columns: 1fr 1fr; }
     .reassurance { grid-template-columns: repeat(3, auto); justify-content: space-between; padding: 22px max(24px, calc((100vw - 1200px) / 2)); }

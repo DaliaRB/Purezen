@@ -22,6 +22,7 @@ import {
     INCREASE_STOCK,
     FIND_MATERIALS,
     FIND_COUNTRIES,
+    FIND_BEST_SELLERS,
 } from "../constants/dbConstants.js";
 
 // filters = { universe, material, country, petSafe, search } (déjà vérifiés par le service)
@@ -112,3 +113,10 @@ export const findProductOptions = async () => {
 };
 
 /* En résumé : des requêtes préparées, un tri sûr, et des fonctions qui travaillent dans la transaction de commande. */
+
+// Les meilleures ventes de l'accueil (GET /products/best-sellers) : limit vient du service (4).
+// sold arrive en texte depuis MySQL (SUM) : on le remet en nombre.
+export const findBestSellers = async (limit) => {
+    const [results] = await db.query(FIND_BEST_SELLERS, [limit]);
+    return results.map((p) => ({...p, sold: Number(p.sold)}));
+};

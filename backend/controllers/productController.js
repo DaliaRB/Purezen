@@ -15,6 +15,7 @@ import {
     editProduct,
     removeProduct,
     getProductOptions,
+    getBestSellers,
 } from "../services/productService.js";
 import {logEvent} from "../services/auditService.js";
 
@@ -41,6 +42,15 @@ export const productOptions = async (req, res) => {
     try {
         const options = await getProductOptions();
         return res.json(options);
+    } catch (err) {
+        return sendError(res, err);
+    }
+};
+
+// GET /api/v1/products/best-sellers : les 4 meubles les plus vendus, pour la section « Nos meilleures ventes » de l'accueil.
+export const bestSellers = async (req, res) => {
+    try {
+        return res.json(await getBestSellers());
     } catch (err) {
         return sendError(res, err);
     }
