@@ -97,7 +97,7 @@ main:focus { outline: none; }
 .submenu a { text-transform: none; letter-spacing: 0; padding: 6px 0; display: block; }
 .soon { font-size: .7rem; color: var(--taupe); margin-left: 6px; }
 /* pièce sans meuble dans le menu : texte grisé, pas cliquable */
-.submenu__soon { display: flex; align-items: center; min-height: 44px; padding: 0; font: 400 .75rem var(--texte); white-space: nowrap; color: var(--taupe); cursor: default; }
+.submenu__soon { display: flex; align-items: center; min-height: 44px; padding: 0; font: 400 .75rem var(--texte); white-space: nowrap; color: var(--taupe); }
 
 /* accueil (Figma « Desktop · Accueil ») */
 .home { margin-bottom: -64px; }

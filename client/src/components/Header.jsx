@@ -105,12 +105,12 @@ const Header = () => {
                                             <ul>
                                                 {byUniverse[universe].map((room) => (
                                                     <li key={room.category_id}>
-                                                        {/*pièce sans meuble : visible en gris avec « bientôt », mais pas cliquable*/}
-                                                        {room.product_count === 0 ? (
-                                                            <span className="submenu__soon">{room.name}<span className="soon"> bientôt</span></span>
-                                                        ) : (
-                                                            <Link to={roomPath(room.category_id)} onClick={closeMenus}>{room.name}</Link>
-                                                        )}
+                                                        {/*pièce sans meuble : cliquable comme dans le prototype Figma, en gris avec « bientôt » ;
+                                                          elle ouvre la page « pièce vide », qui propose une pièce déjà meublée*/}
+                                                        <Link to={roomPath(room.category_id)} onClick={closeMenus}
+                                                              className={room.product_count === 0 ? "submenu__soon" : undefined}>
+                                                            {room.name}{room.product_count === 0 && <span className="soon"> bientôt</span>}
+                                                        </Link>
                                                     </li>
                                                 ))}
                                             </ul>
