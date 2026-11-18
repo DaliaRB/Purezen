@@ -1,0 +1,14 @@
+{
+  "name": "purezen-e2e",
+  "private": true,
+  "type": "module",
+  "description": "Tests de bout en bout du site PureZen avec Playwright (vrai navigateur, vrai site dans Docker)",
+  "scripts": {
+    "test": "playwright test",
+    "test:voir": "playwright test --headed",
+    "rapport": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1"
+  }
+}
