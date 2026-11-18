@@ -22,7 +22,7 @@ const ROOM_CONTENT = {
     "Plantes d’extérieur": {photo: "plantes-ext", intro: "Érable, bambou, camélia : des plantes qui donnent au balcon et au jardin un air de Japon, saison après saison."},
     "Mobilier pour animaux": {photo: "animaux-mob", intro: "Ils font partie de la famille : des paniers, des niches et des arbres à chat en bois, aussi beaux que le reste de la maison."},
     "Jouets pour animaux": {photo: "animaux-jouets", intro: "Des jouets en matières naturelles, pour jouer ensemble à la maison."},
-    "Plantes sans danger": {photo: "plantes-int", intro: "Toutes nos plantes sans danger pour les chats et les chiens, vérifiées dans la liste de l’ASPCA, réunies au même endroit."},
+    "Plantes sans danger": {photo: "plantes-sans-danger", intro: "Toutes nos plantes sans danger pour les chats et les chiens, vérifiées dans la liste de l’ASPCA, réunies au même endroit."},
 };
 
 //pièce ajoutée plus tard sans texte ni photo : on garde une page correcte (photo du salon, phrase générale)
