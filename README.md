@@ -111,11 +111,11 @@ Tests de bout en bout (un vrai navigateur sur le vrai site, avec Playwright) : l
 
 ```bash
 cd e2e && npm install      # une seule fois
-npx playwright test        # 4 parcours, sur ordinateur et sur téléphone (8 tests) ; utilise le Google Chrome installé
+npx playwright test        # 5 parcours, sur ordinateur et sur téléphone (10 tests) ; utilise le Google Chrome installé
 npx playwright test --headed   # pour regarder le navigateur cliquer
 ```
 
-Les parcours : accueil → meilleure vente → fiche → panier ; catalogue filtré par l'URL ; pages protégées (redirection et 401) ; inscription → e-mail lu dans Mailpit → adresse confirmée → commande possible. Chaque lancement crée 2 comptes de test : l'API accepte 5 inscriptions par heure, `docker compose restart backend` remet le compteur à zéro.
+Les parcours : accueil → meilleure vente → fiche → panier ; catalogue filtré par l'URL ; page pièce (comme la maquette Figma) ; pages protégées (redirection et 401) ; inscription → e-mail lu dans Mailpit → adresse confirmée → commande possible. Chaque lancement crée 2 comptes de test : l'API accepte 5 inscriptions par heure, `docker compose restart backend` remet le compteur à zéro.
 
 La collection Postman (`backend/tests/postman/`) teste l'API réelle : importer la collection et l'environnement, mettre `baseUrl` à `http://localhost:3000/api/v1` avec Docker, remplir `adminPassword`.
 
