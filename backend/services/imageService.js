@@ -32,6 +32,8 @@ const SIGNATURES = [
     {ext: "webp", test: (b) => b.toString("ascii", 0, 4) === "RIFF" && b.toString("ascii", 8, 12) === "WEBP"},
 ];
 
+// Regarde les premiers octets du fichier (sa « signature ») pour savoir si c'est vraiment un JPEG, un PNG
+// ou un WebP. On ne fait pas confiance au nom ni au type annoncé par le navigateur : ils se truquent.
 export const detectImageType = (buffer) => {
     if (!Buffer.isBuffer(buffer) || buffer.length < 12) return null;
     return SIGNATURES.find((s) => s.test(buffer))?.ext || null;
@@ -42,6 +44,7 @@ export const detectImageType = (buffer) => {
 //JPEG : une suite de segments « FF xx + longueur ». On retire APP1 (EXIF, GPS, XMP), APP13 (IPTC) et les commentaires.
 //On garde APP0 (JFIF) et APP2 (profil de couleurs). Après le segment SOS (FF DA), c'est l'image elle-même : on copie tout.
 const JPEG_REMOVED = new Set([0xe1, 0xed, 0xfe]);
+// Parcourt les segments d'un JPEG et garde tout sauf les métadonnées (voir le commentaire au-dessus).
 const stripJpeg = (buf) => {
     const parts = [buf.subarray(0, 2)]; //FF D8 : début de l'image
     let i = 2;
@@ -59,6 +62,7 @@ const stripJpeg = (buf) => {
 
 //PNG : signature (8 octets) puis des blocs « longueur, type, données, CRC ». On retire les textes, l'EXIF et la date.
 const PNG_REMOVED = new Set(["tEXt", "zTXt", "iTXt", "eXIf", "tIME"]);
+// Parcourt les blocs d'un PNG et retire ceux qui contiennent du texte, de l'EXIF ou une date.
 const stripPng = (buf) => {
     const parts = [buf.subarray(0, 8)];
     let i = 8;
@@ -94,6 +98,7 @@ const stripWebp = (buf) => {
     return Buffer.concat([header, body]);
 };
 
+// Choisit le bon nettoyage selon le format détecté par detectImageType.
 export const stripMetadata = (buffer, ext) => {
     if (ext === "jpg") return stripJpeg(buffer);
     if (ext === "png") return stripPng(buffer);
@@ -113,6 +118,8 @@ export const safeBaseName = (originalName = "") => {
     return base || "photo";
 };
 
+// Toute la chaîne de l'envoi d'une photo : type vérifié → nom fabriqué par le serveur → métadonnées retirées
+// → écriture dans UPLOAD_DIR sans jamais écraser un fichier (flag « wx »). Renvoie l'adresse publique de la photo.
 export const saveProductImage = async (file) => {
     if (!file) {
         throw errorBuilder("Choisissez une photo à envoyer.");

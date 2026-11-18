@@ -7,6 +7,7 @@
 import {sendError} from "../helper/errorHandler.js";
 import {getDashboard} from "../services/statsService.js";
 
+// GET /api/v1/admin/stats : les chiffres de la « Vue d'ensemble » (calculés par MySQL dans statsService).
 export const dashboard = async (req, res) => {
     try {
         const stats = await getDashboard();

@@ -12,6 +12,8 @@ import api, {errorMessage} from "../axios/axiosConfig";
 import {useAuth} from "../context/AuthContext";
 import {CLIENT_PATHS} from "../routes/path";
 
+// La page ouverte par le lien de l'e-mail d'inscription : elle lit le jeton dans l'URL
+// et l'envoie à POST /auth/verify-email.
 const ConfirmEmail = () => {
     const [params] = useSearchParams();
     const {user, setUser} = useAuth();

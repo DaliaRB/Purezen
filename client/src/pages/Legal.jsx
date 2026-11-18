@@ -21,6 +21,7 @@ export const LegalNotice = () => (
     </article>
 );
 
+// La politique de confidentialité (RGPD) : données gardées, pourquoi, cookie, paiement, newsletter, vos droits.
 export const Privacy = () => (
     <article className="legal">
         <title>Confidentialité · Pure Zen</title>
@@ -46,6 +47,7 @@ export const Privacy = () => (
     </article>
 );
 
+// Les conditions générales de vente (site fictif, paiement en mode test).
 export const Terms = () => (
     <article className="legal">
         <title>Conditions générales de vente · Pure Zen</title>

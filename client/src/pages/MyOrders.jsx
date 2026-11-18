@@ -17,8 +17,11 @@ import OrderSteps from "../components/OrderSteps";
 import ProfileForm from "../components/ProfileForm";
 import EmailNotice from "../components/EmailNotice";
 
+// Date longue à la française (« 17 novembre 2026 »).
 const formatDate = (value) => new Date(value).toLocaleDateString("fr-FR", {day: "numeric", month: "long", year: "numeric"});
 
+// « Mon compte » : bienvenue, bandeau de confirmation d'e-mail, résumé, commandes avec leur suivi,
+// « Mes informations » et « Supprimer mon compte » (en deux temps, car c'est définitif).
 const MyOrders = () => {
     const {user, setUser} = useAuth();
     const [orders, setOrders] = useState(null);

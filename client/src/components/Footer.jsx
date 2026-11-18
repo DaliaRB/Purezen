@@ -7,6 +7,8 @@ import {Link} from "react-router-dom";
 import {CLIENT_PATHS} from "../routes/path";
 import NewsletterForm from "./NewsletterForm";
 
+// Le pied de page de toutes les pages : la marque, les liens, « Nous contacter » (dans une balise <address>)
+// et le formulaire de la newsletter.
 const Footer = () => (
     <footer className="footer">
         <div className="footer__cols">

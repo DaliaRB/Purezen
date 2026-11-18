@@ -16,13 +16,18 @@ import {UNIVERSE_LABELS} from "../utils/format";
 
 //largeur où l'en-tête passe en mode compact (même valeur que dans index.css)
 const COMPACT = "(min-width: 1024px) and (max-width: 1279px)";
+// Prévient React quand la largeur de l'écran passe au-dessus ou en dessous du seuil « compact »
+// (utilisé avec useSyncExternalStore, la façon recommandée de lire une valeur du navigateur).
 const subscribeCompact = (callback) => {
     const media = window.matchMedia(COMPACT);
     media.addEventListener("change", callback);
     return () => media.removeEventListener("change", callback);
 };
+// Vrai si l'écran est entre 1024 et 1279 px : on raccourcit alors le texte de la recherche.
 const isCompact = () => window.matchMedia(COMPACT).matches;
 
+// L'en-tête : menu (avec « Pièces à vivre »), nom du site, recherche, « Bonjour, Léa » ou « Administration »,
+// bouton de déconnexion et panier. Sur téléphone, le menu s'ouvre avec le bouton ☰ et la page derrière est bloquée.
 const Header = () => {
     const {user, isAuthenticated, isAdmin, logout} = useAuth();
     const {count} = useCart();

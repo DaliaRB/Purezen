@@ -9,6 +9,7 @@ import {STATUS_LABELS} from "../utils/format";
 
 const STEPS = ["PAID", "SHIPPED", "DELIVERED"];
 
+// Reçoit le statut d'une commande (prop « status ») et affiche les étapes Payée → Expédiée → Livrée.
 const OrderSteps = ({status}) => {
     const current = STEPS.indexOf(status);
 

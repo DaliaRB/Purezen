@@ -21,6 +21,7 @@ const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{12,64
 
 //ce qu'on renvoie au front: jamais le hash du password
 
+// Ce qu'on renvoie au navigateur à propos d'un utilisateur : jamais l'empreinte du mot de passe.
 const publicUser =(user) =>({
     id:user.user_id,
     first_name: user.first_name,
@@ -62,6 +63,7 @@ export const confirmEmail = async (token) => {
     return {email: user.email};
 };
 
+// E-mail en minuscules et sans espaces autour, puis vérifié : « Lea@Exemple.fr » et « lea@exemple.fr » sont le même compte.
 const cleanEmail = (email) => {
     const clean = checkText(email,"Email",255 ).toLowerCase();
     if (!EMAIL_REGEX.test(clean)) {
@@ -70,6 +72,9 @@ const cleanEmail = (email) => {
     return clean;
 };
 
+// L'inscription, étape par étape : champs obligatoires, e-mail, mot de passe fort (CNIL), case RGPD,
+// puis e-mail déjà utilisé ? (message neutre), hachage bcrypt, création du compte, envoi du lien de confirmation.
+// Appelé par authController.register, qui pose ensuite le cookie.
 export const registerUser = async (body) => {
     if (!body) throw errorBuilder("Tous les champs sont obligatoires.");
     const {last_name, first_name, email, password, rgpd_consent} = body;
@@ -100,6 +105,8 @@ export const registerUser = async (body) => {
     return {user: publicData, token: generateToken(user)};
 };
 
+// La connexion : même message si l'e-mail est inconnu ou si le mot de passe est faux (anti-énumération),
+// bcrypt compare les empreintes, puis on vérifie que le compte est actif. Renvoie l'utilisateur public et le jeton.
 export const loginUser = async (body) => {
     if (!body || typeof body.email !=="string" || typeof body.password !=="string") {
         throw  errorBuilder("Email et mot de passe obligatoires.");

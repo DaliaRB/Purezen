@@ -29,10 +29,13 @@ const TOKEN_REGEX = /^[a-f0-9]{64}$/;
 
 //un jeton = 32 octets aléatoires (64 caractères) ; en base, seulement son empreinte
 const newToken = () => randomBytes(32).toString("hex");
+// L'empreinte SHA-256 d'un jeton : c'est elle qu'on range en base, jamais le jeton lui-même.
 const hashToken = (token) => createHash("sha256").update(token).digest("hex");
 
 export const NEUTRAL_MESSAGE = "Merci ! Si cette adresse n’est pas encore inscrite, un e-mail de confirmation vient de lui être envoyé.";
 
+// Étape 1 du double consentement : on vérifie l'e-mail et la case, on enregistre l'adresse « en attente »
+// et on envoie le lien de confirmation. Toujours le même message, pour ne rien révéler.
 export const subscribe = async (body) => {
     const email = checkText(body?.email, "E-mail", 255).toLowerCase();
     if (!EMAIL_REGEX.test(email)) {
@@ -62,6 +65,7 @@ export const subscribe = async (body) => {
     return {message: NEUTRAL_MESSAGE};
 };
 
+// Étape 2 : le clic sur le lien. L'adresse passe « confirmée » si le lien existe et n'a pas expiré.
 export const confirm = async (token) => {
     if (typeof token !== "string" || !TOKEN_REGEX.test(token)) {
         throw errorBuilder("Lien de confirmation invalide.");
@@ -72,6 +76,7 @@ export const confirm = async (token) => {
     }
 };
 
+// Le lien de désinscription : l'adresse est effacée de la base.
 export const unsubscribe = async (token) => {
     if (typeof token !== "string" || !TOKEN_REGEX.test(token)) {
         throw errorBuilder("Lien de désinscription invalide.");
@@ -82,6 +87,7 @@ export const unsubscribe = async (token) => {
 
 // ===========ADMIN=============
 
+// Transforme le comptage SQL en {confirmed, pending} pour l'écran de l'admin.
 export const getNewsletterStats = async () => {
     const stats = {confirmed: 0, pending: 0};
     for (const row of await countSubscribers()) {

@@ -9,6 +9,8 @@ import {Link} from "react-router-dom";
 import {productPath} from "../routes/path";
 import {formatPrice} from "../utils/format";
 
+// La carte d'un meuble dans les grilles (catalogue, pièce, accueil) : photo, pièce, matériau, nom, prix,
+// et un lien vers la fiche. Reçoit le meuble par la prop « product ».
 const ProductCard = ({product}) => (
     <article className="card">
         <Link to={productPath(product.product_id)} className="card__link">

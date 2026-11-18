@@ -9,6 +9,10 @@ import {sendError} from "../helper/errorHandler.js";
 import {readStripeEvent} from "../services/paymentService.js";
 import {handleStripeEvent} from "../services/orderService.js";
 
+// POST /api/v1/webhooks/stripe : Stripe nous prévient qu'un paiement est fini (ou que la page a expiré).
+// 1. On vérifie la signature avec le texte BRUT de la requête : c'est pour ça que cette route passe avant express.json.
+// 2. Signature fausse → 400 : un pirate ne peut pas envoyer un faux « paiement accepté ».
+// 3. On répond 200 vite, sinon Stripe renvoie le même message plusieurs fois.
 export const stripeWebhook = async (req, res) => {
     let event;
     try {

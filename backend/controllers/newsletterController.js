@@ -9,6 +9,8 @@ import {sendError} from "../helper/errorHandler.js";
 import {confirm, getNewsletterStats, sendNewsletter, subscribe, unsubscribe} from "../services/newsletterService.js";
 import {logEvent} from "../services/auditService.js";
 
+// POST /api/v1/newsletter/subscribe : le formulaire du pied de page.
+// Réponse 202 (« accepté ») : l'inscription ne sera finie qu'après le clic dans l'e-mail.
 export const subscribeNewsletter = async (req, res) => {
     try {
         const result = await subscribe(req.body);
@@ -18,6 +20,7 @@ export const subscribeNewsletter = async (req, res) => {
     }
 };
 
+// POST /api/v1/newsletter/confirm : la page /newsletter/confirmer envoie ici le jeton du lien.
 export const confirmNewsletter = async (req, res) => {
     try {
         await confirm(req.body?.token);
@@ -27,6 +30,7 @@ export const confirmNewsletter = async (req, res) => {
     }
 };
 
+// POST /api/v1/newsletter/unsubscribe : le lien « Se désinscrire » de chaque newsletter mène ici.
 export const unsubscribeNewsletter = async (req, res) => {
     try {
         await unsubscribe(req.body?.token);
@@ -38,6 +42,7 @@ export const unsubscribeNewsletter = async (req, res) => {
 
 // ===========ADMIN=============
 
+// GET /api/v1/admin/newsletter : nombre d'abonnés confirmés et en attente (onglet « Newsletter »).
 export const newsletterStats = async (req, res) => {
     try {
         return res.json(await getNewsletterStats());
@@ -46,6 +51,8 @@ export const newsletterStats = async (req, res) => {
     }
 };
 
+// POST /api/v1/admin/newsletter/send : l'admin envoie une newsletter.
+// Après l'envoi, on note dans le journal qui a envoyé quoi et à combien de personnes.
 export const sendNewsletterIssueController = async (req, res) => {
     try {
         const result = await sendNewsletter(req.body);

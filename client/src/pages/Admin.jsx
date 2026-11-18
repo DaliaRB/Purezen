@@ -36,6 +36,7 @@ const EMPTY_PRODUCT = {
     image_url: "", image_alt: "", pet_safe: false, category_id: "",
 };
 
+// Date courte à la française (« 17 nov. 2026 ») pour les tableaux de l'admin.
 const formatDate = (value) => new Date(value).toLocaleDateString("fr-FR", {day: "numeric", month: "short", year: "numeric"});
 
 //petite étiquette de stock : rupture (0), stock faible (1 à 3), sinon le nombre seul
@@ -558,6 +559,8 @@ const AuditTab = () => {
 
 const TABS = {dashboard: "Vue d’ensemble", products: "Meubles", orders: "Commandes", users: "Comptes", newsletter: "Newsletter", audit: "Journal"};
 
+// La page d'administration : un titre, des onglets (role="tab" pour le lecteur d'écran) et l'onglet choisi.
+// openTab permet à la vue d'ensemble d'ouvrir un autre onglet déjà filtré (ex. commandes à expédier).
 const Admin = () => {
     const {user} = useAuth();
     const [tab, setTab] = useState("dashboard");

@@ -7,6 +7,8 @@
 // un jeton JWT signé avec le secret du .env
 import jwt from 'jsonwebtoken';
 
+// Fabrique le jeton JWT de connexion : il contient seulement l'id de l'utilisateur, signé avec JWT_SECRET,
+// valable 1 jour. Le rôle n'y est pas : authMiddleware le relit en base à chaque requête.
 export const generateToken=(user) =>{
     return jwt.sign({
         id: user.user_id,

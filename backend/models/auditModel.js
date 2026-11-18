@@ -8,6 +8,7 @@
 //accès NoSQL : la collection audit_logs de MongoDB
 import {getMongoDb} from "../config/mongo.js";
 
+// Écrit un événement du journal dans la collection audit_logs de MongoDB (un document JSON).
 export const insertAuditLog = async (log) => {
     const db = await getMongoDb();
     await db.collection("audit_logs").insertOne(log);

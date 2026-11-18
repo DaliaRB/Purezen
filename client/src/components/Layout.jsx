@@ -12,6 +12,7 @@ import Header from "./Header";
 import Footer from "./Footer";
 import CookieBanner from "./CookieBanner";
 
+// La mise en page commune. <Outlet/> est l'endroit où React Router affiche la page demandée.
 const Layout = () => {
     const {pathname, hash} = useLocation();
 

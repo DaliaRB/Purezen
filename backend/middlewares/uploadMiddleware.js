@@ -22,6 +22,8 @@ const MESSAGES = {
     LIMIT_FIELD_COUNT: "Envoyez seulement la photo.",
 };
 
+// Reçoit la photo envoyée en « multipart/form-data » (champ « image ») avec multer, en mémoire.
+// Si multer refuse (trop lourd, trop de fichiers), on répond 400 avec un message clair au lieu d'une erreur 500.
 export const receiveImage = (req, res, next) => {
     receiver(req, res, (err) => {
         if (!err) return next();

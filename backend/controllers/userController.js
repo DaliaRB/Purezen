@@ -8,6 +8,8 @@ import {sendError} from "../helper/errorHandler.js";
 import {changeProfile, changeUserActive, deleteAccount, getProfile, getUsers} from "../services/userService.js";
 import {logEvent} from "../services/auditService.js";
 
+// DELETE /api/v1/users/me : « Supprimer mon compte » (RGPD). Les commandes restent, sans lien avec la personne
+// (ON DELETE SET NULL). On efface aussi le cookie : la personne est déconnectée.
 export const deleteMe = async (req, res) => {
     try {
         await deleteAccount(req.user.id);
@@ -19,6 +21,7 @@ export const deleteMe = async (req, res) => {
     }
 };
 
+// GET /api/v1/users/me : « Mes informations » (nom, adresse, téléphone), jamais le mot de passe.
 export const myProfile = async (req, res) => {
     try {
         const profile = await getProfile(req.user.id);
@@ -28,6 +31,8 @@ export const myProfile = async (req, res) => {
     }
 };
 
+// PATCH /api/v1/users/me : corriger ses informations (droit de rectification). L'e-mail et le rôle envoyés
+// par le navigateur sont ignorés par le service.
 export const updateMyProfile = async (req, res) => {
     try {
         const profile = await changeProfile(req.user.id, req.body);
@@ -40,6 +45,7 @@ export const updateMyProfile = async (req, res) => {
 
 // ===========ADMIN=============
 
+// GET /api/v1/admin/users : l'onglet « Comptes » de l'admin.
 export const getAllUsers = async (req, res) => {
     try {
         const users = await getUsers();
@@ -49,6 +55,8 @@ export const getAllUsers = async (req, res) => {
     }
 };
 
+// PATCH /api/v1/admin/users/:id/deactivate : désactiver un compte (il ne peut plus se connecter).
+// Un admin ne peut pas se désactiver lui-même (vérifié par le service).
 export const deactivate = async (req, res) => {
     try {
         await changeUserActive(req.user.id, req.params.id, false);
@@ -63,6 +71,7 @@ export const deactivate = async (req, res) => {
     }
 };
 
+// PATCH /api/v1/admin/users/:id/activate : réactiver un compte.
 export const activate = async (req, res) => {
     try {
         await changeUserActive(req.user.id, req.params.id, true);

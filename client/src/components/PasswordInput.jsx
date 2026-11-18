@@ -10,6 +10,8 @@
  */
 import {useState} from "react";
 
+// Un champ mot de passe réutilisable. useState garde « visible ou pas » ;
+// cliquer sur le bouton inverse cette valeur, et React réaffiche le champ avec type « text » ou « password ».
 const PasswordInput = ({id, ...inputProps}) => {
     const [visible, setVisible] = useState(false);
 

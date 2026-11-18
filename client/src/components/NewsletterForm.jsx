@@ -11,6 +11,8 @@ import {Link} from "react-router-dom";
 import api, {errorMessage} from "../axios/axiosConfig";
 import {CLIENT_PATHS} from "../routes/path";
 
+// Le formulaire de la newsletter : e-mail + case de consentement → POST /newsletter/subscribe.
+// La suite (l'e-mail de confirmation) est gérée par l'API.
 const NewsletterForm = () => {
     const [email, setEmail] = useState("");
     const [consent, setConsent] = useState(false);

@@ -10,6 +10,9 @@ import {Navigate, useLocation} from "react-router-dom";
 import {useAuth} from "../context/AuthContext";
 import {CLIENT_PATHS} from "../routes/path";
 
+// Garde les pages réservées aux personnes connectées (Mon compte, Merci). Pendant que AuthContext
+// demande « qui est connecté ? » à l'API, on affiche « Chargement » ; sinon on renvoie vers la connexion
+// en retenant la page demandée, pour y revenir après.
 const ProtectedRoute = ({children}) => {
     const {authLoading, isAuthenticated} = useAuth();
     const location = useLocation();

@@ -8,6 +8,9 @@ import {sendError} from "../helper/errorHandler.js";
 import {listUploadedImages, saveProductImage} from "../services/imageService.js";
 import {logEvent} from "../services/auditService.js";
 
+// POST /api/v1/admin/images : l'admin envoie une photo depuis le formulaire « Ajouter un meuble ».
+// Le middleware receiveImage a déjà reçu le fichier (req.file) ; le service le vérifie, le nettoie et l'enregistre.
+// Réponse 201 avec l'adresse de la photo, que le formulaire sélectionne aussitôt.
 export const uploadImage = async (req, res) => {
     try {
         const image = await saveProductImage(req.file);
@@ -18,6 +21,7 @@ export const uploadImage = async (req, res) => {
     }
 };
 
+// GET /api/v1/admin/images : la liste des photos déjà envoyées, pour la liste déroulante du formulaire.
 export const uploadedImages = async (req, res) => {
     try {
         const images = await listUploadedImages();
