@@ -5,10 +5,8 @@
  */
 import {Link} from "react-router-dom";
 import {CLIENT_PATHS} from "../routes/path";
-import NewsletterForm from "./NewsletterForm";
 
-// Le pied de page de toutes les pages : la marque, les liens, « Nous contacter » (dans une balise <address>)
-// et le formulaire de la newsletter.
+// Le pied de page de toutes les pages : la marque, les liens et « Nous contacter » (dans une balise <address>).
 const Footer = () => (
     <footer className="footer">
         <div className="footer__cols">
@@ -43,8 +41,6 @@ const Footer = () => (
                 </address>
             </div>
         </div>
-        {/*inscription à la newsletter : double consentement, désinscription en un clic*/}
-        <div className="footer__newsletter"><NewsletterForm/></div>
         <p className="footer__copy">© 2026 Pure Zen — projet de formation DWWM (site fictif)</p>
     </footer>
 );

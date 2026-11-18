@@ -14,8 +14,6 @@ export const CLIENT_PATHS = {
     login: "/connexion",
     register: "/inscription",
     confirmEmail: "/confirmer-email",
-    newsletterConfirm: "/newsletter/confirmer",
-    newsletterUnsubscribe: "/newsletter/desinscription",
     myOrders: "/compte/commandes",
     admin: "/admin",
     legal: "/mentions-legales",

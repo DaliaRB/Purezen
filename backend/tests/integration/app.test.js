@@ -55,25 +55,8 @@ jest.unstable_mockModule("../../models/userModel.js", () => ({
 }));
 
 //faux service d'e-mail : aucun e-mail n'est envoyé pendant les tests
-const mockSendNewsletterConfirmation = jest.fn();
 jest.unstable_mockModule("../../services/mailService.js", () => ({
     sendVerificationEmail: jest.fn(),
-    sendNewsletterConfirmation: mockSendNewsletterConfirmation,
-    sendNewsletterIssue: jest.fn(),
-}));
-
-//faux model de la newsletter : pas de base pendant les tests
-const mockFindSubscriberByEmail = jest.fn();
-const mockInsertSubscriber = jest.fn();
-jest.unstable_mockModule("../../models/newsletterModel.js", () => ({
-    findSubscriberByEmail: mockFindSubscriberByEmail,
-    insertSubscriber: mockInsertSubscriber,
-    renewConfirmation: jest.fn(),
-    confirmSubscriber: jest.fn(async () => false),
-    deleteSubscriber: jest.fn(),
-    countSubscribers: jest.fn(async () => []),
-    findConfirmedSubscribers: jest.fn(async () => []),
-    setUnsubscribeToken: jest.fn(),
 }));
 
 const mockSaveOrder = jest.fn();
@@ -397,42 +380,6 @@ describe("API PureZen", () => {
                 .attach("image", png, "client.png");
             expect(response.status).toBe(403);
             expect(readdirSync(uploadDir)).toHaveLength(before);
-        });
-    });
-
-    describe("Newsletter", () => {
-        test("inscription d'une nouvelle adresse → 202, message neutre, e-mail de confirmation envoyé", async () => {
-            mockFindSubscriberByEmail.mockResolvedValue(undefined);
-            const response = await request(app).post("/api/v1/newsletter/subscribe").send({email: "Nouveau@Exemple.fr", consent: true});
-            expect(response.status).toBe(202);
-            expect(response.body.message).toMatch(/Si cette adresse/);
-            expect(mockInsertSubscriber.mock.calls[0][0]).toBe("nouveau@exemple.fr");
-            expect(mockSendNewsletterConfirmation).toHaveBeenCalled();
-        });
-
-        test("adresse déjà confirmée → même message neutre, mais aucun e-mail (pas d'énumération)", async () => {
-            mockFindSubscriberByEmail.mockResolvedValue({subscriber_id: 3, email: "lea@exemple.fr", status: "CONFIRMED"});
-            const response = await request(app).post("/api/v1/newsletter/subscribe").send({email: "lea@exemple.fr", consent: true});
-            expect(response.status).toBe(202);
-            expect(response.body.message).toMatch(/Si cette adresse/);
-            expect(mockSendNewsletterConfirmation).not.toHaveBeenCalled();
-        });
-
-        test("sans la case de consentement → 400, rien n'est enregistré", async () => {
-            const response = await request(app).post("/api/v1/newsletter/subscribe").send({email: "a@exemple.fr"});
-            expect(response.status).toBe(400);
-            expect(mockInsertSubscriber).not.toHaveBeenCalled();
-        });
-
-        test("lien de confirmation inconnu → 400", async () => {
-            const response = await request(app).post("/api/v1/newsletter/confirm").send({token: "c".repeat(64)});
-            expect(response.status).toBe(400);
-        });
-
-        test("envoyer une newsletter avec un compte client → 403", async () => {
-            mockFindUserById.mockResolvedValue(customer);
-            const response = await request(app).post("/api/v1/admin/newsletter/send").set("Cookie", cookieFor(1)).send({subject: "x", message: "y"});
-            expect(response.status).toBe(403);
         });
     });
 });

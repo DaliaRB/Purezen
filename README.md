@@ -80,16 +80,6 @@ Base déjà créée avant le 18/11/2026 : ajouter les colonnes une fois, avec le
 docker compose exec -T mysql sh -c 'mysql --default-character-set=utf8mb4 -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" purezen' < backend/database/migrations/2026-11-18-confirmation-email.sql
 ```
 
-### Newsletter (double consentement)
-
-Le pied de page propose la newsletter : e-mail + case à cocher, puis lien de confirmation par e-mail (Mailpit en local). Tant que la personne n'a pas cliqué, elle ne reçoit rien. Chaque newsletter contient un lien de désinscription en un clic, qui efface l'adresse. L'admin envoie la newsletter depuis l'onglet « Newsletter » de l'administration.
-
-Base déjà créée avant le 18/11/2026 : créer la table une fois, avec le compte admin MySQL :
-
-```bash
-docker compose exec -T mysql sh -c 'mysql --default-character-set=utf8mb4 -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" purezen' < backend/database/migrations/2026-11-18-newsletter.sql
-```
-
 ### Paiement Stripe en local
 
 Pour que la commande passe à « payée », Stripe doit pouvoir prévenir l'API :
@@ -134,7 +124,6 @@ La collection Postman (`backend/tests/postman/`) teste l'API réelle : importer 
 
 - **Stack:** React 19 + Vite front end, Node.js 26 + Express 5 REST API, MySQL 8.4 for the shop data, MongoDB 8 for the audit log, Stripe Checkout in test mode.
 - **Security:** e-mail address confirmation (hashed one-time token, Mailpit locally), bcrypt password hashing, JWT stored in an httpOnly SameSite=Strict cookie, role-based access (CUSTOMER / ADMIN), rate limiting, prepared statements, Helmet and CORS, least-privilege database account.
-- **Newsletter:** double opt-in (consent checkbox + confirmation link), one-click unsubscribe that deletes the address, sent by the admin to confirmed subscribers only.
 - **Run it:** copy `.env.example` to `.env` and `backend/.env.example` to `backend/.env`, fill in the passwords, then run `docker compose up -d --build` and open http://localhost:3000.
 - **Architecture:** Nginx serves the React build and proxies `/api` to the Express container, so the browser only talks to one origin. The API container runs as a non-root user and is not exposed outside the Docker network.
 - **Tests:** Jest + Supertest (`npm test` in `backend`), Vitest + React Testing Library (`npm test` in `client`), a Postman collection, and a GitHub Actions CI on every push and pull request.

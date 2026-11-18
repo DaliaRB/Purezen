@@ -3,7 +3,6 @@ USE purezen;
 
 
 -- Pour relancer le seed sans doublons, delte enfants puis parents
-DELETE FROM newsletter_subscribers;
 DELETE FROM order_items;
 DELETE FROM orders;
 DELETE FROM users;
