@@ -77,6 +77,19 @@ CREATE TABLE order_items (
                                  REFERENCES products(product_id)
 ) ENGINE=InnoDB;
 
+-- 6. newsletter_subscribers : les abonnés à la newsletter (sans lien avec users : un visiteur peut s'abonner)
+--    double consentement : l'adresse n'est CONFIRMED qu'après le clic sur le lien reçu par e-mail
+CREATE TABLE newsletter_subscribers (
+                                        subscriber_id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+                                        email                  VARCHAR(255) NOT NULL UNIQUE,
+                                        status                 ENUM('PENDING','CONFIRMED') NOT NULL DEFAULT 'PENDING',
+                                        confirm_token_hash     CHAR(64) UNIQUE,          -- empreinte du lien de confirmation
+                                        confirm_expires_at     DATETIME,
+                                        unsubscribe_token_hash CHAR(64) NOT NULL UNIQUE, -- empreinte du lien de désinscription
+                                        created_at             DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                                        confirmed_at           DATETIME
+) ENGINE=InnoDB;
+
 -- Index : accélèrent les recherches fréquentes
 CREATE INDEX idx_products_price      ON products(price);
 CREATE INDEX idx_categories_universe ON categories(universe, display_order);

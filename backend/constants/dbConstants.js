@@ -375,6 +375,66 @@ export const MARK_EMAIL_VERIFIED = `
     WHERE user_id = ?
 `;
 
+//===========NEWSLETTER==============
+
+export const FIND_SUBSCRIBER_BY_EMAIL = `
+    SELECT subscriber_id, email, status
+    FROM newsletter_subscribers
+    WHERE email = ?
+    LIMIT 1
+`;
+
+//nouvel abonné : en attente tant qu'il n'a pas cliqué sur le lien de confirmation (24 h)
+export const INSERT_SUBSCRIBER = `
+    INSERT INTO newsletter_subscribers (email, confirm_token_hash, confirm_expires_at, unsubscribe_token_hash)
+    VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 24 HOUR), ?)
+`;
+
+//abonné encore en attente qui redemande : un nouveau lien remplace l'ancien
+export const RENEW_SUBSCRIBER_CONFIRMATION = `
+    UPDATE newsletter_subscribers
+    SET confirm_token_hash = ?,
+        confirm_expires_at = DATE_ADD(NOW(), INTERVAL 24 HOUR)
+    WHERE subscriber_id = ?
+`;
+
+//le clic sur le lien : seulement si le lien est encore valable
+export const CONFIRM_SUBSCRIBER = `
+    UPDATE newsletter_subscribers
+    SET status             = 'CONFIRMED',
+        confirmed_at       = NOW(),
+        confirm_token_hash = NULL,
+        confirm_expires_at = NULL
+    WHERE confirm_token_hash = ?
+      AND confirm_expires_at > NOW()
+`;
+
+//désinscription : l'adresse est effacée (RGPD), pas seulement désactivée
+export const DELETE_SUBSCRIBER_BY_UNSUBSCRIBE = `
+    DELETE
+    FROM newsletter_subscribers
+    WHERE unsubscribe_token_hash = ?
+`;
+
+export const COUNT_SUBSCRIBERS = `
+    SELECT status, COUNT(*) AS count
+    FROM newsletter_subscribers
+    GROUP BY status
+`;
+
+export const FIND_CONFIRMED_SUBSCRIBERS = `
+    SELECT subscriber_id, email
+    FROM newsletter_subscribers
+    WHERE status = 'CONFIRMED'
+`;
+
+//à chaque envoi, un lien de désinscription neuf (on ne garde que son empreinte)
+export const SET_UNSUBSCRIBE_TOKEN = `
+    UPDATE newsletter_subscribers
+    SET unsubscribe_token_hash = ?
+    WHERE subscriber_id = ?
+`;
+
 //===========MON PROFIL==============
 
 //les informations du client connecté (jamais le hash du mot de passe)

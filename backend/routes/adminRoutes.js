@@ -13,6 +13,7 @@ import {adminOrder, allOrders, updateStatus} from "../controllers/orderControlle
 import {dashboard} from "../controllers/statsController.js";
 import {uploadedImages, uploadImage} from "../controllers/imageController.js";
 import {receiveImage} from "../middlewares/uploadMiddleware.js";
+import {newsletterStats, sendNewsletterIssueController} from "../controllers/newsletterController.js";
 import {activate, deactivate, getAllUsers} from "../controllers/userController.js";
 import {readAuditLogs} from "../controllers/auditController.js";
 
@@ -40,6 +41,10 @@ router.patch("/orders/:id/status", updateStatus);
 router.get("/users", getAllUsers);
 router.patch("/users/:id/deactivate", deactivate);
 router.patch("/users/:id/activate", activate);
+
+// =======NEWSLETTER : nombre d'abonnés, envoi aux abonnés confirmés==========
+router.get("/newsletter", newsletterStats);
+router.post("/newsletter/send", sendNewsletterIssueController);
 
 // =======JOURNAL D'AUDIT (MongoDB)==========
 router.get("/audit", readAuditLogs);
