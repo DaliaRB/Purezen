@@ -9,18 +9,20 @@ import {beforeEach, describe, expect, jest, test} from "@jest/globals";
 const mockFindAllProducts = jest.fn();
 const mockFindProductById = jest.fn();
 const mockSaveProduct = jest.fn();
+const mockCountProducts = jest.fn();
 
 jest.unstable_mockModule("../../../models/productModel.js", () => ({
     findAllProducts: mockFindAllProducts,
     findProductById: mockFindProductById,
     saveProduct: mockSaveProduct,
+    countProducts: mockCountProducts,
     findProductOptions: async () => ({materials: ["Chêne", "Plantes"], countries: ["France", "Japon"]}),
     updateProduct: jest.fn(),
     deleteProduct: jest.fn(),
 }));
 
 //on importe le service APRÈS avoir remplacé le model
-const {getProducts, getProductById, createProduct} = await import("../../../services/productService.js");
+const {getProducts, getProductById, createProduct, getProductsPage} = await import("../../../services/productService.js");
 
 describe("productService.getProducts", () => {
 
@@ -138,5 +140,28 @@ describe("productService.createProduct : matériau et pays protégés contre l'e
     test("plante « sans danger pour les animaux » → acceptée", async () => {
         await createProduct({...valid, material: "plantes", pet_safe: true});
         expect(mockSaveProduct).toHaveBeenCalledWith(expect.objectContaining({material: "Plantes", pet_safe: true}));
+    });
+});
+
+describe("productService.getProductsPage : pagination", () => {
+    beforeEach(() => {
+        jest.clearAllMocks();
+        mockFindAllProducts.mockResolvedValue([]);
+        mockCountProducts.mockResolvedValue(24);
+    });
+
+    test("?page=2 → 12 meubles à partir du 13e, et le total", async () => {
+        const result = await getProductsPage({page: "2"});
+        expect(mockFindAllProducts).toHaveBeenCalledWith(expect.any(Object), "name", {limit: 12, offset: 12});
+        expect(result).toMatchObject({total: 24, page: 2, limit: 12});
+    });
+
+    test.each([["0"], ["-1"], ["abc"], ["2.5"], ["5000"]])("?page=%s → 400, la base n'est pas appelée", async (page) => {
+        await expect(getProductsPage({page})).rejects.toMatchObject({statusCode: 400});
+        expect(mockFindAllProducts).not.toHaveBeenCalled();
+    });
+
+    test("?limit=100 → 400 (48 au maximum)", async () => {
+        await expect(getProductsPage({page: "1", limit: "100"})).rejects.toMatchObject({statusCode: 400});
     });
 });

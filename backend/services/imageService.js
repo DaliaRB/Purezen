@@ -5,7 +5,9 @@
  *    un fichier texte renommé « photo.jpg » est refusé ;
  *  - le NOM est fabriqué par le serveur (lettres, chiffres, tirets + un code aléatoire) : pas de « ../ »,
  *    pas d'écrasement d'une photo existante ;
- *  - la TAILLE est limitée à 2 Mo (dans le middleware), et seul un admin peut envoyer (routes /admin).
+ *  - la TAILLE est limitée à 2 Mo (dans le middleware), et seul un admin peut envoyer (routes /admin) ;
+ *  - les MÉTADONNÉES sont retirées avant l'enregistrement : une photo de téléphone peut contenir le lieu (GPS),
+ *    la date et l'appareil. Je parcours les blocs du fichier et je supprime ceux qui les contiennent.
  * Les photos sont rangées dans UPLOAD_DIR (un volume Docker partagé avec Nginx, qui les sert aux visiteurs).
  *
  * In English: Validates (magic bytes), names and stores admin-uploaded product photos.
@@ -35,6 +37,70 @@ export const detectImageType = (buffer) => {
     return SIGNATURES.find((s) => s.test(buffer))?.ext || null;
 };
 
+// ===========RETIRER LES MÉTADONNÉES=============
+
+//JPEG : une suite de segments « FF xx + longueur ». On retire APP1 (EXIF, GPS, XMP), APP13 (IPTC) et les commentaires.
+//On garde APP0 (JFIF) et APP2 (profil de couleurs). Après le segment SOS (FF DA), c'est l'image elle-même : on copie tout.
+const JPEG_REMOVED = new Set([0xe1, 0xed, 0xfe]);
+const stripJpeg = (buf) => {
+    const parts = [buf.subarray(0, 2)]; //FF D8 : début de l'image
+    let i = 2;
+    while (i + 4 <= buf.length && buf[i] === 0xff) {
+        const marker = buf[i + 1];
+        if (marker === 0xda) break; //début des données de l'image
+        const length = buf.readUInt16BE(i + 2); //la longueur compte ses 2 octets, pas le marqueur
+        if (length < 2) throw new RangeError("segment JPEG invalide");
+        if (!JPEG_REMOVED.has(marker)) parts.push(buf.subarray(i, i + 2 + length));
+        i += 2 + length;
+    }
+    parts.push(buf.subarray(i));
+    return Buffer.concat(parts);
+};
+
+//PNG : signature (8 octets) puis des blocs « longueur, type, données, CRC ». On retire les textes, l'EXIF et la date.
+const PNG_REMOVED = new Set(["tEXt", "zTXt", "iTXt", "eXIf", "tIME"]);
+const stripPng = (buf) => {
+    const parts = [buf.subarray(0, 8)];
+    let i = 8;
+    while (i + 12 <= buf.length) {
+        const length = buf.readUInt32BE(i);
+        const type = buf.toString("ascii", i + 4, i + 8);
+        const end = i + 12 + length;
+        if (!PNG_REMOVED.has(type)) parts.push(buf.subarray(i, end));
+        i = end;
+    }
+    return Buffer.concat(parts);
+};
+
+//WebP : « RIFF taille WEBP » puis des blocs « type, taille, données (longueur paire) ». On retire EXIF et XMP,
+//on enlève leurs drapeaux dans l'en-tête VP8X, et on recalcule la taille totale du fichier.
+const stripWebp = (buf) => {
+    const parts = [];
+    let i = 12;
+    while (i + 8 <= buf.length) {
+        const type = buf.toString("ascii", i, i + 4);
+        const size = buf.readUInt32LE(i + 4);
+        const end = i + 8 + size + (size % 2);
+        if (type !== "EXIF" && type !== "XMP ") {
+            const chunk = Buffer.from(buf.subarray(i, end));
+            if (type === "VP8X") chunk[8] &= ~(0x08 | 0x04); //drapeaux EXIF (0x08) et XMP (0x04)
+            parts.push(chunk);
+        }
+        i = end;
+    }
+    const body = Buffer.concat(parts);
+    const header = Buffer.from(buf.subarray(0, 12));
+    header.writeUInt32LE(body.length + 4, 4); //taille = « WEBP » + les blocs
+    return Buffer.concat([header, body]);
+};
+
+export const stripMetadata = (buffer, ext) => {
+    if (ext === "jpg") return stripJpeg(buffer);
+    if (ext === "png") return stripPng(buffer);
+    if (ext === "webp") return stripWebp(buffer);
+    return buffer;
+};
+
 //« Table Kaze (bambou).JPG » → « table-kaze-bambou » : sans accent, en minuscules, 40 caractères maximum
 export const safeBaseName = (originalName = "") => {
     const base = path.parse(String(originalName)).name
@@ -59,7 +125,13 @@ export const saveProductImage = async (file) => {
     const fileName = `${safeBaseName(file.originalname)}-${randomBytes(3).toString("hex")}.${ext}`;
     const dir = uploadDir();
     await mkdir(dir, {recursive: true});
-    await writeFile(path.join(dir, fileName), file.buffer, {flag: "wx", mode: 0o644}); //wx : jamais d'écrasement
+    let clean;
+    try {
+        clean = stripMetadata(file.buffer, ext); //sans GPS, date ni appareil
+    } catch {
+        throw errorBuilder("Image illisible : enregistrez-la à nouveau puis réessayez."); //fichier abîmé → 400, pas 500
+    }
+    await writeFile(path.join(dir, fileName), clean, {flag: "wx", mode: 0o644}); //wx : jamais d'écrasement
     return {file: fileName, image_url: UPLOAD_URL + fileName};
 };
 

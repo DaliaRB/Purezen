@@ -27,4 +27,6 @@ const productImages = () => ({
 export default defineConfig({
     plugins: [react(), productImages()],
     server: {port: 5173},
+    //tests du front (npm test) : Vitest lance les fichiers *.test.jsx dans un faux navigateur (jsdom)
+    test: {environment: "jsdom", include: ["src/**/*.test.{js,jsx}"]},
 });

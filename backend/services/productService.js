@@ -20,6 +20,7 @@ import {
     updateProduct,
     deleteProduct,
     findProductOptions,
+    countProducts,
 } from "../models/productModel.js";
 
 const ALL_UNIVERS = ["INDOOR", "KIDS", "OUTDOOR", "PLANTS", "PETS"];
@@ -72,16 +73,44 @@ const cleanSort = (value) => {
     return value;
 };
 
+//tous les filtres de l'URL, vérifiés et nettoyés
+const cleanFilters = (query) => ({
+    universe: cleanUnivers(query.universe),
+    material: cleanText(query.material, "Matériau"),
+    country: cleanText(query.country, "Pays"),
+    petSafe: cleanPetSafe(query.pet_safe),
+    search: cleanSearch(query.search),
+});
+
 // query = req.query en entier (tout ce qui est après le ? de l'URL)
 export const getProducts = async (query) => {
-    const filters = {
-        universe: cleanUnivers(query.universe),
-        material: cleanText(query.material, "Matériau"),
-        country: cleanText(query.country, "Pays"),
-        petSafe: cleanPetSafe(query.pet_safe),
-        search: cleanSearch(query.search),
-    };
-    return findAllProducts(filters, cleanSort(query.sort));
+    return findAllProducts(cleanFilters(query), cleanSort(query.sort));
+};
+
+// ===========PAGINATION=============
+
+export const PAGE_SIZE = 12; //12 meubles par page dans le catalogue
+
+//un nombre entier entre min et max, sinon 400 (?page=abc ou ?page=-1 sont refusés)
+const cleanInteger = (value, name, min, max) => {
+    const n = Number(value);
+    if (typeof value !== "string" || !Number.isInteger(n) || n < min || n > max) {
+        throw errorBuilder(`${name} invalide.`);
+    }
+    return n;
+};
+
+//?page=2 (et ?limit=12 facultatif) : une seule page, plus le total pour afficher « page 2 sur 3 »
+export const getProductsPage = async (query) => {
+    const filters = cleanFilters(query);
+    const sort = cleanSort(query.sort);
+    const page = cleanInteger(query.page, "Page", 1, 1000);
+    const limit = query.limit === undefined ? PAGE_SIZE : cleanInteger(query.limit, "Nombre par page", 1, 48);
+    const [products, total] = await Promise.all([
+        findAllProducts(filters, sort, {limit, offset: (page - 1) * limit}),
+        countProducts(filters),
+    ]);
+    return {products, total, page, limit};
 };
 
 export const getProductById = async (id) => {

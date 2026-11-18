@@ -10,6 +10,7 @@
 import db from "../config/database.js";
 import {
     FIND_ALL_PRODUCTS,
+    COUNT_PRODUCTS,
     PRODUCT_SORTS,
     FIND_PRODUCT_BY_ID,
     FIND_PRODUCTS_BY_CATEGORY,
@@ -25,17 +26,31 @@ import {
 
 // filters = { universe, material, country, petSafe, search } (déjà vérifiés par le service)
 // sort = "name", "price_asc" ou "price_desc" (déjà vérifié par le service)
-export const findAllProducts = async (filters, sort) => {
-    const {universe, material, country, petSafe, search} = filters;
-    const sql = FIND_ALL_PRODUCTS + PRODUCT_SORTS[sort]; //le tri vient de la liste blanche
-    const [results] = await db.query(sql, [
-        universe, universe,
-        material, material,
-        country, country,
-        petSafe, petSafe,
-        search, search,
-    ]);
+//chaque filtre est envoyé deux fois : (? IS NULL OR colonne = ?)
+const filterParams = ({universe, material, country, petSafe, search}) => [
+    universe, universe,
+    material, material,
+    country, country,
+    petSafe, petSafe,
+    search, search,
+];
+
+// page = {limit, offset} pour une seule page du catalogue (facultatif : sans page, tous les meubles)
+export const findAllProducts = async (filters, sort, page) => {
+    let sql = FIND_ALL_PRODUCTS + PRODUCT_SORTS[sort]; //le tri vient de la liste blanche
+    const params = filterParams(filters);
+    if (page) {
+        sql += " LIMIT ? OFFSET ?"; //les nombres passent aussi par des « ? »
+        params.push(page.limit, page.offset);
+    }
+    const [results] = await db.query(sql, params);
     return results;
+};
+
+//pagination : combien de meubles correspondent aux filtres, toutes pages confondues
+export const countProducts = async (filters) => {
+    const [results] = await db.query(COUNT_PRODUCTS, filterParams(filters));
+    return Number(results[0].total);
 };
 
 export const findProductById = async (productId) => {

@@ -18,6 +18,7 @@ const uploadDir = mkdtempSync(path.join(tmpdir(), "purezen-uploads-"));
 process.env.UPLOAD_DIR = uploadDir;
 
 const mockFindAllProducts = jest.fn();
+const mockCountProducts = jest.fn();
 const mockLockProduct = jest.fn();
 const mockDecreaseStock = jest.fn();
 jest.unstable_mockModule("../../models/productModel.js", () => ({
@@ -31,6 +32,7 @@ jest.unstable_mockModule("../../models/productModel.js", () => ({
     decreaseStock: mockDecreaseStock,
     increaseStock: jest.fn(),
     findProductOptions: jest.fn(),
+    countProducts: mockCountProducts,
 }));
 
 const mockFindUserById = jest.fn();
@@ -123,6 +125,15 @@ describe("API PureZen", () => {
             expect(response.status).toBe(200);
             expect(response.body).toHaveLength(1);
             expect(mockFindAllProducts.mock.calls[0][0].universe).toBe("KIDS");
+        });
+
+        test("GET /products?page=2 → une page de meubles et le total dans X-Total-Count", async () => {
+            mockFindAllProducts.mockResolvedValue([{product_id: 13, name: "Lampe Tōrō"}]);
+            mockCountProducts.mockResolvedValue(24);
+            const response = await request(app).get("/api/v1/products?page=2");
+            expect(response.status).toBe(200);
+            expect(response.headers["x-total-count"]).toBe("24");
+            expect(Array.isArray(response.body)).toBe(true);
         });
 
         test("GET /products?universe=CUISINE → 400 avec un message clair", async () => {
