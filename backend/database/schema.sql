@@ -11,6 +11,9 @@ CREATE TABLE users (
                        address        VARCHAR(255),
                        phone          VARCHAR(20),
                        is_active      BOOLEAN      NOT NULL DEFAULT TRUE,
+                       email_verified BOOLEAN      NOT NULL DEFAULT FALSE,   -- adresse confirmée par le lien reçu par e-mail
+                       verification_token_hash CHAR(64) UNIQUE,              -- empreinte SHA-256 du jeton (jamais le jeton lui-même)
+                       verification_expires_at DATETIME,                     -- le lien expire après 24 h
                        created_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 

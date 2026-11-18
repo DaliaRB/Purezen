@@ -21,6 +21,7 @@ import Cart from "./pages/Cart";
 import OrderSuccess from "./pages/OrderSuccess";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import ConfirmEmail from "./pages/ConfirmEmail";
 import MyOrders from "./pages/MyOrders";
 import Admin from "./pages/Admin";
 import {LegalNotice, Privacy, Terms} from "./pages/Legal";
@@ -40,6 +41,7 @@ function App() {
                             <Route path={CLIENT_PATHS.cart} element={<Cart/>}/>
                             <Route path={CLIENT_PATHS.login} element={<Login/>}/>
                             <Route path={CLIENT_PATHS.register} element={<Register/>}/>
+                            <Route path={CLIENT_PATHS.confirmEmail} element={<ConfirmEmail/>}/>
                             <Route path={CLIENT_PATHS.orderSuccess}
                                    element={<ProtectedRoute><OrderSuccess/></ProtectedRoute>}/>
                             <Route path={CLIENT_PATHS.myOrders}

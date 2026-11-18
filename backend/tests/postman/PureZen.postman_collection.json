@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "PureZen API",
-    "description": "Tests de bout en bout de l'API PureZen sur la vraie base.\n\n1. Lancer l'API : `npm run dev` dans backend.\n2. Importer cette collection et l'environnement « PureZen local ».\n3. Dans l'environnement, remplir adminPassword (jamais commité).\n4. Run collection.\n\nLimites anti-force brute : 5 inscriptions par heure et 5 connexions RATÉES par 15 minutes (les connexions réussies ne comptent pas). Lancer la collection plus de 2 fois de suite donne des 429 : attendre, ou redémarrer l'API.",
+    "description": "Tests de bout en bout de l'API PureZen sur la vraie base.\n\n1. Lancer l'API : `npm run dev` dans backend.\n2. Importer cette collection et l'environnement « PureZen local ».\n3. Dans l'environnement, remplir adminPassword (jamais commité).\n4. Run collection. Mailpit (http://localhost:8025) doit tourner : la collection y lit l'e-mail de confirmation.\n\nLimites anti-force brute : 5 inscriptions par heure et 5 connexions RATÉES par 15 minutes (les connexions réussies ne comptent pas). Lancer la collection plus de 2 fois de suite donne des 429 : attendre, ou redémarrer l'API.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -679,7 +679,254 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('statut 200', () => pm.response.to.have.status(200));",
-                  "pm.test('mon email', () => pm.expect(pm.response.json().user.email).to.eql(pm.collectionVariables.get('clientEmail')));"
+                  "pm.test('mon email', () => pm.expect(pm.response.json().user.email).to.eql(pm.collectionVariables.get('clientEmail')));",
+                  "pm.test('adresse pas encore confirmée', () => pm.expect(pm.response.json().user.email_verified).to.be.false);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Commande avant de confirmer l'e-mail → 403",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"product_id\": 1,\n      \"quantity\": 1\n    }\n  ],\n  \"shipping_address\": \"1 rue du Test, 83000 Toulon\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('statut 403', () => pm.response.to.have.status(403));",
+                  "pm.test('demande de confirmer', () => pm.expect(pm.response.json().error).to.include('Confirmez votre adresse'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E-mail de confirmation reçu (Mailpit)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mailpitUrl}}/api/v1/search?query=to:{{clientEmail}}",
+              "host": [
+                "{{mailpitUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "query",
+                  "value": "to:{{clientEmail}}"
+                }
+              ]
+            },
+            "description": "Lit l'e-mail de confirmation dans Mailpit (faux serveur d'e-mails de Docker)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('statut 200', () => pm.response.to.have.status(200));",
+                  "const messages = pm.response.json().messages;",
+                  "pm.test('un e-mail reçu', () => pm.expect(messages.length).to.be.at.least(1));",
+                  "pm.collectionVariables.set('mailId', messages[0].ID);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lien de confirmation dans l'e-mail",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mailpitUrl}}/api/v1/message/{{mailId}}",
+              "host": [
+                "{{mailpitUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "message",
+                "{{mailId}}"
+              ]
+            },
+            "description": "Lit l'e-mail de confirmation dans Mailpit (faux serveur d'e-mails de Docker)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('statut 200', () => pm.response.to.have.status(200));",
+                  "const link = pm.response.json().Text.match(/confirmer-email\\?token=([a-f0-9]{64})/);",
+                  "pm.test('le lien contient un jeton de 64 caractères', () => pm.expect(link).to.not.be.null);",
+                  "pm.collectionVariables.set('verifyToken', link[1]);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lien falsifié → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/verify-email",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "verify-email"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('statut 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirmer l'adresse e-mail",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/verify-email",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "verify-email"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{verifyToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('statut 200', () => pm.response.to.have.status(200));",
+                  "pm.test('adresse confirmée', () => pm.expect(pm.response.json().message).to.include('confirmée'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Même lien une 2e fois → 400 (il ne sert qu'une fois)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/verify-email",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "verify-email"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{verifyToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('statut 400', () => pm.response.to.have.status(400));"
                 ]
               }
             }
@@ -2268,6 +2515,18 @@
     },
     {
       "key": "productId",
+      "value": ""
+    },
+    {
+      "key": "mailpitUrl",
+      "value": "http://localhost:8025"
+    },
+    {
+      "key": "mailId",
+      "value": ""
+    },
+    {
+      "key": "verifyToken",
       "value": ""
     }
   ]

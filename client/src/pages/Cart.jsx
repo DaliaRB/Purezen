@@ -12,11 +12,12 @@ import api, {errorMessage} from "../axios/axiosConfig";
 import {useAuth} from "../context/AuthContext";
 import {useCart} from "../context/CartContext";
 import {formatPrice} from "../utils/format";
+import EmailNotice from "../components/EmailNotice";
 import {CLIENT_PATHS, productPath} from "../routes/path";
 
 const Cart = () => {
     const {items, updateQuantity, removeFromCart, total} = useCart();
-    const {isAuthenticated} = useAuth();
+    const {isAuthenticated, user} = useAuth();
     const navigate = useNavigate();
     const [address, setAddress] = useState("");
     const [acceptTerms, setAcceptTerms] = useState(false);
@@ -101,6 +102,7 @@ const Cart = () => {
                 </p>
             ) : (
                 <form className="form" onSubmit={handleOrder} noValidate>
+                    <EmailNotice/>
                     <label htmlFor="adresse">Adresse de livraison</label>
                     <textarea id="adresse" rows="3" maxLength={255} value={address}
                               onChange={(e) => setAddress(e.target.value)} required/>
@@ -110,7 +112,8 @@ const Cart = () => {
                         <Link to={CLIENT_PATHS.terms}>(les lire)</Link>
                     </div>
                     {error && <p className="message message--error" role="alert">{error}</p>}
-                    <button type="submit" className="button" disabled={sending}>
+                    {/*adresse pas encore confirmée : l'API refuserait la commande (403), on l'indique avant*/}
+                    <button type="submit" className="button" disabled={sending || !user?.email_verified}>
                         {sending ? "Redirection vers le paiement…" : "Passer commande et payer"}
                     </button>
                 </form>

@@ -13,6 +13,7 @@ export const CLIENT_PATHS = {
     orderSuccess: "/commande/merci",
     login: "/connexion",
     register: "/inscription",
+    confirmEmail: "/confirmer-email",
     myOrders: "/compte/commandes",
     admin: "/admin",
     legal: "/mentions-legales",

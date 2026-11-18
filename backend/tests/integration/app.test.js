@@ -49,6 +49,14 @@ jest.unstable_mockModule("../../models/userModel.js", () => ({
     setUserActive: jest.fn(),
     findProfile: mockFindProfile,
     updateProfile: mockUpdateProfile,
+    setVerification: jest.fn(),
+    findUserByVerification: jest.fn(),
+    markEmailVerified: jest.fn(),
+}));
+
+//faux service d'e-mail : aucun e-mail n'est envoyé pendant les tests
+jest.unstable_mockModule("../../services/mailService.js", () => ({
+    sendVerificationEmail: jest.fn(),
 }));
 
 const mockSaveOrder = jest.fn();
@@ -103,7 +111,7 @@ const {default: app} = await import("../../app.js");
 
 //un cookie de connexion valide pour l'utilisateur n°1
 const cookieFor = (id) => `token=${jwt.sign({id}, process.env.JWT_SECRET)}`;
-const customer = {user_id: 1, first_name: "Léa", last_name: "Martin", email: "lea@exemple.fr", role: "CUSTOMER", is_active: 1};
+const customer = {user_id: 1, first_name: "Léa", last_name: "Martin", email: "lea@exemple.fr", role: "CUSTOMER", is_active: 1, email_verified: 1};
 const admin = {user_id: 9, first_name: "PureZen", last_name: "Admin", email: "admin@exemple.fr", role: "ADMIN", is_active: 1};
 
 describe("API PureZen", () => {
@@ -212,6 +220,17 @@ describe("API PureZen", () => {
             expect(response.body.total).toBe(578);
             expect(mockSaveOrder.mock.calls[0][1]).toMatchObject({total: 578, userId: 1});
             expect(mockDecreaseStock).toHaveBeenCalledWith({}, 1, 2);
+        });
+
+        test("adresse e-mail pas encore confirmée → 403, aucune commande n'est créée", async () => {
+            mockFindUserById.mockResolvedValue({...customer, email_verified: 0});
+            const response = await request(app)
+                .post("/api/v1/orders")
+                .set("Cookie", cookieFor(1))
+                .send({items: [{product_id: 1, quantity: 1}], shipping_address: "1 rue Test"});
+            expect(response.status).toBe(403);
+            expect(response.body.error).toMatch(/Confirmez votre adresse/);
+            expect(mockSaveOrder).not.toHaveBeenCalled();
         });
 
         test("stock insuffisant → 409 et Stripe n'est pas appelé", async () => {

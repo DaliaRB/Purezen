@@ -14,6 +14,9 @@ import {
     FIND_ALL_USERS,
     UPDATE_IS_ACTIVE,
     FIND_PROFILE,
+    SET_VERIFICATION,
+    FIND_USER_BY_VERIFICATION,
+    MARK_EMAIL_VERIFIED,
     UPDATE_PROFILE,
 } from "../constants/dbConstants.js";
 
@@ -33,7 +36,8 @@ export const saveUser = async ({lastName, firstName, email, passwordHash}) => {
         last_name: lastName,
         first_name: firstName,
         email,
-        role:"CUSTOMER"
+        role:"CUSTOMER",
+        email_verified: false, //une nouvelle adresse doit être confirmée
     };
 };
 
@@ -61,4 +65,18 @@ export const findProfile = async (userId) => {
 export const updateProfile = async (userId, {lastName, firstName, address, phone}) => {
     const [result] = await db.query(UPDATE_PROFILE, [lastName, firstName, address, phone, userId]);
     return result.affectedRows > 0;
+};
+
+// ===========CONFIRMATION DE L'E-MAIL===========
+export const setVerification = async (userId, tokenHash) => {
+    await db.query(SET_VERIFICATION, [tokenHash, userId]);
+};
+
+export const findUserByVerification = async (tokenHash) => {
+    const [result] = await db.query(FIND_USER_BY_VERIFICATION, [tokenHash]);
+    return result[0];
+};
+
+export const markEmailVerified = async (userId) => {
+    await db.query(MARK_EMAIL_VERIFIED, [userId]);
 };

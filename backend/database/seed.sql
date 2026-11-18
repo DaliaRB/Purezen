@@ -152,12 +152,13 @@ VALUES
 
 
 -- 2 comptes de test : 1 administrateur, 1 client
-INSERT INTO users (last_name, first_name, email, password_hash, role, address, phone) VALUES
+-- comptes de test déjà confirmés (email_verified = TRUE)
+INSERT INTO users (last_name, first_name, email, password_hash, role, address, phone, email_verified) VALUES
                                                                                           ('Admin', 'PureZen', 'admin@purezen.test',
-                                                                                           '$2b$10$MTBW2G0DceuxmNYUY5w/ZuhbQMhfWOuhicSd.uPqxDH4u3n8g1Gby', 'ADMIN', NULL, NULL),
+                                                                                           '$2b$10$MTBW2G0DceuxmNYUY5w/ZuhbQMhfWOuhicSd.uPqxDH4u3n8g1Gby', 'ADMIN', NULL, NULL, TRUE),
                                                                                           ('Martin', 'Léa', 'lea@purezen.test',
                                                                                            '$2b$10$Y/TsLxGZCm8BVpBku67qy.r6VtqgDb6h.w/ZorQhOVyY03Ke/Nftm', 'CUSTOMER',
-                                                                                           '12 rue des Oliviers, 83000 Toulon', '0600000000');
+                                                                                           '12 rue des Oliviers, 83000 Toulon', '0600000000', TRUE);
 
 
 -- 1 commande payée de Léa (user_id = 2)

@@ -190,7 +190,7 @@ export const FIND_COUNTRIES = `
 
 //le hash du mot de passe n'est lu QUE pour la connexion
 export const FIND_USER_BY_EMAIL = `
-    SELECT user_id, last_name, first_name, email, password_hash, role, is_active
+    SELECT user_id, last_name, first_name, email, password_hash, role, is_active, email_verified
     FROM users
     WHERE email = ?
     LIMIT 1
@@ -198,7 +198,7 @@ export const FIND_USER_BY_EMAIL = `
 
 //ici pas de password_hash : cette requête sert à savoir qui est connecté
 export const FIND_USER_BY_ID = `
-    SELECT user_id, last_name, first_name, email, role, is_active
+    SELECT user_id, last_name, first_name, email, role, is_active, email_verified
     FROM users
     WHERE user_id = ?
     LIMIT 1
@@ -345,6 +345,34 @@ export const FIND_LOW_STOCK = `
     FROM products
     WHERE stock <= ?
     ORDER BY stock, name
+`;
+
+//===========CONFIRMATION DE L'E-MAIL==============
+
+//on range l'EMPREINTE du jeton (SHA-256) et sa date de fin : 24 heures
+export const SET_VERIFICATION = `
+    UPDATE users
+    SET verification_token_hash = ?,
+        verification_expires_at = DATE_ADD(NOW(), INTERVAL 24 HOUR)
+    WHERE user_id = ?
+`;
+
+//le lien n'est valable que s'il n'a pas expiré
+export const FIND_USER_BY_VERIFICATION = `
+    SELECT user_id, email
+    FROM users
+    WHERE verification_token_hash = ?
+      AND verification_expires_at > NOW()
+    LIMIT 1
+`;
+
+//adresse confirmée : le jeton est effacé, il ne peut servir qu'une fois
+export const MARK_EMAIL_VERIFIED = `
+    UPDATE users
+    SET email_verified          = TRUE,
+        verification_token_hash = NULL,
+        verification_expires_at = NULL
+    WHERE user_id = ?
 `;
 
 //===========MON PROFIL==============

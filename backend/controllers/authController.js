@@ -6,7 +6,7 @@
  * In English: HTTP layer for register, login, logout and “who am I”, with an httpOnly cookie.
  */
 import {sendError} from "../helper/errorHandler.js";
-import {loginUser, registerUser} from "../services/authService.js";
+import {confirmEmail, loginUser, registerUser, startEmailVerification} from "../services/authService.js";
 import {logEvent} from "../services/auditService.js";
 
 //options du cookie de connexion
@@ -22,7 +22,7 @@ export const register = async (req, res) => {
         const result = await registerUser(req.body);
         logEvent("REGISTER", {email: result.user.email, ip: req.ip}); //pas de await : le journal ne ralentit pas la réponse
         res.cookie("token", result.token, COOKIE_OPTIONS);
-        return res.status(201).json({message: "Compte créé.", user: result.user});
+        return res.status(201).json({message: "Compte créé. Un e-mail de confirmation vous a été envoyé.", user: result.user});
     } catch (err) {
         return sendError(res, err);
     }
@@ -46,6 +46,33 @@ export const login = async (req, res) => {
 export const logout = (req, res) => {
     res.clearCookie("token", COOKIE_OPTIONS);
     return res.json({message: "Déconnexion réussie."});
+};
+
+//le client ouvre le lien reçu : la page /confirmer-email envoie le jeton ici (POST : l'action modifie le compte)
+export const verifyEmail = async (req, res) => {
+    try {
+        const {email} = await confirmEmail(req.body?.token);
+        await logEvent("EMAIL_VERIFIED", {email, ip: req.ip});
+        return res.json({message: "Adresse e-mail confirmée. Vous pouvez commander."});
+    } catch (err) {
+        return sendError(res, err);
+    }
+};
+
+//« Renvoyer l'e-mail » : un nouveau lien remplace l'ancien
+export const resendVerification = async (req, res) => {
+    try {
+        if (req.user.email_verified) {
+            return res.status(400).json({error: "Votre adresse est déjà confirmée."});
+        }
+        const sent = await startEmailVerification(req.user);
+        if (!sent) {
+            return res.status(503).json({error: "L'e-mail n'a pas pu être envoyé. Réessayez dans quelques minutes."});
+        }
+        return res.json({message: "Un nouvel e-mail de confirmation vous a été envoyé."});
+    } catch (err) {
+        return sendError(res, err);
+    }
 };
 
 //le front appelle /auth/me au chargement pour savoir qui est connecté

@@ -37,6 +37,7 @@ export const authenticate = async (req, res, next) => {
             last_name: user.last_name,
             email: user.email,
             role: user.role, //le rôle vient de la base, pas du jeton
+            email_verified: Boolean(user.email_verified), //adresse confirmée par e-mail ?
         };
 
         next(); //next() : passe la main au middleware ou au controller suivant.
