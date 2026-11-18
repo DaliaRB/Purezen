@@ -15,6 +15,7 @@ import {formatPrice, STATUS_LABELS} from "../utils/format";
 import {CLIENT_PATHS} from "../routes/path";
 import OrderSteps from "../components/OrderSteps";
 import ProfileForm from "../components/ProfileForm";
+import EmailNotice from "../components/EmailNotice";
 
 const formatDate = (value) => new Date(value).toLocaleDateString("fr-FR", {day: "numeric", month: "long", year: "numeric"});
 
@@ -70,6 +71,7 @@ const MyOrders = () => {
             <title>Mon compte · Pure Zen</title>
             <p className="eyebrow">Mon compte</p>
             <h1>Bienvenue, {user.first_name}</h1>
+            <EmailNotice/>
 
             {/*résumé : calculé à partir de la liste des commandes (la plus récente est la première)*/}
             {orders?.length > 0 && (

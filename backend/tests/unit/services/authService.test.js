@@ -7,10 +7,22 @@ import {beforeEach, describe, expect, jest, test} from "@jest/globals";
 
 const mockFindUserByEmail = jest.fn();
 const mockSaveUser = jest.fn();
+const mockSetVerification = jest.fn();
+const mockFindUserByVerification = jest.fn();
+const mockMarkEmailVerified = jest.fn();
 
 jest.unstable_mockModule("../../../models/userModel.js", () => ({
     findUserByEmail: mockFindUserByEmail,
     saveUser: mockSaveUser,
+    setVerification: mockSetVerification,
+    findUserByVerification: mockFindUserByVerification,
+    markEmailVerified: mockMarkEmailVerified,
+}));
+
+//faux service d'e-mail : aucun e-mail n'est envoyé pendant les tests
+const mockSendVerificationEmail = jest.fn();
+jest.unstable_mockModule("../../../services/mailService.js", () => ({
+    sendVerificationEmail: mockSendVerificationEmail,
 }));
 
 const mockHash = jest.fn();
@@ -22,7 +34,8 @@ jest.unstable_mockModule("bcrypt", () => ({
     compare: mockCompare,
 }));
 
-const {registerUser, loginUser} = await import("../../../services/authService.js");
+const {registerUser, loginUser, confirmEmail} = await import("../../../services/authService.js");
+const {createHash} = await import("node:crypto");
 
 const validBody = {
     last_name: "Martin",
@@ -48,7 +61,7 @@ describe("authService.registerUser", () => {
         const result = await registerUser(validBody);
         //Assert
         expect(mockSaveUser).toHaveBeenCalledWith({lastName: "Martin", firstName: "Léa", email: "lea@exemple.fr", passwordHash: "hash_bcrypt"});
-        expect(result.user).toEqual({id: 7, first_name: "Léa", last_name: "Martin", email: "lea@exemple.fr", role: "CUSTOMER"});
+        expect(result.user).toEqual({id: 7, first_name: "Léa", last_name: "Martin", email: "lea@exemple.fr", role: "CUSTOMER", email_verified: false});
         expect(result.token).toEqual(expect.any(String));
         expect(JSON.stringify(result)).not.toContain("hash_bcrypt");
     });
@@ -90,5 +103,48 @@ describe("authService.loginUser", () => {
         mockFindUserByEmail.mockResolvedValue({user_id: 1, password_hash: "h", is_active: 0});
         mockCompare.mockResolvedValue(true);
         await expect(loginUser({email: "lea@exemple.fr", password: "bon"})).rejects.toMatchObject({statusCode: 403});
+    });
+});
+
+describe("authService : confirmation de l'adresse e-mail", () => {
+    beforeEach(() => {
+        jest.clearAllMocks();
+        mockFindUserByEmail.mockResolvedValue(undefined);
+        mockHash.mockResolvedValue("hash_bcrypt");
+        mockSaveUser.mockResolvedValue({user_id: 7, last_name: "Martin", first_name: "Léa", email: "lea@exemple.fr", role: "CUSTOMER", email_verified: false});
+    });
+
+    test("inscription : on garde l'EMPREINTE du jeton, l'e-mail contient le jeton lui-même", async () => {
+        const result = await registerUser(validBody);
+        const [userId, tokenHash] = mockSetVerification.mock.calls[0];
+        const {token} = mockSendVerificationEmail.mock.calls[0][0];
+        expect(userId).toBe(7);
+        expect(token).toMatch(/^[a-f0-9]{64}$/);
+        expect(tokenHash).toBe(createHash("sha256").update(token).digest("hex"));
+        expect(tokenHash).not.toBe(token);
+        expect(result.user.email_verified).toBe(false);
+    });
+
+    test("serveur d'e-mails en panne : le compte est quand même créé", async () => {
+        mockSendVerificationEmail.mockRejectedValue(new Error("ECONNREFUSED"));
+        await expect(registerUser(validBody)).resolves.toHaveProperty("user.id", 7);
+    });
+
+    test("jeton mal formé → 400, la base n'est pas interrogée", async () => {
+        await expect(confirmEmail("abc")).rejects.toMatchObject({statusCode: 400});
+        expect(mockFindUserByVerification).not.toHaveBeenCalled();
+    });
+
+    test("jeton inconnu ou expiré → 400", async () => {
+        mockFindUserByVerification.mockResolvedValue(undefined);
+        await expect(confirmEmail("a".repeat(64))).rejects.toMatchObject({statusCode: 400});
+        expect(mockMarkEmailVerified).not.toHaveBeenCalled();
+    });
+
+    test("bon jeton → l'adresse est confirmée (recherche par empreinte)", async () => {
+        mockFindUserByVerification.mockResolvedValue({user_id: 7, email: "lea@exemple.fr"});
+        await confirmEmail("b".repeat(64));
+        expect(mockFindUserByVerification).toHaveBeenCalledWith(createHash("sha256").update("b".repeat(64)).digest("hex"));
+        expect(mockMarkEmailVerified).toHaveBeenCalledWith(7);
     });
 });

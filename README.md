@@ -23,7 +23,7 @@ backend/              API Express (+ Dockerfile)
   tests/              tests Jest et collection Postman
 client/               site React (+ Dockerfile et nginx.conf)
 mongo/                création du compte MongoDB de l'API
-docker-compose.yml    les 5 services : mysql, adminer, mongo, backend, frontend
+docker-compose.yml    les 6 services : mysql, adminer, mongo, mailpit, backend, frontend
 ```
 
 ## Lancer le projet avec Docker
@@ -48,7 +48,7 @@ Il faut seulement **Docker Desktop**.
    docker compose up -d --build
    ```
 
-3. Ouvrir le site : **http://localhost:3000**. Adminer, pour voir la base : http://localhost:8080.
+3. Ouvrir le site : **http://localhost:3000**. Adminer, pour voir la base : http://localhost:8080. Mailpit, la boîte de réception des e-mails de confirmation : http://localhost:8025.
 
 4. Vérifier l'état des conteneurs :
 
@@ -67,6 +67,18 @@ Pour arrêter : `docker compose stop` (les données sont gardées dans les volum
 - L'API n'est pas ouverte sur l'ordinateur, seulement dans le réseau Docker.
 - L'API tourne avec l'utilisateur `node` (pas root) et se connecte à MySQL avec le compte `purezen_api`, qui peut seulement lire et modifier des lignes.
 - Les secrets restent dans les fichiers `.env`, qui ne sont jamais dans Git ni dans les images.
+
+### Confirmation de l'adresse e-mail
+
+À l'inscription, l'API envoie un lien de confirmation (valable 24 h). Tant que l'adresse n'est pas confirmée, le client ne peut pas commander.
+En local, les e-mails partent vers **Mailpit** (faux serveur, rien ne sort sur internet) : on les lit sur http://localhost:8025.
+Seule l'empreinte SHA-256 du jeton est gardée en base.
+
+Base déjà créée avant le 18/11/2026 : ajouter les colonnes une fois, avec le compte admin MySQL (pas celui de l'API) :
+
+```bash
+docker compose exec -T mysql sh -c 'mysql --default-character-set=utf8mb4 -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" purezen' < backend/database/migrations/2026-11-18-confirmation-email.sql
+```
 
 ### Paiement Stripe en local
 
@@ -102,7 +114,7 @@ La collection Postman (`backend/tests/postman/`) teste l'API réelle : importer 
 ## Reste à faire pour une vraie mise en ligne
 
 - Un hébergeur et un nom de domaine, avec **HTTPS** (le cookie passe alors en `Secure`, déjà prévu avec `NODE_ENV=production`).
-- Des clés Stripe réelles et la confirmation de l'inscription par e-mail.
+- Des clés Stripe réelles et un vrai service d'envoi d'e-mails (à la place de Mailpit).
 
 ---
 
@@ -111,7 +123,7 @@ La collection Postman (`backend/tests/postman/`) teste l'API réelle : importer 
 **Pure Zen** is a fictional Japandi furniture e-shop built for the French DWWM web developer certification.
 
 - **Stack:** React 19 + Vite front end, Node.js 26 + Express 5 REST API, MySQL 8.4 for the shop data, MongoDB 8 for the audit log, Stripe Checkout in test mode.
-- **Security:** bcrypt password hashing, JWT stored in an httpOnly SameSite=Strict cookie, role-based access (USER / ADMIN), rate limiting, prepared statements, Helmet and CORS, least-privilege database account.
+- **Security:** e-mail address confirmation (hashed one-time token, Mailpit locally), bcrypt password hashing, JWT stored in an httpOnly SameSite=Strict cookie, role-based access (USER / ADMIN), rate limiting, prepared statements, Helmet and CORS, least-privilege database account.
 - **Run it:** copy `.env.example` to `.env` and `backend/.env.example` to `backend/.env`, fill in the passwords, then run `docker compose up -d --build` and open http://localhost:3000.
 - **Architecture:** Nginx serves the React build and proxies `/api` to the Express container, so the browser only talks to one origin. The API container runs as a non-root user and is not exposed outside the Docker network.
 - **Tests:** Jest + Supertest (`npm test` in `backend`), Vitest + React Testing Library (`npm test` in `client`), a Postman collection, and a GitHub Actions CI on every push and pull request.

@@ -8,7 +8,9 @@
  */
 import { errorBuilder} from "../helper/errorBuilder.js";
 import {checkText} from "../helper/checkUtils.js";
-import {findUserByEmail, saveUser} from "../models/userModel.js";
+import {createHash, randomBytes} from "node:crypto";
+import {findUserByEmail, findUserByVerification, markEmailVerified, saveUser, setVerification} from "../models/userModel.js";
+import {sendVerificationEmail} from "./mailService.js";
 import {comparePassword, hashPassword} from "../helper/passwordUtils.js";
 import{generateToken} from "../helper/tokenUtils.js";
 
@@ -25,8 +27,40 @@ const publicUser =(user) =>({
     last_name: user.last_name,
     email: user.email,
     role: user.role,
-
+    email_verified: Boolean(user.email_verified),
 });
+
+// ===========CONFIRMATION DE L'E-MAIL=============
+
+//l'empreinte SHA-256 du jeton : c'est elle qu'on garde en base. Si la base fuit, les liens restent inutilisables.
+const hashToken = (token) => createHash("sha256").update(token).digest("hex");
+
+//crée un nouveau jeton (32 octets aléatoires), garde son empreinte et envoie le lien par e-mail.
+//Si l'envoi échoue (serveur d'e-mails arrêté), le compte reste créé : le client pourra demander un nouvel e-mail.
+export const startEmailVerification = async ({id, email, first_name}) => {
+    const token = randomBytes(32).toString("hex");
+    await setVerification(id, hashToken(token));
+    try {
+        await sendVerificationEmail({email, firstName: first_name, token});
+        return true;
+    } catch (err) {
+        console.error("Envoi de l'e-mail de confirmation impossible :", err.message);
+        return false;
+    }
+};
+
+//le client a cliqué sur le lien : on cherche l'empreinte du jeton, encore valable
+export const confirmEmail = async (token) => {
+    if (typeof token !== "string" || !/^[a-f0-9]{64}$/.test(token)) {
+        throw errorBuilder("Lien de confirmation invalide.");
+    }
+    const user = await findUserByVerification(hashToken(token));
+    if (!user) {
+        throw errorBuilder("Lien de confirmation invalide ou expiré. Demandez un nouvel e-mail depuis « Mon compte ».");
+    }
+    await markEmailVerified(user.user_id);
+    return {email: user.email};
+};
 
 const cleanEmail = (email) => {
     const clean = checkText(email,"Email",255 ).toLowerCase();
@@ -60,8 +94,10 @@ export const registerUser = async (body) => {
     }
     const passwordHash = await hashPassword(password);
     const user = await saveUser({lastName, firstName, email: cleanMail, passwordHash});
+    const publicData = publicUser(user);
+    await startEmailVerification(publicData); //l'e-mail avec le lien de confirmation
 
-    return {user: publicUser(user), token: generateToken(user)};
+    return {user: publicData, token: generateToken(user)};
 };
 
 export const loginUser = async (body) => {
