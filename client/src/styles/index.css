@@ -332,4 +332,14 @@ select, input, textarea { min-height: 44px; padding: 8px 12px; border: 1px solid
     .header__right { gap: 8px; }
 }
 
+/* Très petits téléphones (moins de 400 px, ex. iPhone SE 1re génération : 320 px).
+   Avec trois colonnes égales, le nom « PURE ZEN » (trop large) passait sous l'icône du compte.
+   Ici, la colonne du milieu prend la place qui reste entre le menu et les icônes, et on resserre les lettres. */
+@media (max-width: 399px) {
+    .header__bar { grid-template-columns: auto minmax(0, 1fr) auto; padding: 8px; gap: 4px; }
+    .header__right { gap: 0; }
+    .header__name { font-size: 1.1rem; letter-spacing: .18em; margin-right: -.18em; }
+    .header__tagline { letter-spacing: .1em; }
+}
+
 /* En résumé : une seule feuille de style, construite du plus petit écran au plus grand. */
