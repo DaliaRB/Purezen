@@ -10,7 +10,10 @@ import {Link, useLocation, useNavigate} from "react-router-dom";
 import {useAuth} from "../context/AuthContext";
 import {errorMessage} from "../axios/axiosConfig";
 import {CLIENT_PATHS} from "../routes/path";
+import PasswordInput from "../components/PasswordInput";
 
+// La connexion : le formulaire appelle login() d'AuthContext (POST /auth/login), puis renvoie vers la page
+// qui était demandée, sinon « Mon compte » (ou l'administration pour un admin).
 const Login = () => {
     const {login} = useAuth();
     const navigate = useNavigate();
@@ -43,8 +46,8 @@ const Login = () => {
                 <input id="email" name="email" type="email" autoComplete="email"
                        value={formData.email} onChange={handleChange} required/>
                 <label htmlFor="password">Mot de passe</label>
-                <input id="password" name="password" type="password" autoComplete="current-password"
-                       value={formData.password} onChange={handleChange} required/>
+                <PasswordInput id="password" name="password" autoComplete="current-password"
+                               value={formData.password} onChange={handleChange} required/>
                 {error && <p className="message message--error" role="alert">{error}</p>}
                 <button type="submit" className="button">Se connecter</button>
             </form>

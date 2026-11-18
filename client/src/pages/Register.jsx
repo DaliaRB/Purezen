@@ -10,9 +10,12 @@ import {Link, useLocation, useNavigate} from "react-router-dom";
 import {useAuth} from "../context/AuthContext";
 import {errorMessage} from "../axios/axiosConfig";
 import {CLIENT_PATHS} from "../routes/path";
+import PasswordInput from "../components/PasswordInput";
 
 const PASSWORD_RULE = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{12,64}$/;
 
+// L'inscription : on vérifie les champs dans le navigateur pour aider la personne (messages sous chaque champ),
+// puis register() d'AuthContext appelle l'API, qui revérifie tout et envoie l'e-mail de confirmation.
 const Register = () => {
     const {register} = useAuth();
     const navigate = useNavigate();
@@ -54,9 +57,16 @@ const Register = () => {
     const field = (name, label, type = "text", autoComplete) => (
         <>
             <label htmlFor={name}>{label}</label>
-            <input id={name} name={name} type={type} autoComplete={autoComplete} value={formData[name]}
-                   onChange={handleChange} aria-invalid={Boolean(errors[name])}
-                   aria-describedby={errors[name] ? `${name}-erreur` : undefined}/>
+            {/*mot de passe : même champ, avec le bouton « Afficher / Masquer »*/}
+            {type === "password" ? (
+                <PasswordInput id={name} name={name} autoComplete={autoComplete} value={formData[name]}
+                               onChange={handleChange} aria-invalid={Boolean(errors[name])}
+                               aria-describedby={errors[name] ? `${name}-erreur` : undefined}/>
+            ) : (
+                <input id={name} name={name} type={type} autoComplete={autoComplete} value={formData[name]}
+                       onChange={handleChange} aria-invalid={Boolean(errors[name])}
+                       aria-describedby={errors[name] ? `${name}-erreur` : undefined}/>
+            )}
             {errors[name] && <p id={`${name}-erreur`} className="field-error">{errors[name]}</p>}
         </>
     );

@@ -26,3 +26,6 @@ export const STATUS_LABELS = {
     CANCELLED: "Annulée",
     REFUNDED: "Remboursée",
 };
+
+//seules les plantes peuvent être « sans danger pour les animaux »
+export const PET_SAFE_MATERIAL = "Plantes";

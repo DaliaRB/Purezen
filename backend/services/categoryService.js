@@ -12,6 +12,7 @@ import {findAllCategories, findCategoryById} from "../models/categoryModel.js";
 import {findProductsByCategory} from "../models/productModel.js";
 import {SAFE_PLANTS_ROOM} from "../constants/dbConstants.js";
 
+// Les pièces pour le menu (on transmet simplement ce que renvoie le model).
 export const getCategories = () => findAllCategories();
 
 //page pièce : la pièce + ses meubles (tableau vide → le front affiche « bientôt »)

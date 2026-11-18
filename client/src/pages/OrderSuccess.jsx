@@ -11,6 +11,8 @@ import {Link} from "react-router-dom";
 import {useCart} from "../context/CartContext";
 import {CLIENT_PATHS} from "../routes/path";
 
+// La page « Merci » où Stripe renvoie après le paiement. Elle vide le panier.
+// Attention : ce n'est PAS elle qui passe la commande en « Payée » — c'est le webhook, côté serveur.
 const OrderSuccess = () => {
     const {clearCart} = useCart();
 

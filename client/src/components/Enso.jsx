@@ -8,8 +8,11 @@
 const START = 0.5; //angle de départ (radians, sens des aiguilles d'une montre)
 const END = 6; //angle de fin : il reste une ouverture d'environ 16°
 
+// Calcule un point (x, y) sur un cercle à partir d'un angle : sert à dessiner l'arc de l'ensō.
 const point = (angle, r) => [50 + r * Math.cos(angle), 50 + r * Math.sin(angle)];
 
+// Dessine l'ensō, le cercle zen tracé d'un seul geste, en SVG (léger, net à toutes les tailles).
+// Il est décoratif : aria-hidden pour que le lecteur d'écran l'ignore.
 const Enso = ({size = 72, className = ""}) => {
     const r = 48.75; //milieu du trait (rayon 50, trait de 2,5 %)
     const [x1, y1] = point(START, r);

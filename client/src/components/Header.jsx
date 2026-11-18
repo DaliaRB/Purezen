@@ -16,13 +16,18 @@ import {UNIVERSE_LABELS} from "../utils/format";
 
 //largeur où l'en-tête passe en mode compact (même valeur que dans index.css)
 const COMPACT = "(min-width: 1024px) and (max-width: 1279px)";
+// Prévient React quand la largeur de l'écran passe au-dessus ou en dessous du seuil « compact »
+// (utilisé avec useSyncExternalStore, la façon recommandée de lire une valeur du navigateur).
 const subscribeCompact = (callback) => {
     const media = window.matchMedia(COMPACT);
     media.addEventListener("change", callback);
     return () => media.removeEventListener("change", callback);
 };
+// Vrai si l'écran est entre 1024 et 1279 px : on raccourcit alors le texte de la recherche.
 const isCompact = () => window.matchMedia(COMPACT).matches;
 
+// L'en-tête : menu (avec « Pièces à vivre »), nom du site, recherche, « Bonjour, Léa » ou « Administration »,
+// bouton de déconnexion et panier. Sur téléphone, le menu s'ouvre avec le bouton ☰ et la page derrière est bloquée.
 const Header = () => {
     const {user, isAuthenticated, isAdmin, logout} = useAuth();
     const {count} = useCart();
@@ -100,12 +105,12 @@ const Header = () => {
                                             <ul>
                                                 {byUniverse[universe].map((room) => (
                                                     <li key={room.category_id}>
-                                                        {/*pièce sans meuble : visible en gris avec « bientôt », mais pas cliquable*/}
-                                                        {room.product_count === 0 ? (
-                                                            <span className="submenu__soon">{room.name}<span className="soon"> bientôt</span></span>
-                                                        ) : (
-                                                            <Link to={roomPath(room.category_id)} onClick={closeMenus}>{room.name}</Link>
-                                                        )}
+                                                        {/*pièce sans meuble : cliquable comme dans le prototype Figma, en gris avec « bientôt » ;
+                                                          elle ouvre la page « pièce vide », qui propose une pièce déjà meublée*/}
+                                                        <Link to={roomPath(room.category_id)} onClick={closeMenus}
+                                                              className={room.product_count === 0 ? "submenu__soon" : undefined}>
+                                                            {room.name}{room.product_count === 0 && <span className="soon"> bientôt</span>}
+                                                        </Link>
                                                     </li>
                                                 ))}
                                             </ul>
@@ -114,7 +119,6 @@ const Header = () => {
                                 </div>
                             )}
                         </div>
-                        {isAuthenticated && isAdmin && <Link to={CLIENT_PATHS.admin} onClick={closeMenus}>Admin</Link>}
                         {/*sur téléphone, la déconnexion est dans le menu (pas assez de place en haut)*/}
                         {isAuthenticated && <button type="button" className="nav__logout" onClick={handleLogout}>Déconnexion</button>}
                     </nav>
@@ -136,8 +140,10 @@ const Header = () => {
                     </form>
                     {isAuthenticated ? (
                         <>
-                            <Link to={CLIENT_PATHS.myOrders} className="header__account" onClick={closeMenus} aria-label={`Mon compte (${user.first_name})`}>
-                                <UserIcon/><span>Mon compte</span><span className="sr-only"> de {user.first_name}</span>
+                            {/*message de bienvenue : le prénom du client, ou l'accès direct à l'administration pour l'admin*/}
+                            <Link to={isAdmin ? CLIENT_PATHS.admin : CLIENT_PATHS.myOrders} className="header__account" onClick={closeMenus}
+                                  aria-label={isAdmin ? "Espace administrateur" : `Mon compte, connecté en tant que ${user.first_name}`}>
+                                <UserIcon/><span>{isAdmin ? "Administration" : `Bonjour, ${user.first_name}`}</span>
                             </Link>
                             <button type="button" className="header__logout" onClick={handleLogout} title="Déconnexion">
                                 <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10" fill="none" stroke="currentColor" strokeWidth="1.5"/></svg>
