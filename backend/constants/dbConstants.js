@@ -131,21 +131,24 @@ export const FIND_PRODUCT_BY_ID = `
     WHERE p.product_id = ?
 `;
 
-//page pièce : les meubles d'une pièce
+//page pièce : les meubles d'une pièce, avec le nom de LEUR pièce (pour la ligne « Salon · Chêne » de la carte ;
+// dans « Plantes sans danger », les plantes viennent d'autres pièces, d'où la jointure plutôt que le nom de la page)
 export const FIND_PRODUCTS_BY_CATEGORY = `
-    SELECT product_id,
-           name,
-           price,
-           stock,
-           material,
-           country_of_origin,
-           image_url,
-           image_alt,
-           pet_safe
-    FROM products
-    WHERE category_id = ?
-       OR (? = TRUE AND pet_safe = TRUE)
-    ORDER BY name
+    SELECT p.product_id,
+           p.name,
+           p.price,
+           p.stock,
+           p.material,
+           p.country_of_origin,
+           p.image_url,
+           p.image_alt,
+           p.pet_safe,
+           c.name AS category_name
+    FROM products AS p
+             JOIN categories AS c ON c.category_id = p.category_id
+    WHERE p.category_id = ?
+       OR (? = TRUE AND p.pet_safe = TRUE)
+    ORDER BY p.name
 `;
 
 //admin : ajouter, modifier, supprimer un meuble
