@@ -1,8 +1,5 @@
 /*
- * Le sélecteur de quantité « − 1 + » de ma maquette Figma (fiche produit et panier).
- * Le champ reste un vrai champ numérique (on peut taper un nombre), les boutons − et + l’entourent.
- * La valeur reste toujours entre 1 et max (le stock, 10 au maximum) : impossible de demander plus que le stock.
- * Chaque bouton a un nom pour le lecteur d’écran (« Diminuer la quantité de Chaise Hinoki »).
+ * Le sélecteur de quantité « − 1 + », limité au stock.
  *
  * In English: Accessible quantity stepper (− input +), bounded between 1 and max.
  */

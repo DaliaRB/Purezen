@@ -1,8 +1,6 @@
 /*
- * Une seule façon de répondre quand ça se passe mal, dans tous les controllers.
- * Erreur prévue → son code (400, 401, 403, 404, 409) et un message clair.
- * Erreur imprévue (base arrêtée, bug…) → 500 avec un message neutre ; le détail reste dans le terminal.
- * Pourquoi ne pas renvoyer err.message : il pourrait dévoiler la structure de la base à un pirate.
+ * Répond aux erreurs de la même façon dans tous les controllers.
+ * Une erreur imprévue renvoie 500 avec un message neutre, le détail reste dans le terminal.
  *
  * In English: Sends one consistent error response: clear message for expected errors, neutral 500 otherwise.
  */

@@ -1,6 +1,5 @@
 /*
- * Test UNITAIRE du nettoyage des photos : on fabrique de petits fichiers à la main, avec des métadonnées,
- * et on vérifie qu'elles disparaissent sans abîmer le reste.
+ * Test unitaire du nettoyage des photos : les métadonnées doivent disparaître.
  */
 import {describe, expect, test} from "@jest/globals";
 import {detectImageType, safeBaseName, stripMetadata} from "../../../services/imageService.js";

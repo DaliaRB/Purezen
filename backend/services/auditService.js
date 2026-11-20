@@ -1,12 +1,9 @@
 /*
- * Le journal d’audit : qui a fait quoi, quand, et depuis quelle adresse IP. Il est rangé dans MongoDB.
- * J’ai choisi NoSQL parce que chaque événement est indépendant, sans jointure, et qu’on en écrit beaucoup plus qu’on n’en lit.
- * Je code de façon défensive : si MongoDB est arrêté, je le note dans le terminal, mais la connexion de l’utilisateur ne plante pas.
- * Jamais de mot de passe dans le journal. Pour l’admin : 50 événements par défaut, 200 au maximum, et 503 si MongoDB ne répond pas.
+ * Le journal d’audit dans MongoDB : qui a fait quoi, et quand.
+ * Si MongoDB est arrêté, le site continue de marcher.
  *
  * In English: Writes and reads the security journal in MongoDB, without ever blocking the site.
  */
-//journal d'audit : qui a fait quoi, quand, depuis quelle adresse IP
 import {errorBuilder} from "../helper/errorBuilder.js";
 import {insertAuditLog, findLastAuditLogs} from "../models/auditModel.js";
 
@@ -16,9 +13,8 @@ export const AUDIT_TYPES = [
     "USER_DEACTIVATED", "USER_ACTIVATED", "ORDER_STATUS_CHANGED", "PROFILE_UPDATED", "IMAGE_UPLOADED", "EMAIL_VERIFIED",
 ];
 
-// si MongoDB est arrêté, on note l'erreur dans le terminal
-// mais le site continue de marcher (une connexion ne doit pas échouer à cause du journal)
-// jamais de mot de passe dans le journal
+// Écrit un événement dans le journal, sans jamais de mot de passe.
+// Si MongoDB est arrêté, on le note dans le terminal et le site continue.
 export const logEvent = async (type, {email = null, ip = null, details = {}} = {}) => {
     try {
         await insertAuditLog({type, email, ip, details, created_at: new Date()});

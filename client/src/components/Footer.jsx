@@ -1,5 +1,5 @@
 /*
- * Le pied de page, comme dans mon Figma : le logo rond, les liens de la boutique et les liens légaux (mentions, confidentialité, CGV).
+ * Le pied de page, comme dans mon Figma.
  *
  * In English: Site footer with shop and legal links.
  */

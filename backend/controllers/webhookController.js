@@ -1,18 +1,14 @@
 /*
- * Le controller qui reçoit les messages de Stripe.
- * Je vérifie d’abord la signature (400 si elle est fausse), puis je traite l’événement, et je réponds à Stripe que c’est reçu.
+ * Le controller qui reçoit les messages de Stripe après un paiement.
  *
  * In English: Receives Stripe webhooks, checks the signature, then updates the order.
  */
-//Stripe appelle cette route quand un paiement est accepté ou expiré
 import {sendError} from "../helper/errorHandler.js";
 import {readStripeEvent} from "../services/paymentService.js";
 import {handleStripeEvent} from "../services/orderService.js";
 
-// POST /api/v1/webhooks/stripe : Stripe nous prévient qu'un paiement est fini (ou que la page a expiré).
-// 1. On vérifie la signature avec le texte BRUT de la requête : c'est pour ça que cette route passe avant express.json.
-// 2. Signature fausse → 400 : un pirate ne peut pas envoyer un faux « paiement accepté ».
-// 3. On répond 200 vite, sinon Stripe renvoie le même message plusieurs fois.
+// POST /webhooks/stripe : Stripe prévient que le paiement est fini ou que la page a expiré.
+// On vérifie d’abord la signature, sinon on répond 400.
 export const stripeWebhook = async (req, res) => {
     let event;
     try {

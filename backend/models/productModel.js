@@ -1,12 +1,8 @@
 /*
- * Le model des meubles. Les valeurs arrivent déjà vérifiées par le service.
- * Chaque filtre est envoyé deux fois, parce que chaque ligne du WHERE contient deux « ? ».
- * Le tri vient de la liste blanche, jamais d’un texte tapé par l’utilisateur.
- * lockProduct et decreaseStock reçoivent la connexion de la transaction, comme saveBook chez mon formateur.
+ * Les requêtes SQL des meubles. Les valeurs arrivent déjà vérifiées par le service.
  *
  * In English: Reads and writes furniture in MySQL, including the locked reads used by orders.
  */
-//la couche qui parle à la base : elle envoie la requête SQL et renvoie les lignes
 import db from "../config/database.js";
 import {
     FIND_ALL_PRODUCTS,
@@ -25,9 +21,8 @@ import {
     FIND_BEST_SELLERS,
 } from "../constants/dbConstants.js";
 
-// filters = { universe, material, country, petSafe, search } (déjà vérifiés par le service)
-// sort = "name", "price_asc" ou "price_desc" (déjà vérifié par le service)
-//chaque filtre est envoyé deux fois : (? IS NULL OR colonne = ?)
+// Cherche les meubles avec les filtres et le tri déjà vérifiés par le service.
+// Chaque filtre est envoyé deux fois, car il y a deux « ? » par filtre.
 const filterParams = ({universe, material, country, petSafe, search}) => [
     universe, universe,
     material, material,
@@ -111,8 +106,6 @@ export const findProductOptions = async () => {
     const [[materials], [countries]] = await Promise.all([db.query(FIND_MATERIALS), db.query(FIND_COUNTRIES)]);
     return {materials: materials.map((r) => r.value), countries: countries.map((r) => r.value)};
 };
-
-/* En résumé : des requêtes préparées, un tri sûr, et des fonctions qui travaillent dans la transaction de commande. */
 
 // Les meilleures ventes de l'accueil (GET /products/best-sellers) : limit vient du service (4).
 // sold arrive en texte depuis MySQL (SUM) : on le remet en nombre.

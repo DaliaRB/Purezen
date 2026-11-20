@@ -1,10 +1,5 @@
 /*
- * Un champ mot de passe avec un bouton « Afficher / Masquer », pour vérifier ce qu’on a tapé
- * (recommandé par la CNIL et utile sur téléphone, où les fautes de frappe sont fréquentes).
- * Le bouton change seulement le type du champ (password ↔ text) : le mot de passe ne quitte pas le navigateur.
- * Accessibilité : aria-label donne le nom complet (« Afficher le mot de passe », il commence par le texte visible),
- * aria-pressed dit au lecteur d’écran si le mot de passe est visible, aria-controls relie le bouton au champ.
- * Toutes les autres propriétés (name, value, onChange, aria-invalid…) sont transmises au champ.
+ * Un champ mot de passe avec un bouton pour l’afficher ou le masquer.
  *
  * In English: Password field with a show / hide toggle button.
  */

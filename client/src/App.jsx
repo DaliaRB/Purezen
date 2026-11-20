@@ -1,11 +1,9 @@
 /*
  * Toutes les pages du site et leur adresse, avec React Router.
- * AuthProvider et CartProvider entourent tout : chaque page sait qui est connecté et ce qu’il y a dans le panier.
- * Les pages du compte passent par ProtectedRoute, et l’administration par AdminRoute.
+ * Les pages du compte et de l’administration sont protégées.
  *
  * In English: Declares every page and its URL, wrapped in the auth and cart providers.
  */
-//les routes du site
 import {lazy, Suspense} from "react";
 import {BrowserRouter as Router, Route, Routes} from "react-router-dom";
 import {AuthProvider} from "./context/AuthContext";
@@ -33,9 +31,8 @@ const LegalNotice = lazy(() => import("./pages/Legal").then((m) => ({default: m.
 const Privacy = lazy(() => import("./pages/Legal").then((m) => ({default: m.Privacy})));
 const Terms = lazy(() => import("./pages/Legal").then((m) => ({default: m.Terms})));
 
-// Le composant racine : il range tout le site dans les « fournisseurs » de données partagées
-// (AuthProvider = qui est connecté, CartProvider = le panier), puis déclare chaque adresse et la page qu'elle affiche.
-// Layout entoure toutes les pages (en-tête, pied de page) ; ProtectedRoute et AdminRoute gardent les pages privées.
+// Le composant principal : il entoure le site avec la connexion et le panier,
+// puis il associe chaque adresse à sa page.
 function App() {
     return (
         <AuthProvider>
@@ -73,5 +70,3 @@ function App() {
 }
 
 export default App;
-
-/* En résumé : une seule carte de toutes les pages, avec les accès protégés au même endroit. */

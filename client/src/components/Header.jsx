@@ -1,11 +1,9 @@
 /*
- * L’en-tête, comme le composant « 6. En-tête » de mon Figma : le logo et le menu à gauche, « PURE ZEN » au centre, la recherche, le compte et le panier à droite.
- * Sur téléphone : un bouton menu, le nom, le compte et le panier. Le sous-menu « Pièces à vivre » est rempli par l’API.
- * Chaque icône a un nom pour les lecteurs d’écran (aria-label).
+ * L’en-tête du site, comme dans mon Figma : menu, logo, recherche, compte et panier.
+ * Sur téléphone, le menu s’ouvre avec un bouton.
  *
  * In English: Site header from the Figma component: menu, brand, search, account and cart.
  */
-//en-tête : logo, menu, sous-menu « Pièces à vivre » rempli par l'API, recherche, compte, panier
 import {useEffect, useState, useSyncExternalStore} from "react";
 import {Link, NavLink, useNavigate} from "react-router-dom";
 import api from "../axios/axiosConfig";
@@ -172,5 +170,3 @@ const UserIcon = () => (
 );
 
 export default Header;
-
-/* En résumé : un seul en-tête qui s’adapte au téléphone, à la tablette et à l’ordinateur. */

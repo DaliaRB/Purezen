@@ -1,7 +1,6 @@
 /*
- * La connexion au serveur d'e-mails (SMTP), avec nodemailer.
- * En local et dans Docker, c'est Mailpit : un faux serveur qui garde les e-mails et les montre sur http://localhost:8025.
- * Aucun e-mail ne part sur internet. En production, on mettrait un vrai service (SMTP_HOST, identifiants dans le .env).
+ * La connexion au serveur d’e-mails avec nodemailer.
+ * En local et dans Docker, c’est Mailpit, donc aucun e-mail ne part sur internet.
  *
  * In English: SMTP transport (Mailpit in development and Docker).
  */

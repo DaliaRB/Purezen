@@ -1,12 +1,9 @@
 /*
- * Le catalogue : les filtres sont rangés dans l’URL, donc une recherche peut se partager.
- * À chaque changement de l’URL, je redemande les meubles à l’API. La réponse est rangée avec les filtres qu’elle concerne : je sais ainsi quand j’attends encore.
- * Les filtres sont des pastilles, comme le composant « Filtre » de ma maquette Figma (un choix par groupe).
- * Sur téléphone, les filtres s’ouvrent avec le bouton « Filtrer ».
+ * Le catalogue avec ses filtres et son tri.
+ * Les filtres sont gardés dans l’adresse, donc une recherche peut se partager.
  *
  * In English: Catalogue page with filters, search and sort kept in the URL.
  */
-//catalogue : les filtres sont dans l'URL (?universe=KIDS&sort=price_asc…), on peut donc partager une recherche
 import {useEffect, useState} from "react";
 import {Link, useSearchParams} from "react-router-dom";
 import api, {errorMessage} from "../axios/axiosConfig";
@@ -19,9 +16,8 @@ import {CLIENT_PATHS} from "../routes/path";
 const pick = (list, value) =>
     list.find((item) => item.localeCompare(value || "", "fr", {sensitivity: "base"}) === 0) || "";
 
-// Le catalogue : les filtres et la page sont dans l'URL (useSearchParams), donc une recherche se partage.
-// À chaque changement de l'URL, useEffect redemande les meubles à l'API ; « key » permet de savoir
-// si la réponse affichée correspond encore aux filtres (sinon on affiche « Chargement… »).
+// Le catalogue : à chaque changement de filtre dans l’adresse,
+// on redemande les meubles à l’API.
 const Catalogue = () => {
     const [params, setParams] = useSearchParams();
     //la réponse est rangée avec les filtres qu'elle concerne (key) : si l'URL change, on sait qu'on charge
@@ -154,5 +150,3 @@ const Catalogue = () => {
 };
 
 export default Catalogue;
-
-/* En résumé : c’est l’API qui filtre, le front n’affiche que ce qu’elle renvoie. */

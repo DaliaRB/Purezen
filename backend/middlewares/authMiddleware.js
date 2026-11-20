@@ -1,21 +1,16 @@
 /*
- * Ce middleware répond à la question « qui es-tu ? ». Il se place entre la route et le controller.
- * Je lis le jeton dans le cookie httpOnly, je vérifie sa signature et sa date, puis je revérifie en base que le compte existe et est actif.
- * Le rôle vient de la base, pas du jeton : un compte désactivé ou supprimé est bloqué tout de suite.
- * 401 = pas connecté ; 403 = connecté, mais compte désactivé.
+ * Ce middleware vérifie qui est connecté, grâce au jeton du cookie.
+ * Il relit le compte en base : un compte désactivé ou supprimé est bloqué.
  *
  * In English: Answers “who are you?”: reads the JWT cookie, checks it, then reloads the user from the database.
  */
-// (le JavaScript du navigateur ne peut pas le lire → un script pirate ne peut pas le voler)
 
 import jwt from "jsonwebtoken";
 import {errorBuilder} from "../helper/errorBuilder.js";
 import {findUserById} from "../models/userModel.js";
 
-// « Qui es-tu ? » : placé devant les routes qui demandent d'être connecté.
-// 1. lit le cookie « token » ; 2. vérifie la signature et la date du JWT ; 3. relit l'utilisateur en base
-// (compte supprimé ou désactivé depuis ? → refusé) ; 4. range ses infos dans req.user pour la suite.
-// Pas de cookie ou jeton faux → 401. Ensuite, next() passe la main au middleware ou au controller suivant.
+// Lit le jeton dans le cookie, vérifie sa signature, puis relit le compte en base.
+// Sans jeton valide, la réponse est 401.
 export const authenticate = async (req, res, next) => {
     try {
         const token =req.cookies?.token;

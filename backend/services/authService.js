@@ -1,8 +1,6 @@
 /*
  * L’inscription et la connexion.
- * À l’inscription : RGPD coché, mot de passe solide (12 caractères, 4 types), e-mail en minuscules, puis hachage bcrypt.
- * Mes messages sont volontairement neutres : un inconnu ne peut pas savoir si un e-mail a déjà un compte.
- * À la connexion, je vérifie si le compte est désactivé APRÈS le mot de passe : je ne dis rien à quelqu’un qui n’a pas le bon mot de passe.
+ * Les messages sont neutres : on ne peut pas savoir si un e-mail a déjà un compte.
  *
  * In English: Registration and login: strong password, bcrypt hash, neutral error messages.
  */
@@ -72,9 +70,8 @@ const cleanEmail = (email) => {
     return clean;
 };
 
-// L'inscription, étape par étape : champs obligatoires, e-mail, mot de passe fort (CNIL), case RGPD,
-// puis e-mail déjà utilisé ? (message neutre), hachage bcrypt, création du compte, envoi du lien de confirmation.
-// Appelé par authController.register, qui pose ensuite le cookie.
+// L’inscription : on vérifie les champs et le mot de passe, on hache le mot de passe,
+// on crée le compte, puis on envoie le lien de confirmation.
 export const registerUser = async (body) => {
     if (!body) throw errorBuilder("Tous les champs sont obligatoires.");
     const {last_name, first_name, email, password, rgpd_consent} = body;
@@ -124,12 +121,10 @@ export const loginUser = async (body) => {
         throw errorBuilder("Email ou mot de passe incorrect.", 401);
     }
 
-    //vérifié APRÈS le mot de passe : on ne dit rien du compte à quelqu'un qui n'a pas le bon mot de passe
+    //vérifié après le mot de passe : on ne dit rien du compte à quelqu'un qui n'a pas le bon mot de passe
     if (!existingUser.is_active) {
         throw errorBuilder("Compte désactivé.", 403);
     }
 
     return {user: publicUser(existingUser), token: generateToken(existingUser)};
 };
-
-/* En résumé : un mot de passe jamais stocké en clair, et des messages qui ne trahissent pas qui est client. */

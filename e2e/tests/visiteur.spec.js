@@ -1,8 +1,6 @@
 /*
- * Tests de bout en bout, côté VISITEUR (sans compte) : un vrai navigateur clique sur le vrai site.
- * Chaque test suit un parcours d'utilisateur : accueil → fiche → panier, filtres du catalogue, pages protégées.
- * Les sélecteurs passent par ce que voit la personne (rôles, textes, libellés) : si le site devient moins
- * accessible (un bouton sans nom, par exemple), le test le remarque aussi.
+ * Les tests de bout en bout pour un visiteur sans compte.
+ * Le navigateur clique sur le site comme une vraie personne.
  *
  * In English: End-to-end tests for a visitor (home, best sellers, cart, catalogue filter, protected pages).
  */

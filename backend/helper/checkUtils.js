@@ -1,10 +1,8 @@
 /*
- * Mes petits outils de vérification, réutilisés par tous les services : un identifiant valide, un texte obligatoire, un texte facultatif.
- * Je vérifie d’abord le TYPE : une valeur envoyée deux fois dans l’URL arrive sous forme de tableau, et je réponds 400 au lieu de planter.
+ * Mes petites fonctions pour vérifier un id ou un texte, utilisées par tous les services.
  *
  * In English: Small reusable checks for ids and texts coming from the request.
  */
-//petits outils de vérification utilisés par les services (contrôle à l'entrée)
 import {errorBuilder} from "./errorBuilder.js";
 
 //un identifiant doit être un entier positif (/products/abc ou /products/-1 → 400)

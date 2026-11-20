@@ -1,12 +1,9 @@
 /*
- * Le panier, gardé dans le navigateur (localStorage) : il n’y a pas de table panier dans la base.
- * Les quantités sont limitées au stock et à 10. Au moment de commander, c’est l’API qui relit les vrais prix.
- * clearCart est en useCallback : la même fonction à chaque rendu, utilisable sans risque dans un useEffect.
+ * Le panier, gardé dans le navigateur.
+ * Les quantités sont limitées au stock, et l’API relit les prix à la commande.
  *
  * In English: The shopping cart, stored in the browser and shared with every page.
  */
-//le panier : gardé dans le navigateur (localStorage), il n'y a pas de table panier dans la base
-// seuls l'id et la quantité partiront vers l'API : le prix affiché ici n'est qu'une indication
 import {createContext, useCallback, useContext, useEffect, useState} from "react";
 
 const CartContext = createContext();
@@ -21,9 +18,8 @@ const readCart = () => {
     }
 };
 
-// Le « fournisseur » du panier : ajouter, changer la quantité (limitée au stock), retirer, vider, total.
-// À chaque changement, le panier est réécrit dans le localStorage (useEffect) : il survit au rechargement.
-// Le prix gardé ici sert seulement à l'affichage : à la commande, l'API relit le vrai prix en base.
+// Gère le panier : ajouter, changer la quantité, retirer et vider.
+// Le panier est gardé dans le localStorage pour survivre au rechargement.
 export const CartProvider = ({children}) => {
     const [items, setItems] = useState(readCart);
 
@@ -79,5 +75,3 @@ export const CartProvider = ({children}) => {
 
 // Raccourci pour lire le panier dans une page : const {items, total} = useCart();
 export const useCart = () => useContext(CartContext);
-
-/* En résumé : le panier est pratique côté navigateur, mais le prix final vient toujours de la base. */

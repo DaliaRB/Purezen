@@ -1,6 +1,5 @@
 /*
- * Les chiffres du tableau de bord admin : quatre petites requêtes de lecture (SUM, COUNT, GROUP BY).
- * Elles ne modifient rien, donc pas besoin de transaction.
+ * Les chiffres du tableau de bord de l’administrateur, calculés en SQL.
  *
  * In English: Read-only queries for the admin dashboard figures.
  */

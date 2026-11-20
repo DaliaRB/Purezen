@@ -1,9 +1,6 @@
 /*
- * Test de bout en bout du COMPTE CLIENT : inscription, e-mail reçu dans Mailpit, confirmation de l'adresse.
- * C'est le parcours qui traverse le plus de pièces : React → Nginx → API Express → MySQL → nodemailer → Mailpit,
- * puis le lien de l'e-mail → React → API.
- * Chaque essai crée un compte neuf (adresse unique avec la date) : le test ne dépend pas des essais précédents.
- * Le mot de passe est fabriqué au hasard pendant le test : ce n'est le mot de passe d'aucun vrai compte.
+ * Le test de bout en bout du compte client : inscription, e-mail reçu et confirmation de l’adresse.
+ * Chaque essai crée un compte neuf avec un mot de passe au hasard.
  *
  * In English: End-to-end test of sign-up and e-mail confirmation through Mailpit.
  */

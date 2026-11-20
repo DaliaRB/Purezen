@@ -1,7 +1,5 @@
 /*
- * Le catalogue et la fiche d’un meuble, publics.
- * Filtres possibles dans l’URL : universe, material, country, pet_safe, search, sort.
- * /best-sellers : les 4 meilleures ventes, pour l’accueil.
+ * Les routes publiques du catalogue et de la fiche d’un meuble.
  *
  * In English: Public routes for the catalogue and a product page.
  */

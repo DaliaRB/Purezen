@@ -1,8 +1,5 @@
 /*
- * Rôle : tests unitaires du journal d'audit (composant NoSQL, compétence CP6).
- * Le model MongoDB est remplacé par un mock : le test ne touche pas à la vraie base.
- * On vérifie : un événement est bien écrit sans mot de passe, le site continue si MongoDB est arrêté (style défensif),
- *  limit et type sont contrôlés (400), et MongoDB arrêté pendant la lecture → 503.
+ * Test unitaire du journal d’audit, sans vraie base MongoDB.
  */
 import {beforeEach, describe, expect, jest, test} from "@jest/globals";
 
