@@ -38,5 +38,8 @@ export const madeIn = (country) => {
     return `Fabriqué au ${country}`;
 };
 
+//« Stock faible » à partir de ce nombre : le visiteur ne voit jamais le chiffre exact
+export const LOW_STOCK = 3;
+
 //seules les plantes peuvent être « sans danger pour les animaux »
 export const PET_SAFE_MATERIAL = "Plantes";

@@ -272,6 +272,7 @@ select, input, textarea { min-height: 44px; padding: 8px 12px; border: 1px solid
 /* tableaux de bord : stock, chiffres clés, filtres, suivi de commande */
 .badge--low { color: var(--terre); border-color: var(--terre); margin: 0; }
 .badge--out { margin: 0; }
+.badges .badge--low, .badges .badge--out { margin: 4px 6px 0 0; } /* sur la fiche produit, même espace que les autres badges */
 .kpis { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 24px; }
 .kpi { background: var(--papier); border-radius: 8px; padding: 16px; }
 .kpi__label { margin: 0; font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: var(--taupe); }

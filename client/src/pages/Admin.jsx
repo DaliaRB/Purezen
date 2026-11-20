@@ -6,13 +6,12 @@
  */
 import {useEffect, useState} from "react";
 import api, {errorMessage} from "../axios/axiosConfig";
-import {formatPrice, PET_SAFE_MATERIAL, STATUS_LABELS} from "../utils/format";
+import {formatPrice, PET_SAFE_MATERIAL, STATUS_LABELS, LOW_STOCK} from "../utils/format";
 //la liste des photos présentes dans public/images/products (fabriquée par vite.config.js)
 import productImages from "virtual:product-images";
 import {useAuth} from "../context/AuthContext";
 
 //même seuil que l'API (statsService) : 3 exemplaires ou moins = stock faible, 0 = rupture
-const LOW_STOCK = 3;
 
 //photos du site (livrées avec le code) : leur adresse commence par ce dossier
 const IMAGE_FOLDER = "/images/products/";

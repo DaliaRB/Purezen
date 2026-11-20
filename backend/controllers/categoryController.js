@@ -5,6 +5,7 @@
  */
 import {sendError} from "../helper/errorHandler.js";
 import {getCategories, getCategoryWithProducts} from "../services/categoryService.js";
+import {hideExactStock} from "../services/productService.js";
 
 // GET /api/v1/categories : les 15 pièces, avec le nombre de meubles de chacune.
 // Le front s'en sert pour le menu « Pièces à vivre » et pour griser les pièces encore vides (« bientôt »).
@@ -22,7 +23,7 @@ export const getAllCategories = async (req, res) => {
 export const getOneCategory = async (req, res) => {
     try {
         const category = await getCategoryWithProducts(req.params.id);
-        return res.json(category);
+        return res.json({...category, products: category.products.map(hideExactStock)}); //page publique : stock plafonné
     } catch (err) {
         return sendError(res, err);
     }
