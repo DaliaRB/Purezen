@@ -42,10 +42,6 @@ const IMG = "/images/home/";
 // et le lien vers les pièces de la maison.
 const Home = () => {
     const {hash} = useLocation();
-    //lien « Pièces à vivre » du pied de page (/#pieces) : on descend jusqu’à la section
-    useEffect(() => {
-        if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
-    }, [hash]);
 
     //univers qui ont au moins un meuble (l'API donne le nombre de meubles de chaque pièce)
     //tant que la réponse n'est pas là (null), on n'affiche aucun badge « Bientôt »
@@ -64,6 +60,12 @@ const Home = () => {
             .then((response) => setBestSellers(response.data))
             .catch(() => setBestSellers([]));
     }, []);
+
+    //lien « Pièces à vivre » du pied de page (/#pieces) : on descend jusqu’à la section.
+    //On recommence quand les meilleures ventes arrivent, car elles poussent la section plus bas.
+    useEffect(() => {
+        if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+    }, [hash, bestSellers]);
 
     return (
     <div className="home">

@@ -26,5 +26,17 @@ export const STATUS_LABELS = {
     REFUNDED: "Remboursée",
 };
 
+//« Fabriqué au Japon », « en France », « aux Pays-Bas » : le bon petit mot selon le pays.
+//Les pays au pluriel prennent « aux », les pays qui commencent par une voyelle ou finissent par « e » prennent « en », sinon « au ».
+const PLURAL = ["États-Unis", "Pays-Bas", "Philippines", "Émirats arabes unis"];
+const MASCULINE_E = ["Mexique", "Cambodge", "Mozambique", "Zimbabwe"];
+export const madeIn = (country) => {
+    if (!country) return "";
+    if (PLURAL.includes(country)) return `Fabriqué aux ${country}`;
+    if (MASCULINE_E.includes(country)) return `Fabriqué au ${country}`;
+    if (/^[aeiouyàâéèêëîïôöûüh]/i.test(country) || country.endsWith("e")) return `Fabriqué en ${country}`;
+    return `Fabriqué au ${country}`;
+};
+
 //seules les plantes peuvent être « sans danger pour les animaux »
 export const PET_SAFE_MATERIAL = "Plantes";
