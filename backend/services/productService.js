@@ -144,7 +144,15 @@ export const BEST_SELLERS_COUNT = 4; //4 cartes sur une ligne, comme dans la maq
 
 // Les 4 meubles les plus vendus (commandes payées, expédiées ou livrées). Le nombre est fixé ici, pas par l'URL :
 // personne ne peut demander 10 000 lignes. Tant que la boutique a peu de ventes, la requête complète avec les plus récents.
-export const getBestSellers = () => findBestSellers(BEST_SELLERS_COUNT);
+//le stock exact reste réservé à l'admin : un visiteur voit au plus 10, assez pour choisir une quantité
+export const MAX_VISIBLE_STOCK = 10;
+export const hideExactStock = (product) => ({...product, stock: Math.min(Number(product.stock), MAX_VISIBLE_STOCK)});
+
+//le nombre de ventes sert seulement au classement : il ne part pas dans la réponse
+export const getBestSellers = async () => {
+    const products = await findBestSellers(BEST_SELLERS_COUNT);
+    return products.map(({sold, ...product}) => hideExactStock(product)); // eslint-disable-line no-unused-vars
+};
 
 // ===========ADMIN : AJOUTER / MODIFIER / SUPPRIMER=============
 
