@@ -1,7 +1,5 @@
 /*
- * Le suivi d'une commande en trois étapes : Payée → Expédiée → Livrée.
- * Chaque étape est un élément de liste ; l'étape actuelle porte aria-current="step" pour les lecteurs d'écran.
- * Une commande en attente de paiement, annulée ou remboursée n'a pas d'étapes : on affiche seulement son statut.
+ * Le suivi d’une commande en trois étapes : payée, expédiée, livrée.
  *
  * In English: Order progress tracker (paid → shipped → delivered), accessible to screen readers.
  */

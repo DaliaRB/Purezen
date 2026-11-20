@@ -1,6 +1,5 @@
 /*
- * Je fabrique ici une erreur PRÉVUE, avec son message et son code HTTP (400 par défaut).
- * expected = true veut dire : ce message peut être montré au client, il ne révèle rien de la base.
+ * Crée une erreur prévue, avec son message et son code HTTP.
  *
  * In English: Builds an expected error with a message and an HTTP status code.
  */

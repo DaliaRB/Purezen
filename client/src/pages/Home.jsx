@@ -1,11 +1,9 @@
 /*
- * L’accueil, fidèle à ma maquette Figma : l’accroche, la photo en arche avec l’ensō derrière, la réassurance, le manifeste, mes trois promesses, « Nos meilleures ventes », les cinq univers et « Le rituel du soir ».
- * Un seul h1 sur la page, et chaque photo a son texte alternatif.
- * Les univers mènent au catalogue déjà filtré (?universe=KIDS…).
+ * La page d’accueil, comme dans ma maquette Figma.
+ * Les univers mènent au catalogue déjà filtré.
  *
  * In English: Home page built from the Figma mock-up.
  */
-//accueil (maquette « Desktop · Accueil » du Figma, version 3)
 import {useEffect, useState} from "react";
 import {Link, useLocation} from "react-router-dom";
 import api from "../axios/axiosConfig";
@@ -40,10 +38,8 @@ const UNIVERSES = [
 
 const IMG = "/images/home/";
 
-// L'accueil, fidèle à la maquette Figma : l'accroche, la photo en arche et l'ensō, la réassurance, le manifeste,
-// les meilleures ventes (/products/best-sellers), les 5 univers (grisés « bientôt » s'ils sont vides, grâce à /categories)
-// et « Le rituel du soir ».
-// Le lien « Pièces à vivre » du pied de page descend jusqu'à la section #pieces.
+// L’accueil : l’accroche, les meilleures ventes, les cinq univers
+// et le lien vers les pièces de la maison.
 const Home = () => {
     const {hash} = useLocation();
     //lien « Pièces à vivre » du pied de page (/#pieces) : on descend jusqu’à la section
@@ -189,5 +185,3 @@ const Home = () => {
 };
 
 export default Home;
-
-/* En résumé : une page d’accueil qui donne envie, et qui reste lisible au clavier et au lecteur d’écran. */

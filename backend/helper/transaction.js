@@ -1,16 +1,12 @@
 /*
- * La transaction : tout ce qui est dans callback réussit ensemble, ou rien n’est enregistré.
- * Si une étape échoue, je fais un rollback ; et quoi qu’il arrive, la connexion est rendue au pool (finally).
- * Je m’en sers pour la commande : la commande, ses lignes et le stock changent en même temps.
+ * La transaction : tout réussit ensemble, ou rien n’est enregistré.
  *
  * In English: Runs several queries as one transaction: commit if all succeed, rollback otherwise.
  */
-//transaction : tout ce qui est dans callback réussit ensemble (commit) ou est annulé ensemble (rollback)
 import db from "../config/database.js";
 
-// Exécute « callback » dans une transaction MySQL : tout réussit ensemble (COMMIT) ou rien n'est gardé (ROLLBACK).
-// On prend UNE connexion du pool et on la passe à toutes les requêtes de la commande : elles doivent toutes
-// passer par la même connexion pour faire partie de la même transaction. finally rend la connexion au pool.
+// Lance les requêtes dans une transaction avec une seule connexion.
+// Si une étape échoue, rollback annule tout, puis la connexion est rendue.
 export const withTransactional = async (callback) => {
     const connection = await db.getConnection();
 

@@ -1,10 +1,9 @@
 /*
  * Toutes les routes de l’administration.
- * Une seule ligne, router.use(authenticate, authorizeRoles("ADMIN")), protège toutes celles qui suivent : impossible d’en oublier une.
+ * Une seule ligne les protège toutes : il faut être connecté et admin.
  *
  * In English: Admin routes, all protected by one router.use line.
  */
-//toutes les routes de l'administrateur, au même endroit
 import express from "express";
 import {authenticate} from "../middlewares/authMiddleware.js";
 import {authorizeRoles} from "../middlewares/roleMiddleware.js";

@@ -1,16 +1,9 @@
 /*
- * La page d’une pièce, fidèle à ma maquette Figma « Page pièce (modèle : Salon) », en trois parties :
- *   1. l’ouverture : fil d’Ariane, univers, nom de la pièce, texte d’intro, lien « N pièces à découvrir ↓ »,
- *      « Voir aussi » (les autres pièces du même univers) et la grande photo en arche ;
- *   2. « Nos pièces pour cet espace » : la grille des meubles de la pièce ;
- *   3. « Idées d’ambiance » : un texte, un bouton vers le catalogue et deux photos en arche.
- * Une pièce sans meuble garde la même page, avec « Cette pièce arrive bientôt » à la place de la grille (planche
- * « Page pièce vide » du Figma), et un lien vers une autre pièce du même univers qui a déjà des meubles.
- * Les meubles et les autres pièces viennent de l’API ; le texte d’intro et les photos d’ambiance viennent de utils/rooms.js.
+ * La page d’une pièce, comme dans ma maquette Figma.
+ * Une pièce sans meuble affiche « Cette pièce arrive bientôt ».
  *
  * In English: Room page built from the Figma mock-up (opening, furniture grid, mood ideas), with an empty state.
  */
-//page pièce : UNE seule page pour les 15 pièces, remplie par l'API (GET /categories/:id et GET /categories)
 import {useEffect, useState} from "react";
 import {Link, useParams} from "react-router-dom";
 import api, {errorMessage} from "../axios/axiosConfig";
@@ -128,5 +121,3 @@ const Room = () => {
 };
 
 export default Room;
-
-/* En résumé : une seule page pour toutes les pièces, avec la même mise en page que la maquette Figma. */

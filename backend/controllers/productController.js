@@ -1,11 +1,8 @@
 /*
- * Le controller des meubles : le catalogue public et les actions de l’admin.
- * req.query, c’est tout ce qui suit le « ? » de l’URL ; req.params.id, l’id dans l’adresse ; req.body, le JSON envoyé.
- * 201 après un ajout. Chaque action de l’admin est notée dans le journal MongoDB, sans attendre (le journal ne ralentit pas la réponse).
+ * Le controller des meubles : le catalogue et les actions de l’administrateur.
  *
  * In English: HTTP layer for furniture: public catalogue and admin actions.
  */
-//le controller gère le HTTP : il lit la requête, appelle le service, renvoie la réponse
 import {sendError} from "../helper/errorHandler.js";
 import {
     getProducts,
@@ -19,9 +16,8 @@ import {
 } from "../services/productService.js";
 import {logEvent} from "../services/auditService.js";
 
-// GET /api/v1/products : le catalogue. Deux cas :
-// - avec ?page= : une seule page (12 meubles) + le total dans l'en-tête X-Total-Count (pour « page 1 sur 2 ») ;
-// - sans page : tous les meubles (l'admin, l'accueil et les anciens appels continuent de marcher).
+// GET /products : le catalogue, avec ses filtres.
+// Avec ?page=, on renvoie une page de 12 meubles et le total.
 export const getAllProducts = async (req, res) => {
     try {
         //?page=… : une seule page ; le total part dans l'en-tête X-Total-Count (la réponse reste une liste)
@@ -102,5 +98,3 @@ export const deleteOneProduct = async (req, res) => {
         return sendError(res, err);
     }
 };
-
-/* En résumé : le controller ne fait que traduire entre HTTP et le service, et il garde une trace des actions de l’admin. */

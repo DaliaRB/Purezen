@@ -1,7 +1,6 @@
 /*
- * Le bandeau « Confirmez votre adresse e-mail », affiché tant que le client n’a pas cliqué sur le lien reçu.
- * Le bouton « Renvoyer l’e-mail » demande un nouveau lien à l’API (3 par heure au maximum).
- * role="status" : le lecteur d’écran annonce le résultat (e-mail envoyé ou erreur).
+ * Le bandeau qui demande de confirmer son adresse e-mail.
+ * Le bouton permet de recevoir un nouveau lien.
  *
  * In English: Banner asking the customer to confirm their e-mail address, with a resend button.
  */

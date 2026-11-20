@@ -1,8 +1,6 @@
 /*
- * Test UNITAIRE de l'inscription et de la connexion, avec un faux model et un faux bcrypt.
- * On vérifie : le hash n'est jamais renvoyé, mot de passe faible → 400, email déjà pris → 400 avec message neutre, message neutre à la connexion.
+ * Test unitaire de l’inscription et de la connexion, sans base de données.
  */
-//test UNITAIRE du service d'authentification : faux model + faux bcrypt
 import {beforeEach, describe, expect, jest, test} from "@jest/globals";
 
 const mockFindUserByEmail = jest.fn();

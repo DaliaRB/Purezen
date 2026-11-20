@@ -1,9 +1,7 @@
 /*
- * Test UNITAIRE du service : le model est remplacé par un MOCK (jest.unstable_mockModule) → pas besoin de base de données.
- * On vérifie le contrôle à l'entrée : valeurs nettoyées, injection refusée (400), base jamais appelée en cas d'erreur.
- * Le service est importé APRÈS le mock (await import), sinon il utiliserait le vrai model.
+ * Test unitaire du service des meubles, sans base de données.
+ * On vérifie que les valeurs sont nettoyées et que les mauvaises sont refusées.
  */
-//test UNITAIRE du service : la base est remplacée par un faux model (mock)
 import {beforeEach, describe, expect, jest, test} from "@jest/globals";
 
 const mockFindAllProducts = jest.fn();
@@ -23,7 +21,7 @@ jest.unstable_mockModule("../../../models/productModel.js", () => ({
     findBestSellers: mockFindBestSellers,
 }));
 
-//on importe le service APRÈS avoir remplacé le model
+//on importe le service après avoir remplacé le model
 const {getProducts, getProductById, createProduct, getProductsPage, getBestSellers} = await import("../../../services/productService.js");
 
 describe("productService.getProducts", () => {

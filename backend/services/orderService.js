@@ -1,13 +1,9 @@
 /*
- * Le cœur de la commande.
- * Dans une transaction : je verrouille chaque meuble, je vérifie le stock, je relis le prix EN BASE, j’enregistre et je réserve le stock.
- * Le prix envoyé par le navigateur est ignoré : personne ne peut acheter un canapé à 1 €.
- * Ensuite, Stripe confirme le paiement par un webhook signé : la commande passe en PAID.
- * Si le client abandonne, la session expire : la commande passe en CANCELLED et je rends le stock.
+ * La commande, dans une transaction : stock vérifié, prix relus en base, puis paiement Stripe.
+ * Si le client abandonne, la commande est annulée et le stock rendu.
  *
  * In English: Creates orders in a transaction, then marks them paid or cancelled from Stripe’s signed webhook.
  */
-//les commandes : créer (transaction + Stripe), lire, et ce que fait le webhook
 import {errorBuilder} from "../helper/errorBuilder.js";
 import {checkId, checkText} from "../helper/checkUtils.js";
 import {withTransactional} from "../helper/transaction.js";
@@ -29,7 +25,7 @@ import {createCheckoutSession} from "./paymentService.js";
 
 // ===========PANIER REÇU DU FRONT=============
 
-//le front envoie seulement des id et des quantités, JAMAIS de prix
+// Le front envoie seulement des id et des quantités, jamais de prix.
 const checkItems = (items) => {
     if (!Array.isArray(items) || items.length === 0 || items.length > 20) {
         throw errorBuilder("Le panier doit contenir entre 1 et 20 meubles.");
@@ -51,11 +47,8 @@ const checkItems = (items) => {
 
 // ===========CRÉER UNE COMMANDE=============
 
-// Créer une commande. Le cœur du site marchand, dans une transaction (tout ou rien) :
-// 1. pour chaque meuble : verrou FOR UPDATE, prix relu EN BASE, stock suffisant ? (sinon 409) ;
-// 2. la commande et ses lignes sont écrites, le stock est baissé ;
-// 3. la page de paiement Stripe est créée. Si Stripe échoue, tout est annulé (ROLLBACK).
-// Appelé par orderController.addOrder ; renvoie l'adresse de la page Stripe vers laquelle le front redirige.
+// Crée la commande dans une transaction : stock vérifié, prix relus en base, stock baissé.
+// Puis on crée la page de paiement Stripe. Si une étape échoue, tout est annulé.
 export const createOrder = async (userId, body) => {
     const items = checkItems(body?.items);
     const shippingAddress = checkText(body?.shipping_address, "Adresse de livraison", 255);
@@ -189,5 +182,3 @@ export const changeOrderStatus = async (id, status) => {
         throw errorBuilder("Commande introuvable.", 404);
     }
 };
-
-/* En résumé : la base décide du prix et du stock, Stripe décide du paiement, et le navigateur ne décide de rien. */

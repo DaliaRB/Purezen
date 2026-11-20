@@ -1,5 +1,5 @@
 /*
- * Supprimer mon compte (RGPD). Il faut être connecté.
+ * Les routes de mon compte. Il faut être connecté.
  *
  * In English: Route to delete my own account.
  */

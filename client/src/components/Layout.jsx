@@ -1,11 +1,8 @@
 /*
- * La mise en page commune à toutes les pages : lien d’évitement, en-tête, contenu, pied de page, bandeau cookies.
- * React Router change la page sans recharger le navigateur : la position de défilement resterait celle de la page
- * précédente (on arrivait sur une fiche produit déjà en bas). À chaque nouvelle adresse, on remonte donc en haut.
+ * La mise en page commune à toutes les pages : en-tête, contenu, pied de page et bandeau cookies.
  *
  * In English: Shared layout; scrolls back to the top when the page (pathname) changes.
  */
-//mise en page commune : lien d'évitement, en-tête, contenu de la page, pied de page, bandeau cookies
 import {useEffect} from "react";
 import {Outlet, useLocation} from "react-router-dom";
 import Header from "./Header";

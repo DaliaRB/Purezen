@@ -1,8 +1,6 @@
 /*
- * Reçoit UNE photo envoyée par le formulaire admin (multipart/form-data, champ « image »).
- * multer la garde en mémoire (pas de fichier temporaire sur le disque) : le service vérifie ensuite
- * son contenu avant de l'écrire. Les erreurs de multer (fichier trop lourd, trop de fichiers…) deviennent
- * un 400 avec un message clair, au lieu d'une erreur 500.
+ * Reçoit la photo envoyée par le formulaire de l’administrateur.
+ * Un fichier trop lourd donne une erreur 400 avec un message clair.
  *
  * In English: Receives one image (2 MB max) in memory and turns multer errors into 400 responses.
  */

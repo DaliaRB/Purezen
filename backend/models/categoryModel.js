@@ -1,11 +1,8 @@
 /*
- * Couche MODEL : elle parle seulement à la base, sans aucune logique.
- * mysql2 renvoie [lignes, infos sur les colonnes] : je garde les lignes.
- * Si la pièce n’existe pas, je renvoie undefined, et c’est le service qui en fera une 404.
+ * Les requêtes SQL des pièces de la maison.
  *
  * In English: Reads rooms (categories) from MySQL.
  */
-//model parle à la base : il envoie la requête et renvoie les lignes
 import db from "../config/database.js";
 import {FIND_ALL_CATEGORIES, FIND_CATEGORY_BY_ID, SAFE_PLANTS_ROOM} from "../constants/dbConstants.js";
 

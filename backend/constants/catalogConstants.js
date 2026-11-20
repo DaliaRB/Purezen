@@ -1,7 +1,5 @@
 /*
- * Les règles du catalogue partagées par plusieurs fichiers.
- * Les matériaux et les pays ne sont plus des listes fixes : l'admin peut en ajouter, et le service
- * les met en forme (voir productService) pour éviter les doublons comme « chene » et « Chêne ».
+ * Les règles du catalogue utilisées par plusieurs fichiers.
  *
  * In English: Shared catalogue rules.
  */

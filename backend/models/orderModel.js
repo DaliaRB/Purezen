@@ -1,10 +1,9 @@
 /*
- * Le model des commandes : enregistrer la commande et ses lignes, retrouver les commandes, changer un statut.
- * Une commande d’un client est toujours cherchée avec SON id : impossible de voir celle d’un autre.
+ * Les requêtes SQL des commandes : créer, retrouver et changer le statut.
+ * Un client ne peut voir que ses propres commandes.
  *
  * In English: Reads and writes orders and their lines in MySQL.
  */
-//les commandes : les écritures reçoivent la connexion de la transaction
 import db from "../config/database.js";
 import {
     INSERT_ORDER,
@@ -85,5 +84,3 @@ export const findOrderByIdForAdmin = async (orderId) => {
     const [results] = await db.query(FIND_ORDER_BY_ID_FOR_ADMIN, [orderId]);
     return results[0];
 };
-
-/* En résumé : la commande et ses lignes sont écrites dans la transaction, et chaque lecture est filtrée par client. */

@@ -1,8 +1,5 @@
 /*
- * Les boutons de pagination du catalogue : « Précédent », les numéros de page, « Suivant ».
- * Accessibilité : une balise <nav> nommée « Pagination », la page actuelle porte aria-current="page",
- * et les boutons impossibles (Précédent sur la page 1) sont désactivés.
- * Le composant ne charge rien lui-même : il dit seulement quelle page on veut (onChange).
+ * Les boutons de pagination du catalogue.
  *
  * In English: Accessible pagination controls (previous, page numbers, next).
  */

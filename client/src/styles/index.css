@@ -405,5 +405,3 @@ select, input, textarea { min-height: 44px; padding: 8px 12px; border: 1px solid
     .header__name { font-size: 1.1rem; letter-spacing: .18em; margin-right: -.18em; }
     .header__tagline { letter-spacing: .1em; }
 }
-
-/* En résumé : une seule feuille de style, construite du plus petit écran au plus grand. */

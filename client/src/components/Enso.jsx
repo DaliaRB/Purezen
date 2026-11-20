@@ -1,6 +1,5 @@
 /*
- * L’ensō de mon Figma : un cercle zen tracé d’un seul geste et laissé ouvert.
- * Je le dessine en SVG, avec les mêmes angles que dans Figma. Il est décoratif, donc aria-hidden : le lecteur d’écran l’ignore.
+ * L’ensō de mon Figma, le cercle zen, dessiné en SVG.
  *
  * In English: The open zen circle from the Figma design, drawn in SVG.
  */

@@ -1,12 +1,9 @@
 /*
- * Mon compte : un message de bienvenue, un résumé, mes commandes avec leur suivi, mes informations,
- * puis « Supprimer mon compte ».
- * La suppression se fait en deux temps, avec une confirmation, parce qu’elle est définitive.
- * Après la suppression, je retourne d’abord à l’accueil, puis j’oublie l’utilisateur ; sinon on était renvoyé vers la connexion.
+ * La page « Mon compte » : mes commandes, mes informations et la suppression du compte.
+ * La suppression demande une confirmation, car elle est définitive.
  *
  * In English: My account page: my orders and account deletion.
  */
-//page utilisateur : bienvenue, résumé, mes commandes (suivi), mes informations, supprimer mon compte (RGPD)
 import {useEffect, useRef, useState} from "react";
 import {Navigate} from "react-router-dom";
 import api, {errorMessage} from "../axios/axiosConfig";
@@ -31,7 +28,7 @@ const MyOrders = () => {
     const [accountDeleted, setAccountDeleted] = useState(false);
     const deletedRef = useRef(false);
 
-    //quand la page disparaît APRÈS la suppression, on oublie l'utilisateur : on est déjà sur l'accueil,
+    //quand la page disparaît après la suppression, on oublie l'utilisateur : on est déjà sur l'accueil,
     //donc ProtectedRoute ne renvoie plus vers /connexion
     useEffect(() => () => {
         if (deletedRef.current) setUser(null);
@@ -142,5 +139,3 @@ const MyOrders = () => {
 };
 
 export default MyOrders;
-
-/* En résumé : le client voit seulement ses commandes, corrige ses informations et peut effacer ses données quand il veut. */

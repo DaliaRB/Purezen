@@ -1,6 +1,5 @@
 /*
- * Le controller du tableau de bord : il appelle le service et renvoie le JSON.
- * La route est derrière authenticate + authorizeRoles("ADMIN"), comme toutes les routes /admin.
+ * Le controller du tableau de bord de l’administrateur.
  *
  * In English: HTTP layer for the admin dashboard.
  */

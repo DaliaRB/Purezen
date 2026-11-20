@@ -1,5 +1,5 @@
 /*
- * La page 404, pour une adresse qui n’existe pas, avec un lien de retour vers l’accueil.
+ * La page 404, avec un lien pour revenir à l’accueil.
  *
  * In English: 404 page.
  */
