@@ -2,7 +2,7 @@
  * Le panier, puis la commande.
  * J’envoie seulement les id et les quantités, l’API relit les prix en base.
  *
- * In English: Cart page and checkout start (redirects to Stripe).
+ * In English. Cart page and checkout start, redirects to Stripe.
  */
 import {useEffect, useState} from "react";
 import {Link, useNavigate} from "react-router-dom";
@@ -14,7 +14,7 @@ import EmailNotice from "../components/EmailNotice";
 import QuantityStepper from "../components/QuantityStepper";
 import {CLIENT_PATHS, productPath} from "../routes/path";
 
-// Le panier : quantités, total, adresse et conditions de vente.
+// Le panier. Quantités, total, adresse et conditions de vente.
 // « Passer commande » envoie les id et les quantités, puis ouvre la page de paiement Stripe.
 const Cart = () => {
     const {items, updateQuantity, removeFromCart, total} = useCart();
@@ -25,13 +25,13 @@ const Cart = () => {
     const [error, setError] = useState("");
     const [sending, setSending] = useState(false);
 
-    //si le client a enregistré une adresse dans « Mes informations », on la propose (il peut la changer)
+    //si le client a enregistré une adresse dans « Mes informations », on la propose, il peut la changer
     useEffect(() => {
         if (!isAuthenticated) return;
         let active = true;
         api.get("/users/me")
             .then((response) => active && response.data.address && setAddress((current) => current || response.data.address))
-            .catch(() => {}); //pas d'adresse enregistrée : le champ reste vide
+            .catch(() => {}); //pas d'adresse enregistrée. Le champ reste vide
         return () => {
             active = false;
         };
@@ -50,7 +50,7 @@ const Cart = () => {
     const handleOrder = async (e) => {
         e.preventDefault();
         setError("");
-        //vérifications côté navigateur (confort) ; l'API revérifie tout
+        //vérifications côté navigateur, confort. L'API revérifie tout
         if (address.trim().length < 10) return setError("Indiquez une adresse de livraison complète.");
         if (!acceptTerms) return setError("Vous devez accepter les conditions générales de vente.");
 
@@ -76,7 +76,7 @@ const Cart = () => {
             <h1 className="page-title">Votre panier</h1>
             <p className="cart__count">{count} article{count > 1 ? "s" : ""} · gardés dans votre navigateur</p>
 
-            {/*comme la maquette Figma : les articles à gauche, le récapitulatif à droite (en dessous sur téléphone)*/}
+            {/*comme la maquette Figma. Les articles à gauche, le récapitulatif à droite, en dessous sur téléphone*/}
             <div className="cart__layout">
                 <ul className="cart__list">
                     {items.map((item) => (
@@ -84,7 +84,7 @@ const Cart = () => {
                             <img src={item.image_url} alt={item.image_alt} width="120" height="150"/>
                             <div className="cart__info">
                                 <Link to={productPath(item.product_id)} className="cart__name">{item.name}</Link>
-                                {/*matériau et dimensions : gardés dans le panier depuis le 18/11 (absents des anciens paniers)*/}
+                                {/*matériau et dimensions. Gardés dans le panier depuis le 18/11, absents des anciens paniers*/}
                                 {(item.material || item.dimensions) &&
                                     <p className="cart__meta">{[item.material, item.dimensions].filter(Boolean).join(" · ")}</p>}
                                 <QuantityStepper id={`quantite-${item.product_id}`} value={item.quantity} max={item.stock}
@@ -119,7 +119,7 @@ const Cart = () => {
                                 <Link to={CLIENT_PATHS.terms}>(les lire)</Link>
                             </div>
                             {error && <p className="message message--error" role="alert">{error}</p>}
-                            {/*adresse pas encore confirmée : l'API refuserait la commande (403), on l'indique avant*/}
+                            {/*adresse pas encore confirmée. L'API refuserait la commande, 403, on l'indique avant*/}
                             <button type="submit" className="button" disabled={sending || !user?.email_verified}>
                                 {sending ? "Redirection vers le paiement…" : "Passer commande et payer"}
                             </button>

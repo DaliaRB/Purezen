@@ -1,12 +1,12 @@
 /*
  * La page 404, avec un lien pour revenir à l’accueil.
  *
- * In English: 404 page.
+ * In English. 404 page.
  */
 import { Link} from "react-router-dom";
 import {CLIENT_PATHS} from "../routes/path.js";
 
-// La page 404, affichée pour toute adresse inconnue (route « * » dans App.jsx).
+// La page 404, affichée pour toute adresse inconnue, route « * » dans App.jsx.
 const NotFound = () =>(
     <div className="empty">
         <title>Page introuvable · Pure Zen</title>

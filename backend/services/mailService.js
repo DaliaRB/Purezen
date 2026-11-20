@@ -1,11 +1,11 @@
 /*
  * Les e-mails envoyés par la boutique, pour l’instant la confirmation de l’adresse.
  *
- * In English: Transactional e-mails (address confirmation link).
+ * In English. Transactional e-mails, address confirmation link.
  */
 import {getMailer, MAIL_FROM} from "../config/mail.js";
 
-// Remplace < > & " ' par leur code HTML : un texte saisi par quelqu'un ne peut pas devenir du code dans l'e-mail.
+// Remplace < > & " ' par leur code HTML. Un texte saisi par quelqu'un ne peut pas devenir du code dans l'e-mail.
 const escapeHtml = (text) => String(text)
     .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
 

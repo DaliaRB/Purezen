@@ -2,7 +2,7 @@
  * Pour commander, il faut avoir confirmé son adresse e-mail.
  * Ce middleware passe après authenticate.
  *
- * In English: Blocks ordering until the customer has confirmed their e-mail address.
+ * In English. Blocks ordering until the customer has confirmed their e-mail address.
  */
 export const requireVerifiedEmail = (req, res, next) => {
     if (!req.user?.email_verified) {

@@ -1,8 +1,8 @@
 /*
- * La fiche d’un meuble : photo, prix, description, caractéristiques et ajout au panier.
+ * La fiche d’un meuble. Photo, prix, description, caractéristiques et ajout au panier.
  * On ne peut pas ajouter plus que le stock.
  *
- * In English: Product page with details and “add to cart”.
+ * In English. Product page with details and “add to cart”.
  */
 import {useEffect, useState} from "react";
 import {Link, useParams} from "react-router-dom";
@@ -13,12 +13,12 @@ import ProductCard from "../components/ProductCard";
 import QuantityStepper from "../components/QuantityStepper";
 import {CLIENT_PATHS, roomPath} from "../routes/path";
 
-// La fiche d'un meuble : l'id vient de l'URL (/produits/:id), on demande le meuble à l'API,
-// puis on affiche photo, matériau, dimensions, origine, stock et « Ajouter au panier » (quantité limitée au stock).
+// La fiche d'un meuble. L'id vient de l'URL, /produits/:id, on demande le meuble à l'API
+// puis on affiche photo, matériau, dimensions, origine, stock et « Ajouter au panier », quantité limitée au stock.
 const Product = () => {
     const {id} = useParams();
     const {addToCart} = useCart();
-    //la réponse de l'API est rangée avec l'id qu'elle concerne : si l'id de l'URL change, on sait qu'on charge
+    //la réponse de l'API est rangée avec l'id qu'elle concerne. Si l'id de l'URL change, on sait qu'on charge
     const [result, setResult] = useState({id: null, product: null, error: ""});
     const [quantity, setQuantity] = useState(1);
     const [added, setAdded] = useState(false);
@@ -29,7 +29,7 @@ const Product = () => {
             .then((response) => {
                 if (!active) return;
                 setResult({id, product: response.data, error: ""});
-                setQuantity(1); //nouveau meuble (lien « Pour aller avec ») : on repart d'une quantité de 1
+                setQuantity(1); //nouveau meuble, lien « Pour aller avec ». On repart d'une quantité de 1
                 setAdded(false);
             })
             .catch((err) => active && setResult({id, product: null, error: errorMessage(err, "Ce meuble est indisponible.")}));
@@ -38,7 +38,7 @@ const Product = () => {
         };
     }, [id]);
 
-    //« Pour aller avec » : jusqu'à 4 autres meubles de la même pièce (la section ne s'affiche pas s'il n'y en a pas)
+    //« Pour aller avec ». Jusqu'à 4 autres meubles de la même pièce, la section ne s'affiche pas s'il n'y en a pas
     const [related, setRelated] = useState([]);
     const categoryId = result.product?.category_id;
     useEffect(() => {

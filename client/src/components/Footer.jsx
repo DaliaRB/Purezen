@@ -1,18 +1,18 @@
 /*
  * Le pied de page, comme dans mon Figma.
  *
- * In English: Site footer with shop and legal links.
+ * In English. Site footer with shop and legal links.
  */
 import {Link} from "react-router-dom";
 import {CLIENT_PATHS} from "../routes/path";
 
-// Le pied de page de toutes les pages : la marque, les liens et « Nous contacter » (dans une balise <address>).
+// Le pied de page de toutes les pages. La marque, les liens et « Nous contacter », dans une balise <address>.
 const Footer = () => (
     <footer className="footer">
         <div className="footer__cols">
             <div className="footer__brand">
                 <img src="/images/logo/pure-zen-rond.png" alt="" width="80" height="80"/>
-                {/*nom de marque, pas un titre : de simples blocs de texte*/}
+                {/*nom de marque, pas un titre. De simples blocs de texte*/}
                 <span className="footer__name">Pure Zen</span>
                 <span className="footer__tagline">A Japandi lifestyle</span>
                 <p className="footer__sign">Du mobilier Japandi, simple et durable, dont vous connaissez l’origine.</p>
@@ -30,7 +30,7 @@ const Footer = () => (
                 <Link to={CLIENT_PATHS.privacy}>Confidentialité</Link>
                 <Link to={CLIENT_PATHS.terms}>CGV</Link>
             </nav>
-            {/*coordonnées du service client (fictives, comme le site) ; <address> = contact de la boutique*/}
+            {/*coordonnées du service client, fictives, comme le site. <address> = contact de la boutique*/}
             <div className="footer__contact">
                 <p className="footer__title">Nous contacter</p>
                 <address>

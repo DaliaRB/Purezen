@@ -1,4 +1,4 @@
-//test du suivi de commande : l'étape actuelle est annoncée, une commande annulée n'a pas d'étapes
+//test du suivi de commande. L'étape actuelle est annoncée, une commande annulée n'a pas d'étapes
 import {afterEach, describe, expect, test} from "vitest";
 import {cleanup, render, screen} from "@testing-library/react";
 import OrderSteps from "../components/OrderSteps";

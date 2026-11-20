@@ -1,6 +1,6 @@
 SET NAMES utf8mb4;
 USE purezen;
--- 1. users : les comptes du site (clients et administrateurs)
+-- 1. users. Les comptes du site, clients et administrateurs
 CREATE TABLE users (
                        user_id        INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
                        last_name      VARCHAR(60)  NOT NULL,
@@ -12,12 +12,12 @@ CREATE TABLE users (
                        phone          VARCHAR(20),
                        is_active      BOOLEAN      NOT NULL DEFAULT TRUE,
                        email_verified BOOLEAN      NOT NULL DEFAULT FALSE,   -- adresse confirmée par le lien reçu par e-mail
-                       verification_token_hash CHAR(64) UNIQUE,              -- empreinte SHA-256 du jeton (jamais le jeton lui-même)
+                       verification_token_hash CHAR(64) UNIQUE,              -- empreinte SHA-256 du jeton, jamais le jeton lui-même
                        verification_expires_at DATETIME,                     -- le lien expire après 24 h
                        created_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
--- 2. categories : les pièces (Salon, Chambre bébé…), rangées en 5 univers
+-- 2. categories. Les pièces, Salon, Chambre bébé…, rangées en 5 univers
 CREATE TABLE categories (
                             category_id    INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
                             name           VARCHAR(80)  NOT NULL,
@@ -25,7 +25,7 @@ CREATE TABLE categories (
                             display_order  TINYINT UNSIGNED NOT NULL DEFAULT 1
 ) ENGINE=InnoDB;
 
--- 3. products : les meubles (chaque meuble appartient à une pièce)
+-- 3. products. Les meubles, chaque meuble appartient à une pièce
 CREATE TABLE products (
                           product_id         INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
                           name               VARCHAR(120)  NOT NULL,
@@ -45,7 +45,7 @@ CREATE TABLE products (
                               REFERENCES categories(category_id)
 ) ENGINE=InnoDB;
 
--- 4. orders : les commandes (le paiement Stripe est rangé ici)
+-- 4. orders. Les commandes, le paiement Stripe est rangé ici
 CREATE TABLE orders (
                         order_id                  INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
                         order_number              VARCHAR(20)   NOT NULL UNIQUE,
@@ -63,7 +63,7 @@ CREATE TABLE orders (
                             REFERENCES users(user_id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
--- 5. order_items : les lignes d'une commande (table de liaison n,n)
+-- 5. order_items. Les lignes d'une commande, table de liaison n,n
 CREATE TABLE order_items (
                              order_id    INT UNSIGNED      NOT NULL,
                              product_id  INT UNSIGNED      NOT NULL,
@@ -77,7 +77,7 @@ CREATE TABLE order_items (
                                  REFERENCES products(product_id)
 ) ENGINE=InnoDB;
 
--- Index : accélèrent les recherches fréquentes
+-- Index. Accélèrent les recherches fréquentes
 CREATE INDEX idx_products_price      ON products(price);
 CREATE INDEX idx_categories_universe ON categories(universe, display_order);
 CREATE INDEX idx_orders_date         ON orders(ordered_at);

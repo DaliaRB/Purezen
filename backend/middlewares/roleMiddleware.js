@@ -2,7 +2,7 @@
  * Ce middleware vérifie si la personne a le droit d’accéder à la route.
  * Il répond 401 si personne n’est connecté et 403 si le rôle ne suffit pas.
  *
- * In English: Answers “are you allowed?”: compares the user’s role with the allowed roles.
+ * In English. Answers “are you allowed?”. Compares the user’s role with the allowed roles.
  */
 export const  authorizeRoles = (...allowedRoles)=>{
     return (req, res, next) => {

@@ -1,11 +1,11 @@
 #!/bin/sh
-# Lancé une seule fois, au tout premier démarrage de MySQL (base vide).
-# Il crée le compte purezen_api utilisé par mon API, avec le moindre privilège :
+# Lancé une seule fois, au tout premier démarrage de MySQL, base vide.
+# Il crée le compte purezen_api utilisé par mon API, avec le moindre privilège.
 # lire, ajouter, modifier, supprimer des lignes dans la base purezen. Rien d'autre
-# (pas de DROP, pas de CREATE TABLE, pas de gestion des comptes).
-# Le mot de passe vient de la variable MYSQL_API_PASSWORD du .env : il n'est jamais écrit dans Git.
+# pas de DROP, pas de CREATE TABLE, pas de gestion des comptes.
+# Le mot de passe vient de la variable MYSQL_API_PASSWORD du .env. Il n'est jamais écrit dans Git.
 #
-# In English: Creates the least-privilege MySQL account used by the API, on first start only.
+# In English. Creates the least-privilege MySQL account used by the API, on first start only.
 if [ -z "$MYSQL_API_PASSWORD" ]; then
   echo "MYSQL_API_PASSWORD absent du .env : compte purezen_api non créé"
   exit 0

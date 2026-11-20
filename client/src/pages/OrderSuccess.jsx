@@ -2,7 +2,7 @@
  * La page « Merci » après le paiement. Elle vide le panier.
  * Le statut de la commande est changé par le serveur, pas par cette page.
  *
- * In English: Thank-you page after payment; empties the cart.
+ * In English. Thank-you page after payment. Empties the cart.
  */
 import {useEffect} from "react";
 import {Link} from "react-router-dom";
@@ -14,7 +14,7 @@ import {CLIENT_PATHS} from "../routes/path";
 const OrderSuccess = () => {
     const {clearCart} = useCart();
 
-    //à l'arrivée sur la page : clearCart ne change jamais (useCallback), donc l'effet ne tourne qu'une fois
+    //à l'arrivée sur la page. clearCart ne change jamais, useCallback, donc l'effet ne tourne qu'une fois
     useEffect(() => {
         clearCart();
     }, [clearCart]);

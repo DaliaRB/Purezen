@@ -1,8 +1,8 @@
 /*
- * La page « Mon compte » : mes commandes, mes informations et la suppression du compte.
+ * La page « Mon compte ». Mes commandes, mes informations et la suppression du compte.
  * La suppression demande une confirmation, car elle est définitive.
  *
- * In English: My account page: my orders and account deletion.
+ * In English. My account page. My orders and account deletion.
  */
 import {useEffect, useRef, useState} from "react";
 import {Navigate} from "react-router-dom";
@@ -14,11 +14,11 @@ import OrderSteps from "../components/OrderSteps";
 import ProfileForm from "../components/ProfileForm";
 import EmailNotice from "../components/EmailNotice";
 
-// Date longue à la française (« 17 novembre 2026 »).
+// Date longue à la française, « 17 novembre 2026 ».
 const formatDate = (value) => new Date(value).toLocaleDateString("fr-FR", {day: "numeric", month: "long", year: "numeric"});
 
-// « Mon compte » : bienvenue, bandeau de confirmation d'e-mail, résumé, commandes avec leur suivi,
-// « Mes informations » et « Supprimer mon compte » (en deux temps, car c'est définitif).
+// « Mon compte ». Bienvenue, bandeau de confirmation d'e-mail, résumé, commandes avec leur suivi
+// « Mes informations » et « Supprimer mon compte », en deux temps, car c'est définitif.
 const MyOrders = () => {
     const {user, setUser} = useAuth();
     const [orders, setOrders] = useState(null);
@@ -28,7 +28,7 @@ const MyOrders = () => {
     const [accountDeleted, setAccountDeleted] = useState(false);
     const deletedRef = useRef(false);
 
-    //quand la page disparaît après la suppression, on oublie l'utilisateur : on est déjà sur l'accueil,
+    //quand la page disparaît après la suppression, on oublie l'utilisateur. On est déjà sur l'accueil
     //donc ProtectedRoute ne renvoie plus vers /connexion
     useEffect(() => () => {
         if (deletedRef.current) setUser(null);
@@ -58,7 +58,7 @@ const MyOrders = () => {
         try {
             await api.delete("/users/me");
             deletedRef.current = true;
-            setAccountDeleted(true); //affiche <Navigate> vers l'accueil (voir plus bas)
+            setAccountDeleted(true); //affiche <Navigate> vers l'accueil, voir plus bas
         } catch (err) {
             setError(errorMessage(err));
         }
@@ -73,7 +73,7 @@ const MyOrders = () => {
             <h1>Bienvenue, {user.first_name}</h1>
             <EmailNotice/>
 
-            {/*résumé : calculé à partir de la liste des commandes (la plus récente est la première)*/}
+            {/*résumé. Calculé à partir de la liste des commandes, la plus récente est la première*/}
             {orders?.length > 0 && (
                 <div className="summary">
                     <p className="summary__item"><span className="summary__value">{orders.length}</span> commande{orders.length > 1 ? "s" : ""}</p>

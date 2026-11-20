@@ -1,14 +1,14 @@
 /*
- * Les actions sur les comptes : modifier ou supprimer le sien, et pour l’admin, désactiver ou réactiver.
+ * Les actions sur les comptes. Modifier ou supprimer le sien, et pour l’admin, désactiver ou réactiver.
  * Un administrateur ne peut pas se désactiver lui-même.
  *
- * In English: Account actions: delete my account, and admin activation/deactivation.
+ * In English. Account actions. Delete my account, and admin activation/deactivation.
  */
 import {errorBuilder} from "../helper/errorBuilder.js";
 import {checkId, checkText, checkOptionalText} from "../helper/checkUtils.js";
 import {deleteUserById, findAllUsers, findProfile, setUserActive, updateProfile} from "../models/userModel.js";
 
-//RGPD : le client supprime son compte ; ses commandes restent mais ne sont plus liées à lui
+//RGPD. Le client supprime son compte. Ses commandes restent mais ne sont plus liées à lui
 export const deleteAccount = async (userId) => {
     const deleted = await deleteUserById(userId);
     if (!deleted) {
@@ -19,7 +19,7 @@ export const deleteAccount = async (userId) => {
 // La liste des comptes pour l'admin.
 export const getUsers = () => findAllUsers();
 
-//admin : désactiver ou réactiver un compte (on ne se désactive pas soi-même)
+//admin. Désactiver ou réactiver un compte, on ne se désactive pas soi-même
 export const changeUserActive = async (adminId, id, isActive) => {
     const userId = checkId(id, "Identifiant du compte");
     if (userId === adminId) {
@@ -33,7 +33,7 @@ export const changeUserActive = async (adminId, id, isActive) => {
 
 // ===========MON PROFIL=============
 
-//téléphone facultatif : chiffres, espaces, +, points, tirets et parenthèses, 6 à 20 caractères
+//téléphone facultatif. Chiffres, espaces, +, points, tirets et parenthèses, 6 à 20 caractères
 const PHONE_PATTERN = /^[0-9 +().-]{6,20}$/;
 
 // Les informations du client connecté pour « Mes informations ».

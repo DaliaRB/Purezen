@@ -1,8 +1,8 @@
 /*
  * Toutes les routes de l’administration.
- * Une seule ligne les protège toutes : il faut être connecté et admin.
+ * Une seule ligne les protège toutes. Il faut être connecté et admin.
  *
- * In English: Admin routes, all protected by one router.use line.
+ * In English. Admin routes, all protected by one router.use line.
  */
 import express from "express";
 import {authenticate} from "../middlewares/authMiddleware.js";
@@ -20,19 +20,19 @@ const router = express.Router();
 //1. qui es-tu ? 2. es-tu ADMIN ? → sinon 401 ou 403, pour TOUTES les routes en dessous
 router.use(authenticate, authorizeRoles("ADMIN"));
 
-// =======TABLEAU DE BORD : chiffres clés et stock faible==========
+// =======TABLEAU DE BORD. Chiffres clés et stock faible==========
 router.get("/stats", dashboard);
 
 // =======MEUBLES==========
 router.get("/images", uploadedImages);               //photos déjà envoyées
-router.post("/images", receiveImage, uploadImage);   //envoyer une photo (2 Mo, JPEG / PNG / WebP)
+router.post("/images", receiveImage, uploadImage);   //envoyer une photo, 2 Mo, JPEG / PNG / WebP
 router.post("/products", addProduct);
 router.put("/products/:id", modifyProduct);
 router.delete("/products/:id", deleteOneProduct);
 
 // =======COMMANDES==========
-router.get("/orders", allOrders);       //?status=PAID&search=PZ-2026 (facultatifs)
-router.get("/orders/:id", adminOrder);  //détail : client, adresse, lignes
+router.get("/orders", allOrders);       //?status=PAID&search=PZ-2026, facultatifs
+router.get("/orders/:id", adminOrder);  //détail. Client, adresse, lignes
 router.patch("/orders/:id/status", updateStatus);
 
 // =======COMPTES==========
@@ -41,7 +41,7 @@ router.patch("/users/:id/deactivate", deactivate);
 router.patch("/users/:id/activate", activate);
 
 
-// =======JOURNAL D'AUDIT (MongoDB)==========
+// =======JOURNAL D'AUDIT, MongoDB==========
 router.get("/audit", readAuditLogs);
 
 export default router;

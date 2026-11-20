@@ -1,7 +1,7 @@
 /*
  * Crée le jeton JWT de connexion, signé avec le secret du .env.
  *
- * In English: Creates the signed JWT (id and role only), valid for one day.
+ * In English. Creates the signed JWT, id and role only, valid for one day.
  */
 import jwt from 'jsonwebtoken';
 

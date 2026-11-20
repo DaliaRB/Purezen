@@ -1,9 +1,10 @@
 /*
  * Le sélecteur de quantité « − 1 + », limité au stock.
  *
- * In English: Accessible quantity stepper (− input +), bounded between 1 and max.
+ * In English. Accessible quantity stepper, − input +, bounded between 1 and max.
  */
-// Props : value (nombre actuel), max (stock disponible), onChange(nouvelle valeur), label (nom du meuble, pour les lecteurs d'écran), id.
+// Les props. value est le nombre actuel. max est le stock disponible. onChange reçoit la nouvelle valeur.
+// label est le nom du meuble, lu par les lecteurs d'écran. id relie le champ à son label.
 const QuantityStepper = ({value, max, onChange, label, id}) => {
     const limit = Math.max(1, Math.min(max, 10));
     //garde la valeur entre 1 et la limite, quoi qu'on tape ou qu'on clique

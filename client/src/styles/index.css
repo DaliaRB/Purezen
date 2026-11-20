@@ -1,13 +1,13 @@
 /*
- * La charte de mon Figma en CSS : les 8 couleurs en variables, Cormorant Garamond pour les titres, Jost pour le texte.
- * J’écris d’abord pour le téléphone (mobile first), puis j’ajoute des media queries à 768 px et 1024 px.
- * Accessibilité : zones cliquables d’au moins 44 px, focus toujours visible, textes d’au moins 11 px, contrastes AA.
+ * La charte de mon Figma en CSS. Les 8 couleurs en variables, Cormorant Garamond pour les titres, Jost pour le texte.
+ * J’écris d’abord pour le téléphone, mobile first, puis j’ajoute des media queries à 768 px et 1024 px.
+ * Accessibilité. Zones cliquables d’au moins 44 px, focus toujours visible, textes d’au moins 11 px, contrastes AA.
  *
- * In English: Global styles from the Figma charter, written mobile first.
+ * In English. Global styles from the Figma charter, written mobile first.
  */
-/* Charte Pure Zen (Figma, version 3) : 8 couleurs, Cormorant Garamond + Jost, mobile first */
-/* Jost n'a pas les voyelles avec un trait (ā ō ū) : le navigateur les fabrique avec un trait mal placé (« Lampe Tōrō »).
-   Cette petite police passe EN PREMIER mais ne contient que ces lettres : tout le reste du texte reste en Jost. */
+/* Charte Pure Zen, Figma, version 3. 8 couleurs, Cormorant Garamond + Jost, mobile first */
+/* Jost n'a pas les voyelles avec un trait, ā ō ū. Le navigateur les fabrique avec un trait mal placé, « Lampe Tōrō ».
+   Cette petite police passe EN PREMIER mais ne contient que ces lettres. Tout le reste du texte reste en Jost. */
 @font-face { font-family: "PZ accents"; src: local("Helvetica Neue"), local("Arial"); font-weight: 100 900; unicode-range: U+0100-0101, U+014C-014D, U+016A-016B; }
 
 :root {
@@ -43,7 +43,7 @@ main:focus { outline: none; }
 .state { color: var(--taupe); padding: 24px 0; }
 .note { color: var(--taupe); font-size: .9rem; }
 
-/* boutons et liens-boutons : zone cliquable d'au moins 44 px */
+/* boutons et liens-boutons. Zone cliquable d'au moins 44 px */
 .button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 24px;
     border: 0; border-radius: 999px; background: var(--chene); color: var(--lin); font: 500 .8rem var(--texte);
     letter-spacing: .15em; text-transform: uppercase; text-decoration: none; cursor: pointer; }
@@ -64,7 +64,7 @@ main:focus { outline: none; }
 .badge--out { background: var(--terre); color: #fff; border-color: var(--terre); }
 .badge-count { display: inline-grid; place-items: center; min-width: 22px; height: 22px; border-radius: 999px; background: var(--chene); color: var(--lin); font-size: .75rem; }
 
-/* en-tête (Figma « 6. En-tête ») : mobile = menu · nom · panier ; ordinateur = 3 zones */
+/* en-tête, Figma « 6. En-tête ». Mobile = menu · nom · panier. Ordinateur = 3 zones */
 .header { background: var(--lin); border-bottom: 1px solid var(--calcaire); position: sticky; top: 0; z-index: 5; }
 .header__bar { max-width: 1312px; margin: 0 auto; padding: 8px 16px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; position: relative; }
 .header__left, .header__right { display: flex; align-items: center; gap: 8px; }
@@ -85,7 +85,7 @@ main:focus { outline: none; }
 .header__cart .badge-count { position: absolute; top: 2px; right: 0; min-width: 20px; height: 20px; font-size: .75rem; }
 .nav { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; padding: 8px 16px 16px; background: var(--lin); border-bottom: 1px solid var(--calcaire); }
 .nav--open { display: flex; }
-/* menu mobile : jamais plus haut que l'écran, il défile lui-même (la page derrière ne bouge pas) */
+/* menu mobile. Jamais plus haut que l'écran, il défile lui-même, la page derrière ne bouge pas */
 .nav { max-height: calc(100dvh - 72px); overflow-y: auto; overscroll-behavior: contain; }
 .nav a, .nav__rooms > button { color: var(--noyer); text-decoration: none; font: 400 .75rem var(--texte); letter-spacing: .15em; text-transform: uppercase;
     padding: 12px 0; min-height: 44px; background: none; border: 0; text-align: left; cursor: pointer; }
@@ -97,10 +97,10 @@ main:focus { outline: none; }
 .submenu ul { list-style: none; margin: 0; padding: 0; }
 .submenu a { text-transform: none; letter-spacing: 0; padding: 6px 0; display: block; }
 .soon { font-size: .7rem; color: var(--taupe); margin-left: 6px; }
-/* pièce sans meuble dans le menu : texte grisé, pas cliquable */
+/* pièce sans meuble dans le menu. Texte grisé, pas cliquable */
 .submenu__soon { display: flex; align-items: center; min-height: 44px; padding: 0; font: 400 .75rem var(--texte); white-space: nowrap; color: var(--taupe); }
 
-/* accueil (Figma « Desktop · Accueil ») */
+/* accueil, Figma « Desktop · Accueil » */
 .home { margin-bottom: -64px; }
 .bleed { margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw); }
 .container { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
@@ -126,14 +126,14 @@ main:focus { outline: none; }
 .promises h3 { font-size: 1.4rem; margin-bottom: .4em; }
 .rooms { padding: 72px 0; }
 .rooms h2 { font-weight: 400; font-size: clamp(1.8rem, 3.5vw, 2.25rem); margin-bottom: 32px; }
-/* « Nos meilleures ventes » (accueil) : titre à gauche, lien « Tout voir » à droite, 4 cartes produit */
+/* « Nos meilleures ventes », accueil. Titre à gauche, lien « Tout voir » à droite, 4 cartes produit */
 .best { padding: 72px 0 0; }
 .best__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 32px; }
 .best h2 { font-weight: 400; font-size: clamp(1.8rem, 3.5vw, 2.25rem); margin: 0; }
 .link-more { display: inline-flex; align-items: center; min-height: 44px; font-size: .75rem; letter-spacing: .15em; text-transform: uppercase; color: var(--noyer); white-space: nowrap; }
 .universes { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
 .universes__card { position: relative; display: grid; gap: 6px; text-decoration: none; color: var(--noyer); }
-/* univers « bientôt » : photo grisée, pas de lien ; le texte garde un bon contraste */
+/* univers « bientôt ». Photo grisée, pas de lien. Le texte garde un bon contraste */
 .universes__card--soon .arch { filter: grayscale(1); opacity: .55; }
 .universes__card--soon .universes__title { color: var(--taupe); }
 .universes .arch { aspect-ratio: 220 / 297; margin-bottom: 4px; }
@@ -179,7 +179,7 @@ select, input, textarea { min-height: 44px; padding: 8px 12px; border: 1px solid
 .card__price { margin: 0; }
 .breadcrumb { font-size: .85rem; color: var(--taupe); margin-bottom: 16px; }
 .breadcrumb a { display: inline-flex; align-items: center; min-height: 44px; } /* zone cliquable de 44 px */
-/* page pièce (maquette Figma « Page pièce ») : ouverture texte + arche, grille, « Idées d'ambiance » */
+/* page pièce, maquette Figma « Page pièce ». Ouverture texte + arche, grille, « Idées d'ambiance » */
 .room__opening { display: grid; gap: 28px; align-items: center; padding: 8px 0 56px; }
 .room__photo { order: -1; aspect-ratio: 520 / 640; max-height: 420px; } /* téléphone : la photo d'abord, comme dans le Figma */
 .room__title { font-weight: 300; text-transform: uppercase; font-size: clamp(2.4rem, 7vw, 4.5rem); line-height: 1; letter-spacing: .02em; margin: .15em 0 .4em; }
@@ -269,7 +269,7 @@ select, input, textarea { min-height: 44px; padding: 8px 12px; border: 1px solid
 .pagination__page--current { background: var(--chene); border-color: var(--chene); color: var(--lin); }
 .pagination__step:disabled { opacity: .45; cursor: not-allowed; }
 
-/* tableaux de bord : stock, chiffres clés, filtres, suivi de commande */
+/* tableaux de bord. Stock, chiffres clés, filtres, suivi de commande */
 .badge--low { color: var(--terre); border-color: var(--terre); margin: 0; }
 .badge--out { margin: 0; }
 .badges .badge--low, .badges .badge--out { margin: 4px 6px 0 0; } /* sur la fiche produit, même espace que les autres badges */
@@ -304,7 +304,7 @@ select, input, textarea { min-height: 44px; padding: 8px 12px; border: 1px solid
 .order-status { font-size: .85rem; }
 .order-status--cancelled, .order-status--refunded { color: var(--terre); }
 
-/* pied de page (Figma « 7. Pied de page ») */
+/* pied de page, Figma « 7. Pied de page » */
 .footer { background: var(--papier); padding: 56px 16px 32px; font-size: .85rem; }
 .footer__cols { max-width: 1200px; margin: 0 auto; display: grid; gap: 32px; }
 .footer__brand img { width: 80px; height: 80px; border-radius: 50%; margin: 0 0 12px 42px; }
@@ -323,7 +323,7 @@ select, input, textarea { min-height: 44px; padding: 8px 12px; border: 1px solid
 .cookie-banner { position: fixed; left: 16px; right: 16px; bottom: 16px; background: #fff; border: 1px solid var(--calcaire); border-radius: 8px; padding: 16px; box-shadow: 0 8px 24px rgba(34, 26, 18, .12); z-index: 20; max-width: 480px; }
 .cookie-banner__title { font-family: var(--titre); font-size: 1.2rem; margin: 0; }
 
-/* tablette : 768 px et plus */
+/* tablette. 768 px et plus */
 @media (min-width: 768px) {
     .kpis { grid-template-columns: repeat(2, 1fr); }
     .dashboard { grid-template-columns: 1fr 1fr; }
@@ -346,7 +346,7 @@ select, input, textarea { min-height: 44px; padding: 8px 12px; border: 1px solid
     .cart__item img { width: 120px; height: 150px; }
 }
 
-/* ordinateur : 1024 px et plus */
+/* ordinateur. 1024 px et plus */
 @media (min-width: 1024px) {
     .steps { flex-direction: row; gap: 0; }
     .steps__item + .steps__item::before { display: block; }
@@ -382,7 +382,7 @@ select, input, textarea { min-height: 44px; padding: 8px 12px; border: 1px solid
     .grid { grid-template-columns: repeat(3, 1fr); }
 }
 
-/* petit ordinateur (1024 à 1279 px) : l'en-tête en 3 zones manque de place → recherche plus courte, « Mon compte » en icône seule */
+/* petit ordinateur, 1024 à 1279 px. L'en-tête en 3 zones manque de place → recherche plus courte, « Mon compte » en icône seule */
 @media (min-width: 1024px) and (max-width: 1279px) {
     .header__bar { padding: 18px 32px; }
     .header__search { width: 170px; }
@@ -390,9 +390,9 @@ select, input, textarea { min-height: 44px; padding: 8px 12px; border: 1px solid
     .header__right { gap: 8px; }
 }
 
-/* Grands écrans et télévision (1600 px et plus : télé en 1920 × 1080, grand moniteur).
-   Le jour de l'oral, le site est montré sur une grande télé : on élargit la colonne de contenu
-   et on grossit un peu tout le texte (les tailles sont en rem, elles suivent la taille de html). */
+/* Grands écrans et télévision, 1600 px et plus. Télé en 1920 × 1080, grand moniteur.
+   Le jour de l'oral, le site est montré sur une grande télé. On élargit la colonne de contenu
+   et on grossit un peu tout le texte, les tailles sont en rem, elles suivent la taille de html. */
 @media (min-width: 1600px) {
     html { font-size: 18px; }
     body { font-size: 1rem; }
@@ -400,8 +400,8 @@ select, input, textarea { min-height: 44px; padding: 8px 12px; border: 1px solid
     .header__bar { max-width: 1600px; }
 }
 
-/* Très petits téléphones (moins de 400 px, ex. iPhone SE 1re génération : 320 px).
-   Avec trois colonnes égales, le nom « PURE ZEN » (trop large) passait sous l'icône du compte.
+/* Très petits téléphones, moins de 400 px, ex. iPhone SE 1re génération. 320 px.
+   Avec trois colonnes égales, le nom « PURE ZEN », trop large, passait sous l'icône du compte.
    Ici, la colonne du milieu prend la place qui reste entre le menu et les icônes, et on resserre les lettres. */
 @media (max-width: 399px) {
     .header__bar { grid-template-columns: auto minmax(0, 1fr) auto; padding: 8px; gap: 4px; }

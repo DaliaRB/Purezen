@@ -2,7 +2,7 @@
  * La connexion à MySQL, partagée par tous les models.
  * Les identifiants viennent du .env, jamais du code.
  *
- * In English: Creates the shared MySQL connection pool from the .env settings.
+ * In English. Creates the shared MySQL connection pool from the .env settings.
  */
 import mysql from "mysql2/promise";
 const db_config ={

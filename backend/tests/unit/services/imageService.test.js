@@ -1,5 +1,5 @@
 /*
- * Test unitaire du nettoyage des photos : les métadonnées doivent disparaître.
+ * Test unitaire du nettoyage des photos. Les métadonnées doivent disparaître.
  */
 import {describe, expect, test} from "@jest/globals";
 import {detectImageType, safeBaseName, stripMetadata} from "../../../services/imageService.js";
@@ -10,7 +10,7 @@ const seg = (marker, text) => {
     head.writeUInt16BE(data.length + 2, 2);
     return Buffer.concat([head, data]);
 };
-//un JPEG minimal : début, JFIF (APP0), EXIF avec un GPS (APP1), commentaire, puis les données de l'image (SOS)
+//un JPEG minimal. Début, JFIF, APP0, EXIF avec un GPS, APP1, commentaire, puis les données de l'image, SOS
 const jpeg = Buffer.concat([
     Buffer.from([0xff, 0xd8]), seg(0xe0, "JFIF\0"), seg(0xe1, "Exif\0\0GPS 43.12N 5.93E"), seg(0xfe, "iPhone 15"),
     Buffer.from([0xff, 0xda, 0x00, 0x04, 0x01, 0x02, 0xaa, 0xbb, 0xff, 0xd9]),

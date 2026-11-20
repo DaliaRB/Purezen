@@ -1,4 +1,4 @@
-//test du composant PasswordInput : le bouton affiche et cache le mot de passe, sans perdre la saisie
+//test du composant PasswordInput. Le bouton affiche et cache le mot de passe, sans perdre la saisie
 import {afterEach, describe, expect, test} from "vitest";
 import {cleanup, render, screen} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";

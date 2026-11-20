@@ -1,8 +1,8 @@
 /*
- * Les requêtes SQL des comptes : chercher, créer, supprimer, activer ou désactiver.
+ * Les requêtes SQL des comptes. Chercher, créer, supprimer, activer ou désactiver.
  * Le hash du mot de passe n’est jamais renvoyé, sauf pour la connexion.
  *
- * In English: Reads and writes user accounts in MySQL.
+ * In English. Reads and writes user accounts in MySQL.
  */
 import db from "../config/database.js";
 import {
@@ -19,18 +19,18 @@ import {
     UPDATE_PROFILE,
 } from "../constants/dbConstants.js";
 
-// Un utilisateur par son e-mail, AVEC l'empreinte du mot de passe : seulement pour la connexion.
+// Un utilisateur par son e-mail, AVEC l'empreinte du mot de passe. Seulement pour la connexion.
 export const findUserByEmail = async (email) => {
     const [result] = await db.query(FIND_USER_BY_EMAIL,[email]);
     return result[0];
 };
-// Un utilisateur par son id, SANS mot de passe : authMiddleware s'en sert à chaque requête.
+// Un utilisateur par son id, SANS mot de passe. authMiddleware s'en sert à chaque requête.
 export const findUserById = async (userId) => {
     const [result] = await db.query(FIND_USER_BY_ID,[userId]);
     return result[0];
 };
 
-// Crée un compte (le rôle n'est pas envoyé : la base met CUSTOMER par défaut, personne ne s'inscrit ADMIN).
+// Crée un compte, le rôle n'est pas envoyé. La base met CUSTOMER par défaut, personne ne s'inscrit ADMIN.
 export const saveUser = async ({lastName, firstName, email, passwordHash}) => {
     const [result] = await db.query(INSERT_USER,[lastName, firstName, email, passwordHash]);
     return {
@@ -43,7 +43,7 @@ export const saveUser = async ({lastName, firstName, email, passwordHash}) => {
     };
 };
 
-// Supprime un compte ; ses commandes restent avec user_id = NULL (ON DELETE SET NULL).
+// Supprime un compte. Ses commandes restent avec user_id = NULL, ON DELETE SET NULL.
 export const deleteUserById = async (userId) => {
     const [result] = await db.query(DELETE_USER,[userId]);
     return result.affectedRows > 0;
@@ -55,19 +55,19 @@ export const findAllUsers = async () => {
     return result;
 };
 
-// Active ou désactive un compte (is_active).
+// Active ou désactive un compte, is_active.
 export const setUserActive = async (userId,isActive) => {
     const [result] = await db.query(UPDATE_IS_ACTIVE, [isActive, userId]);
     return result.affectedRows > 0;
 };
 
-//« mon profil » : les informations du client connecté
+//« mon profil ». Les informations du client connecté
 export const findProfile = async (userId) => {
     const [result] = await db.query(FIND_PROFILE, [userId]);
     return result[0];
 };
 
-// Enregistre « Mes informations » (nom, prénom, adresse, téléphone) du client connecté.
+// Enregistre « Mes informations », nom, prénom, adresse, téléphone, du client connecté.
 export const updateProfile = async (userId, {lastName, firstName, address, phone}) => {
     const [result] = await db.query(UPDATE_PROFILE, [lastName, firstName, address, phone, userId]);
     return result.affectedRows > 0;
@@ -84,7 +84,7 @@ export const findUserByVerification = async (tokenHash) => {
     return result[0];
 };
 
-// Adresse confirmée : email_verified = TRUE, et le jeton est effacé (il ne sert qu'une fois).
+// Adresse confirmée. email_verified = TRUE, et le jeton est effacé, il ne sert qu'une fois.
 export const markEmailVerified = async (userId) => {
     await db.query(MARK_EMAIL_VERIFIED, [userId]);
 };

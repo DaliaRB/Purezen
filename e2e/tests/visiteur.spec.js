@@ -2,14 +2,14 @@
  * Les tests de bout en bout pour un visiteur sans compte.
  * Le navigateur clique sur le site comme une vraie personne.
  *
- * In English: End-to-end tests for a visitor (home, best sellers, cart, catalogue filter, protected pages).
+ * In English. End-to-end tests for a visitor, home, best sellers, cart, catalogue filter, protected pages.
  */
 import {expect, test} from "@playwright/test";
 
 test.describe("Visiteur", () => {
 
-    // Les meilleures ventes viennent de GET /products/best-sellers (SQL : SUM des quantités vendues).
-    // On vérifie le parcours complet : la carte de l'accueil mène à la bonne fiche, puis le meuble arrive dans le panier.
+    // Les meilleures ventes viennent de GET /products/best-sellers, SQL. SUM des quantités vendues.
+    // On vérifie le parcours complet. La carte de l'accueil mène à la bonne fiche, puis le meuble arrive dans le panier.
     test("accueil → meilleure vente → fiche produit → panier", async ({page}) => {
         await page.goto("/");
         await expect(page.getByRole("heading", {level: 1})).toBeVisible();
@@ -30,11 +30,11 @@ test.describe("Visiteur", () => {
         await page.goto("/panier");
         await expect(page.getByRole("heading", {name: "Votre panier", level: 1})).toBeVisible();
         await expect(page.getByText(name).first()).toBeVisible();
-        //sans compte, on ne peut pas commander : le site propose de se connecter
+        //sans compte, on ne peut pas commander. Le site propose de se connecter
         await expect(page.getByRole("button", {name: "Se connecter pour commander"})).toBeVisible();
     });
 
-    // Les filtres sont dans l'URL : la même adresse redonne toujours le même résultat (on peut la partager).
+    // Les filtres sont dans l'URL. La même adresse redonne toujours le même résultat, on peut la partager.
     test("catalogue filtré par l'URL : univers Enfants → Lit bébé Mori", async ({page}) => {
         await page.goto("/catalogue?universe=KIDS");
         const cards = page.locator(".card");
@@ -42,7 +42,7 @@ test.describe("Visiteur", () => {
         await expect(cards.first()).toContainText("Lit bébé Mori");
     });
 
-    // La page pièce suit la maquette Figma : ouverture (texte + arche), « Voir aussi », meubles, « Idées d'ambiance ».
+    // La page pièce suit la maquette Figma. Ouverture, texte + arche, « Voir aussi », meubles, « Idées d'ambiance ».
     test("page pièce Salon : intro, autres pièces, meubles et idées d'ambiance", async ({page}) => {
         await page.goto("/pieces/2");
         await expect(page.getByRole("heading", {name: "Salon", level: 1})).toBeVisible();
@@ -56,8 +56,8 @@ test.describe("Visiteur", () => {
         await expect(page).toHaveURL(/#meubles$/);
     });
 
-    // Deux protections différentes : le front renvoie vers la connexion (confort),
-    // et l'API refuse vraiment (401), même si on l'appelle directement sans passer par le site.
+    // Deux protections différentes. Le front renvoie vers la connexion, confort
+    // et l'API refuse vraiment, 401, même si on l'appelle directement sans passer par le site.
     test("pages protégées : /admin renvoie vers la connexion, l'API répond 401", async ({page, request}) => {
         await page.goto("/admin");
         await expect(page).toHaveURL(/\/connexion$/);

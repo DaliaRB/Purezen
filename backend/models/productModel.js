@@ -1,7 +1,7 @@
 /*
  * Les requêtes SQL des meubles. Les valeurs arrivent déjà vérifiées par le service.
  *
- * In English: Reads and writes furniture in MySQL, including the locked reads used by orders.
+ * In English. Reads and writes furniture in MySQL, including the locked reads used by orders.
  */
 import db from "../config/database.js";
 import {
@@ -31,7 +31,7 @@ const filterParams = ({universe, material, country, petSafe, search}) => [
     search, search,
 ];
 
-// page = {limit, offset} pour une seule page du catalogue (facultatif : sans page, tous les meubles)
+// page = {limit, offset} pour une seule page du catalogue, facultatif. Sans page, tous les meubles
 export const findAllProducts = async (filters, sort, page) => {
     let sql = FIND_ALL_PRODUCTS + PRODUCT_SORTS[sort]; //le tri vient de la liste blanche
     const params = filterParams(filters);
@@ -43,55 +43,55 @@ export const findAllProducts = async (filters, sort, page) => {
     return results;
 };
 
-//pagination : combien de meubles correspondent aux filtres, toutes pages confondues
+//pagination. Combien de meubles correspondent aux filtres, toutes pages confondues
 export const countProducts = async (filters) => {
     const [results] = await db.query(COUNT_PRODUCTS, filterParams(filters));
     return Number(results[0].total);
 };
 
-// Un meuble par son id, avec sa pièce et son univers (jointure avec categories).
+// Un meuble par son id, avec sa pièce et son univers, jointure avec categories.
 export const findProductById = async (productId) => {
     const [results] = await db.query(FIND_PRODUCT_BY_ID, [productId]);
     return results[0];
 };
 
-//withPetSafe = true pour la pièce « Plantes sans danger » : on ajoute tous les articles sans danger
+//withPetSafe = true pour la pièce « Plantes sans danger ». On ajoute tous les articles sans danger
 export const findProductsByCategory = async (categoryId, withPetSafe = false) => {
     const [results] = await db.query(FIND_PRODUCTS_BY_CATEGORY, [categoryId, withPetSafe]);
     return results;
 };
 
-//p = meuble déjà vérifié par le service ; l'ordre suit les ? de la requête
+//p = meuble déjà vérifié par le service. L'ordre suit les ? de la requête
 const productValues = (p) => [
     p.name, p.description, p.price, p.stock, p.dimensions, p.material,
     p.country_of_origin, p.image_url, p.image_alt, p.pet_safe, p.category_id,
 ];
 
-// Ajoute un meuble déjà vérifié par le service ; renvoie son nouvel id (insertId).
+// Ajoute un meuble déjà vérifié par le service. Renvoie son nouvel id, insertId.
 export const saveProduct = async (product) => {
     const [result] = await db.query(INSERT_PRODUCT, productValues(product));
     return result.insertId; //l'id créé par AUTO_INCREMENT
 };
 
-// Modifie un meuble déjà vérifié ; renvoie true si le meuble existait.
+// Modifie un meuble déjà vérifié. Renvoie true si le meuble existait.
 export const updateProduct = async (productId, product) => {
     const [result] = await db.query(UPDATE_PRODUCT, [...productValues(product), productId]);
     return result.affectedRows > 0; //false si l'id n'existe pas
 };
 
-// Supprime un meuble. MySQL refuse (clé étrangère) s'il est dans une commande : le service traduit en 409.
+// Supprime un meuble. MySQL refuse, clé étrangère, s'il est dans une commande. Le service traduit en 409.
 export const deleteProduct = async (productId) => {
     const [result] = await db.query(DELETE_PRODUCT, [productId]);
     return result.affectedRows > 0;
 };
 
-//fonctions de la commande : elles reçoivent la connexion de la transaction
+//fonctions de la commande. Elles reçoivent la connexion de la transaction
 export const lockProduct = async (connection, productId) => {
     const [results] = await connection.query(LOCK_PRODUCT, [productId]);
     return results[0];
 };
 
-// Baisse le stock pendant la transaction de commande (le stock est « réservé » dès la commande).
+// Baisse le stock pendant la transaction de commande, le stock est « réservé » dès la commande.
 export const decreaseStock = async (connection, productId, quantity) => {
     await connection.query(DECREASE_STOCK, [quantity, productId]);
 };
@@ -107,8 +107,8 @@ export const findProductOptions = async () => {
     return {materials: materials.map((r) => r.value), countries: countries.map((r) => r.value)};
 };
 
-// Les meilleures ventes de l'accueil (GET /products/best-sellers) : limit vient du service (4).
-// sold arrive en texte depuis MySQL (SUM) : on le remet en nombre.
+// Les meilleures ventes de l'accueil, GET /products/best-sellers. Limit vient du service, 4.
+// sold arrive en texte depuis MySQL, SUM. On le remet en nombre.
 export const findBestSellers = async (limit) => {
     const [results] = await db.query(FIND_BEST_SELLERS, [limit]);
     return results.map((p) => ({...p, sold: Number(p.sold)}));

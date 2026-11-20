@@ -2,7 +2,7 @@
  * Les réglages des tests de bout en bout avec Playwright.
  * Un vrai navigateur ouvre le vrai site lancé dans Docker.
  *
- * In English: Playwright end-to-end configuration, against the real Docker site.
+ * In English. Playwright end-to-end configuration, against the real Docker site.
  */
 import {defineConfig} from "@playwright/test";
 
@@ -10,11 +10,11 @@ export default defineConfig({
     testDir: "./tests",
     timeout: 30_000,
     fullyParallel: false,
-    workers: 1, //un test après l'autre : ils partagent la même base (et l'API limite à 5 inscriptions par heure)
-    reporter: [["list"], ["html", {open: "never"}]], //liste dans le terminal + rapport HTML (npm run rapport)
+    workers: 1, //un test après l'autre. Ils partagent la même base, et l'API limite à 5 inscriptions par heure
+    reporter: [["list"], ["html", {open: "never"}]], //liste dans le terminal + rapport HTML, npm run rapport
     use: {
         baseURL: process.env.E2E_URL || "http://localhost:3000", //le site servi par Nginx dans Docker
-        channel: "chrome", //le Chrome déjà installé : pas de navigateur à télécharger
+        channel: "chrome", //le Chrome déjà installé. Pas de navigateur à télécharger
         locale: "fr-FR",
         screenshot: "only-on-failure", //une capture d'écran si un test échoue, pour comprendre pourquoi
         trace: "retain-on-failure",

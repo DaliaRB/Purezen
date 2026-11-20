@@ -1,9 +1,9 @@
 /*
- * Les pages légales : mentions légales, confidentialité et conditions de vente.
+ * Les pages légales. Mentions légales, confidentialité et conditions de vente.
  *
- * In English: Legal pages: legal notice, privacy policy and terms of sale.
+ * In English. Legal pages. Legal notice, privacy policy and terms of sale.
  */
-//pages légales (RGPD) : site fictif réalisé pendant une formation
+//pages légales, RGPD. Site fictif réalisé pendant une formation
 export const LegalNotice = () => (
     <article className="legal">
         <title>Mentions légales · Pure Zen</title>
@@ -20,7 +20,7 @@ export const LegalNotice = () => (
     </article>
 );
 
-// La politique de confidentialité (RGPD) : données gardées, pourquoi, cookie, paiement, vos droits.
+// La politique de confidentialité, RGPD. Données gardées, pourquoi, cookie, paiement, vos droits.
 export const Privacy = () => (
     <article className="legal">
         <title>Confidentialité · Pure Zen</title>
@@ -42,7 +42,7 @@ export const Privacy = () => (
     </article>
 );
 
-// Les conditions générales de vente (site fictif, paiement en mode test).
+// Les conditions générales de vente, site fictif, paiement en mode test.
 export const Terms = () => (
     <article className="legal">
         <title>Conditions générales de vente · Pure Zen</title>

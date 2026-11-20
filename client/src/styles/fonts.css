@@ -1,6 +1,6 @@
-/* Les polices Jost et Cormorant Garamond, installées dans le projet (pas de Google Fonts).
- * Seulement les jeux latin et latin étendu, chacun avec son unicode-range : le navigateur prend le bon fichier pour chaque lettre (À, ō…).
- * In English: Self-hosted fonts, latin and latin-ext subsets only, each with its unicode-range. */
+/* Les polices Jost et Cormorant Garamond, installées dans le projet, pas de Google Fonts.
+ * Seulement les jeux latin et latin étendu, chacun avec son unicode-range. Le navigateur prend le bon fichier pour chaque lettre, À, ō….
+ * In English. Self-hosted fonts, latin and latin-ext subsets only, each with its unicode-range. */
 
 /* cormorant-garamond-latin-ext-300-normal */
 @font-face {

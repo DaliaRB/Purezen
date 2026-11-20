@@ -2,7 +2,7 @@
  * Le controller de l’inscription et de la connexion.
  * Le jeton est rangé dans un cookie httpOnly que le JavaScript ne peut pas lire.
  *
- * In English: HTTP layer for register, login, logout and “who am I”, with an httpOnly cookie.
+ * In English. HTTP layer for register, login, logout and “who am I”, with an httpOnly cookie.
  */
 import {sendError} from "../helper/errorHandler.js";
 import {confirmEmail, loginUser, registerUser, startEmailVerification} from "../services/authService.js";
@@ -10,18 +10,18 @@ import {logEvent} from "../services/auditService.js";
 
 //options du cookie de connexion
 const COOKIE_OPTIONS = {
-    httpOnly: true, //illisible en JavaScript (protège du vol par XSS)
-    sameSite: "strict", //pas envoyé depuis un autre site (protège du CSRF)
+    httpOnly: true, //illisible en JavaScript, protège du vol par XSS
+    sameSite: "strict", //pas envoyé depuis un autre site, protège du CSRF
     secure: process.env.NODE_ENV === "production", //seulement en HTTPS une fois en ligne
     maxAge: 24 * 60 * 60 * 1000, //1 jour, comme le jeton
 };
 
-// POST /auth/register : crée le compte, puis pose le cookie de connexion.
+// POST /auth/register. Crée le compte, puis pose le cookie de connexion.
 // Le jeton n’est jamais dans le JSON, seulement dans le cookie.
 export const register = async (req, res) => {
     try {
         const result = await registerUser(req.body);
-        logEvent("REGISTER", {email: result.user.email, ip: req.ip}); //pas de await : le journal ne ralentit pas la réponse
+        logEvent("REGISTER", {email: result.user.email, ip: req.ip}); //pas de await. Le journal ne ralentit pas la réponse
         res.cookie("token", result.token, COOKIE_OPTIONS);
         return res.status(201).json({message: "Compte créé. Un e-mail de confirmation vous a été envoyé.", user: result.user});
     } catch (err) {
@@ -29,7 +29,7 @@ export const register = async (req, res) => {
     }
 };
 
-// POST /auth/login : connecte la personne et pose le cookie.
+// POST /auth/login. Connecte la personne et pose le cookie.
 // Chaque essai réussi ou raté est noté dans le journal.
 export const login = async (req, res) => {
     try {
@@ -40,20 +40,20 @@ export const login = async (req, res) => {
     } catch (err) {
         if (err.statusCode === 401 || err.statusCode === 403) {
             const email = typeof req.body?.email === "string" ? req.body.email.slice(0, 255) : null;
-            logEvent("LOGIN_FAILED", {email, ip: req.ip}); //trace des tentatives (force brute)
+            logEvent("LOGIN_FAILED", {email, ip: req.ip}); //trace des tentatives, force brute
         }
         return sendError(res, err);
     }
 };
 
-// POST /api/v1/auth/logout : se déconnecter = effacer le cookie (avec les mêmes options qu'à la création,
-// sinon le navigateur ne le reconnaît pas et ne l'efface pas).
+// POST /api/v1/auth/logout. Se déconnecter, c'est effacer le cookie, avec les mêmes options qu'à la création.
+// Sinon le navigateur ne le reconnaît pas et ne l'efface pas.
 export const logout = (req, res) => {
     res.clearCookie("token", COOKIE_OPTIONS);
     return res.json({message: "Déconnexion réussie."});
 };
 
-//le client ouvre le lien reçu : la page /confirmer-email envoie le jeton ici (POST : l'action modifie le compte)
+//le client ouvre le lien reçu. La page /confirmer-email envoie le jeton ici, POST. L'action modifie le compte
 export const verifyEmail = async (req, res) => {
     try {
         const {email} = await confirmEmail(req.body?.token);
@@ -64,7 +64,7 @@ export const verifyEmail = async (req, res) => {
     }
 };
 
-//« Renvoyer l'e-mail » : un nouveau lien remplace l'ancien
+//« Renvoyer l'e-mail ». Un nouveau lien remplace l'ancien
 export const resendVerification = async (req, res) => {
     try {
         if (req.user.email_verified) {

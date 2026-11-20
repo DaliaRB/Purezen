@@ -2,7 +2,7 @@
  * La page ouverte par le lien de l’e-mail de confirmation.
  * Elle envoie le jeton à l’API et affiche le résultat.
  *
- * In English: Landing page of the confirmation link.
+ * In English. Landing page of the confirmation link.
  */
 import {useEffect, useRef, useState} from "react";
 import {Link, useSearchParams} from "react-router-dom";
@@ -10,7 +10,7 @@ import api, {errorMessage} from "../axios/axiosConfig";
 import {useAuth} from "../context/AuthContext";
 import {CLIENT_PATHS} from "../routes/path";
 
-// La page ouverte par le lien de l'e-mail d'inscription : elle lit le jeton dans l'URL
+// La page ouverte par le lien de l'e-mail d'inscription. Elle lit le jeton dans l'URL
 // et l'envoie à POST /auth/verify-email.
 const ConfirmEmail = () => {
     const [params] = useSearchParams();
@@ -19,14 +19,14 @@ const ConfirmEmail = () => {
     const sent = useRef(false);
 
     useEffect(() => {
-        if (sent.current) return; //en développement, React lance l’effet deux fois : un seul envoi
+        if (sent.current) return; //en développement, React lance l’effet deux fois. Un seul envoi
         sent.current = true;
         api.post("/auth/verify-email", {token: params.get("token") || ""})
             .then((r) => setState({status: "ok", text: r.data.message}))
             .catch((err) => setState({status: "error", text: errorMessage(err)}));
     }, [params]);
 
-    //adresse confirmée : on met à jour la personne connectée (si elle l’est)
+    //adresse confirmée. On met à jour la personne connectée, si elle l’est
     useEffect(() => {
         if (state.status === "ok" && user && !user.email_verified) setUser({...user, email_verified: true});
     }, [state.status, user, setUser]);

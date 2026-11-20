@@ -1,7 +1,7 @@
 /*
  * ESLint relit le code du front et signale les erreurs AVANT de lancer le site
- * (variable inutilisée, faute de frappe, règle des hooks React non respectée…).
- * Même outil que pour le back : la qualité du code est vérifiée des deux côtés.
+ * variable inutilisée, faute de frappe, règle des hooks React non respectée….
+ * Même outil que pour le back. La qualité du code est vérifiée des deux côtés.
  */
 import js from "@eslint/js";
 import globals from "globals";
@@ -15,15 +15,15 @@ export default defineConfig([
         files: ["**/*.{js,jsx}"],
         extends: [
             js.configs.recommended, //les règles de base de JavaScript
-            reactHooks.configs.flat.recommended, //les règles des hooks (useState, useEffect…)
+            reactHooks.configs.flat.recommended, //les règles des hooks, useState, useEffect…
             reactRefresh.configs.vite, //les composants se rechargent bien pendant le développement
         ],
         languageOptions: {
-            globals: globals.browser, //le code tourne dans le navigateur (window, localStorage…)
+            globals: globals.browser, //le code tourne dans le navigateur, window, localStorage…
             parserOptions: {ecmaFeatures: {jsx: true}},
         },
         rules: {
-            //un contexte exporte son composant Provider et son hook (useAuth, useCart)
+            //un contexte exporte son composant Provider et son hook, useAuth, useCart
             "react-refresh/only-export-components": ["error", {allowExportNames: ["useAuth", "useCart"]}],
         },
     },

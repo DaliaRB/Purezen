@@ -1,7 +1,7 @@
 /*
  * Le client Stripe, créé avec ma clé secrète de test lue dans le .env.
  *
- * In English: Creates the Stripe client with the secret test key from .env, on first use.
+ * In English. Creates the Stripe client with the secret test key from .env, on first use.
  */
 import Stripe from "stripe";
 

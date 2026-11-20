@@ -2,14 +2,14 @@
  * Le bandeau qui demande de confirmer son adresse e-mail.
  * Le bouton permet de recevoir un nouveau lien.
  *
- * In English: Banner asking the customer to confirm their e-mail address, with a resend button.
+ * In English. Banner asking the customer to confirm their e-mail address, with a resend button.
  */
 import {useState} from "react";
 import api, {errorMessage} from "../axios/axiosConfig";
 import {useAuth} from "../context/AuthContext";
 
 // Affiché dans « Mon compte » et dans le panier tant que l'adresse n'est pas confirmée.
-// Il lit l'utilisateur dans AuthContext (email_verified) ; le bouton appelle POST /auth/resend-verification.
+// Il lit l'utilisateur dans AuthContext, email_verified. Le bouton appelle POST /auth/resend-verification.
 const EmailNotice = () => {
     const {user} = useAuth();
     const [message, setMessage] = useState({text: "", ok: true});

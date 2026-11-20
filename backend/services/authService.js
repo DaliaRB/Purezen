@@ -1,8 +1,8 @@
 /*
  * L’inscription et la connexion.
- * Les messages sont neutres : on ne peut pas savoir si un e-mail a déjà un compte.
+ * Les messages sont neutres. On ne peut pas savoir si un e-mail a déjà un compte.
  *
- * In English: Registration and login: strong password, bcrypt hash, neutral error messages.
+ * In English. Registration and login. Strong password, bcrypt hash, neutral error messages.
  */
 import { errorBuilder} from "../helper/errorBuilder.js";
 import {checkText} from "../helper/checkUtils.js";
@@ -12,14 +12,14 @@ import {sendVerificationEmail} from "./mailService.js";
 import {comparePassword, hashPassword} from "../helper/passwordUtils.js";
 import{generateToken} from "../helper/tokenUtils.js";
 
-//email simple : quelque chose @ quelque chose . quelque chose
+//email simple. Quelque chose @ quelque chose . quelque chose
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-//mot de passe (recommandation CNIL) : 12 caractères minimum, une minuscule, une majuscule, un chiffre, un caractère spécial
+//mot de passe, recommandation CNIL. 12 caractères minimum, une minuscule, une majuscule, un chiffre, un caractère spécial
 const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{12,64}$/;
 
-//ce qu'on renvoie au front: jamais le hash du password
+//ce qu'on renvoie au front. Jamais le hash du mot de passe
 
-// Ce qu'on renvoie au navigateur à propos d'un utilisateur : jamais l'empreinte du mot de passe.
+// Ce qu'on renvoie au navigateur à propos d'un utilisateur. Jamais l'empreinte du mot de passe.
 const publicUser =(user) =>({
     id:user.user_id,
     first_name: user.first_name,
@@ -31,11 +31,11 @@ const publicUser =(user) =>({
 
 // ===========CONFIRMATION DE L'E-MAIL=============
 
-//l'empreinte SHA-256 du jeton : c'est elle qu'on garde en base. Si la base fuit, les liens restent inutilisables.
+//l'empreinte SHA-256 du jeton. C'est elle qu'on garde en base. Si la base fuit, les liens restent inutilisables.
 const hashToken = (token) => createHash("sha256").update(token).digest("hex");
 
-//crée un nouveau jeton (32 octets aléatoires), garde son empreinte et envoie le lien par e-mail.
-//Si l'envoi échoue (serveur d'e-mails arrêté), le compte reste créé : le client pourra demander un nouvel e-mail.
+//crée un nouveau jeton, 32 octets aléatoires, garde son empreinte et envoie le lien par e-mail.
+//Si l'envoi échoue, serveur d'e-mails arrêté, le compte reste créé. Le client pourra demander un nouvel e-mail.
 export const startEmailVerification = async ({id, email, first_name}) => {
     const token = randomBytes(32).toString("hex");
     await setVerification(id, hashToken(token));
@@ -48,7 +48,7 @@ export const startEmailVerification = async ({id, email, first_name}) => {
     }
 };
 
-//le client a cliqué sur le lien : on cherche l'empreinte du jeton, encore valable
+//le client a cliqué sur le lien. On cherche l'empreinte du jeton, encore valable
 export const confirmEmail = async (token) => {
     if (typeof token !== "string" || !/^[a-f0-9]{64}$/.test(token)) {
         throw errorBuilder("Lien de confirmation invalide.");
@@ -61,7 +61,7 @@ export const confirmEmail = async (token) => {
     return {email: user.email};
 };
 
-// E-mail en minuscules et sans espaces autour, puis vérifié : « Lea@Exemple.fr » et « lea@exemple.fr » sont le même compte.
+// E-mail en minuscules et sans espaces autour, puis vérifié. « Lea@Exemple.fr » et « lea@exemple.fr » sont le même compte.
 const cleanEmail = (email) => {
     const clean = checkText(email,"Email",255 ).toLowerCase();
     if (!EMAIL_REGEX.test(clean)) {
@@ -70,7 +70,7 @@ const cleanEmail = (email) => {
     return clean;
 };
 
-// L’inscription : on vérifie les champs et le mot de passe, on hache le mot de passe,
+// L’inscription. On vérifie les champs et le mot de passe, on hache le mot de passe
 // on crée le compte, puis on envoie le lien de confirmation.
 export const registerUser = async (body) => {
     if (!body) throw errorBuilder("Tous les champs sont obligatoires.");
@@ -83,14 +83,14 @@ export const registerUser = async (body) => {
     if (typeof password !== "string" || !PASSWORD_REGEX.test(password)) {
         throw errorBuilder("Mot de passe : 12 caractères minimum, avec une majuscule, une minuscule, un chiffre et un caractère spécial.");
     }
-    //RGPD : le consentement doit être donné (case cochée)
+    //RGPD. Le consentement doit être donné, case cochée
     if (rgpd_consent !== true) {
         throw errorBuilder("Vous devez accepter la politique de confidentialité.");
     }
 
     const existingUser = await findUserByEmail(cleanMail);
-    //message NEUTRE : on ne dit pas « cet email a déjà un compte »,
-    // sinon un inconnu pourrait tester des emails pour savoir qui est client (énumération de comptes)
+    //message NEUTRE. On ne dit pas « cet email a déjà un compte »
+    // sinon un inconnu pourrait tester des emails pour savoir qui est client, énumération de comptes
     if (existingUser) {
         throw errorBuilder("Inscription impossible avec ces informations. Si vous avez déjà un compte, connectez-vous.", 400);
     }
@@ -102,7 +102,7 @@ export const registerUser = async (body) => {
     return {user: publicData, token: generateToken(user)};
 };
 
-// La connexion : même message si l'e-mail est inconnu ou si le mot de passe est faux (anti-énumération),
+// La connexion. Même message si l'e-mail est inconnu ou si le mot de passe est faux, anti-énumération
 // bcrypt compare les empreintes, puis on vérifie que le compte est actif. Renvoie l'utilisateur public et le jeton.
 export const loginUser = async (body) => {
     if (!body || typeof body.email !=="string" || typeof body.password !=="string") {
@@ -111,8 +111,8 @@ export const loginUser = async (body) => {
 
     const existingUser = await findUserByEmail(body.email.trim().toLowerCase());
 
-    //même message si l'email n'existe pas ou si le mot de passe est faux :
-    // un inconnu ne peut pas savoir quels emails ont un compte (énumération de comptes)
+    //même message si l'email n'existe pas ou si le mot de passe est faux.
+    // un inconnu ne peut pas savoir quels emails ont un compte, énumération de comptes
     if (!existingUser) {
         throw errorBuilder("Email ou mot de passe incorrect.", 401);
     }
@@ -121,7 +121,7 @@ export const loginUser = async (body) => {
         throw errorBuilder("Email ou mot de passe incorrect.", 401);
     }
 
-    //vérifié après le mot de passe : on ne dit rien du compte à quelqu'un qui n'a pas le bon mot de passe
+    //vérifié après le mot de passe. On ne dit rien du compte à quelqu'un qui n'a pas le bon mot de passe
     if (!existingUser.is_active) {
         throw errorBuilder("Compte désactivé.", 403);
     }

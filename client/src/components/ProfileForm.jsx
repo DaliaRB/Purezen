@@ -1,7 +1,7 @@
 /*
  * Le formulaire « Mes informations » pour corriger son nom, son adresse et son téléphone.
  *
- * In English: Profile form (name, address, phone) with server-side validation.
+ * In English. Profile form, name, address, phone, with server-side validation.
  */
 import {useEffect, useState} from "react";
 import api, {errorMessage} from "../axios/axiosConfig";
@@ -9,8 +9,8 @@ import {useAuth} from "../context/AuthContext";
 
 const EMPTY = {first_name: "", last_name: "", address: "", phone: ""};
 
-// « Mes informations » : charge le profil (GET /users/me), le met dans le formulaire, puis l'enregistre
-// (PATCH /users/me). Après l'enregistrement, on met à jour AuthContext : le « Bonjour » de l'en-tête change tout de suite.
+// « Mes informations ». Charge le profil, GET /users/me, le met dans le formulaire, puis l'enregistre
+// PATCH /users/me. Après l'enregistrement, on met à jour AuthContext. Le « Bonjour » de l'en-tête change tout de suite.
 const ProfileForm = () => {
     const {user, setUser} = useAuth();
     const [form, setForm] = useState(EMPTY);
@@ -21,7 +21,7 @@ const ProfileForm = () => {
     useEffect(() => {
         api.get("/users/me")
             .then(({data}) => {
-                //null → "" : un champ de formulaire React doit toujours avoir une valeur texte
+                //null → "". Un champ de formulaire React doit toujours avoir une valeur texte
                 setForm({first_name: data.first_name, last_name: data.last_name, address: data.address || "", phone: data.phone || ""});
                 setEmail(data.email);
             })

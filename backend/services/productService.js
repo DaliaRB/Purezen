@@ -2,7 +2,7 @@
  * Vérifie tout ce qui arrive pour le catalogue avant d’interroger la base.
  * Une valeur inconnue répond 400.
  *
- * In English: Validates and cleans every catalogue input before it reaches the database.
+ * In English. Validates and cleans every catalogue input before it reaches the database.
  */
 import {errorBuilder} from "../helper/errorBuilder.js";
 import {checkId, checkText, checkOptionalText} from "../helper/checkUtils.js";
@@ -21,13 +21,13 @@ import {
 
 const ALL_UNIVERS = ["INDOOR", "KIDS", "OUTDOOR", "PLANTS", "PETS"];
 
-//adresse d'une photo de meuble : /images/products/… (photos du site) ou /images/uploads/… (envoyées par l'admin),
+//adresse d'une photo de meuble. /images/products/…, photos du site, ou /images/uploads/…, envoyées par l'admin
 //nom en minuscules, chiffres et tirets, puis .jpg, .jpeg, .png ou .webp
 export const IMAGE_URL_PATTERN = /^\/images\/(products|uploads)\/[a-z0-9]+(-[a-z0-9]+)*\.(jpg|jpeg|png|webp)$/;
 
 // ===========FILTRES DU CATALOGUE=============
 
-// univers : absent → null (pas de filtre) ; sinon il doit être dans la liste
+// univers. Absent → null, pas de filtre. Sinon il doit être dans la liste
 const cleanUnivers = (univers) => {
     if (univers === undefined) return null;
     if (typeof univers !== "string") throw errorBuilder("Univers inconnu.");
@@ -36,7 +36,7 @@ const cleanUnivers = (univers) => {
     return clean;
 };
 
-// texte libre (matériau, pays, recherche) : absent ou vide → null ; trop long ou pas un texte → 400
+// texte libre, matériau, pays, recherche. Absent ou vide → null. Trop long ou pas un texte → 400
 const cleanText = (value, name, max = 60) => {
     if (value === undefined) return null;
     if (typeof value !== "string") throw errorBuilder(`${name} invalide.`);
@@ -46,7 +46,7 @@ const cleanText = (value, name, max = 60) => {
     return clean;
 };
 
-// animaux : "true" ou "1" → 1, "false" ou "0" → 0, absent → null, autre chose → 400
+// animaux. "true" ou "1" → 1, "false" ou "0" → 0, absent → null, autre chose → 400
 const cleanPetSafe = (value) => {
     if (value === undefined) return null;
     if (value === "true" || value === "1") return 1;
@@ -54,13 +54,13 @@ const cleanPetSafe = (value) => {
     throw errorBuilder("pet_safe doit valoir true ou false.");
 };
 
-// recherche par nom : % devant et derrière → « contient ce mot » (LIKE)
+// recherche par nom. % devant et derrière → « contient ce mot », LIKE
 const cleanSearch = (value) => {
     const clean = cleanText(value, "Recherche", 120);
     return clean === null ? null : `%${clean}%`;
 };
 
-// tri : absent → par nom ; sinon il doit être dans la liste blanche
+// tri. Absent → par nom. Sinon il doit être dans la liste blanche
 const cleanSort = (value) => {
     if (value === undefined) return "name";
     if (typeof value !== "string" || !Object.keys(PRODUCT_SORTS).includes(value)) {
@@ -78,7 +78,7 @@ const cleanFilters = (query) => ({
     search: cleanSearch(query.search),
 });
 
-// query = req.query en entier (tout ce qui est après le ? de l'URL)
+// query = req.query en entier, tout ce qui est après le ? de l'URL
 export const getProducts = async (query) => {
     return findAllProducts(cleanFilters(query), cleanSort(query.sort));
 };
@@ -87,7 +87,7 @@ export const getProducts = async (query) => {
 
 export const PAGE_SIZE = 12; //12 meubles par page dans le catalogue
 
-//un nombre entier entre min et max, sinon 400 (?page=abc ou ?page=-1 sont refusés)
+//un nombre entier entre min et max, sinon 400, ?page=abc ou ?page=-1 sont refusés
 const cleanInteger = (value, name, min, max) => {
     const n = Number(value);
     if (typeof value !== "string" || !Number.isInteger(n) || n < min || n > max) {
@@ -96,7 +96,7 @@ const cleanInteger = (value, name, min, max) => {
     return n;
 };
 
-//?page=2 (et ?limit=12 facultatif) : une seule page, plus le total pour afficher « page 2 sur 3 »
+//?page=2, et ?limit=12 facultatif. Une seule page, plus le total pour afficher « page 2 sur 3 »
 export const getProductsPage = async (query) => {
     const filters = cleanFilters(query);
     const sort = cleanSort(query.sort);
@@ -109,7 +109,7 @@ export const getProductsPage = async (query) => {
     return {products, total, page, limit};
 };
 
-// La fiche d'un meuble : id vérifié (400), meuble inconnu (404).
+// La fiche d'un meuble. Id vérifié, 400, meuble inconnu, 404.
 export const getProductById = async (id) => {
     const product = await findProductById(checkId(id, "Identifiant du meuble"));
     if (!product) {
@@ -120,12 +120,12 @@ export const getProductById = async (id) => {
 
 // ===========MATÉRIAUX ET PAYS=============
 
-//lettres (accents compris), espaces, tirets et apostrophes ; 2 à 40 caractères
+//lettres, accents compris, espaces, tirets et apostrophes. 2 à 40 caractères
 const LABEL_PATTERN = /^\p{L}[\p{L} '’-]{1,39}$/u;
-//« chene », « CHÊNE » et « Chêne » sont le même mot (ni majuscules ni accents)
+//« chene », « CHÊNE » et « Chêne » sont le même mot, ni majuscules ni accents
 const sameText = (a, b) => a.localeCompare(b, "fr", {sensitivity: "base"}) === 0;
 
-//erreur humaine : « chene » devient le « Chêne » déjà en base ; une valeur nouvelle prend une majuscule
+//erreur humaine. « chene » devient le « Chêne » déjà en base. Une valeur nouvelle prend une majuscule
 export const normalizeLabel = (value, name, existing = []) => {
     const clean = checkText(value, name, 40).replace(/\s+/g, " ");
     if (!LABEL_PATTERN.test(clean)) {
@@ -135,26 +135,26 @@ export const normalizeLabel = (value, name, existing = []) => {
     return known || clean.charAt(0).toLocaleUpperCase("fr") + clean.slice(1);
 };
 
-//matériaux et pays déjà utilisés : filtres du catalogue et suggestions du formulaire admin
+//matériaux et pays déjà utilisés. Filtres du catalogue et suggestions du formulaire admin
 export const getProductOptions = () => findProductOptions();
 
-// ===========MEILLEURES VENTES (accueil)=============
+// ===========MEILLEURES VENTES, accueil=============
 
 export const BEST_SELLERS_COUNT = 4; //4 cartes sur une ligne, comme dans la maquette Figma
 
-// Les 4 meubles les plus vendus (commandes payées, expédiées ou livrées). Le nombre est fixé ici, pas par l'URL :
+// Les 4 meubles les plus vendus, commandes payées, expédiées ou livrées. Le nombre est fixé ici, pas par l'URL.
 // personne ne peut demander 10 000 lignes. Tant que la boutique a peu de ventes, la requête complète avec les plus récents.
-//le stock exact reste réservé à l'admin : un visiteur voit au plus 10, assez pour choisir une quantité
+//le stock exact reste réservé à l'admin. Un visiteur voit au plus 10, assez pour choisir une quantité
 export const MAX_VISIBLE_STOCK = 10;
 export const hideExactStock = (product) => ({...product, stock: Math.min(Number(product.stock), MAX_VISIBLE_STOCK)});
 
-//le nombre de ventes sert seulement au classement : il ne part pas dans la réponse
+//le nombre de ventes sert seulement au classement. Il ne part pas dans la réponse
 export const getBestSellers = async () => {
     const products = await findBestSellers(BEST_SELLERS_COUNT);
     return products.map(({sold, ...product}) => hideExactStock(product)); // eslint-disable-line no-unused-vars
 };
 
-// ===========ADMIN : AJOUTER / MODIFIER / SUPPRIMER=============
+// ===========ADMIN. AJOUTER / MODIFIER / SUPPRIMER=============
 
 //vérifie tout le formulaire d'un meuble et renvoie un objet propre
 const checkProduct = (body, options = {materials: [], countries: []}) => {
@@ -171,14 +171,14 @@ const checkProduct = (body, options = {materials: [], countries: []}) => {
     if (typeof body.pet_safe !== "boolean") {
         throw errorBuilder("pet_safe doit valoir true ou false.");
     }
-    //l'image doit être un fichier du dossier des photos du site : pas d'adresse externe, pas de « ../ »,
-    //seulement des lettres minuscules, des chiffres et des tirets (évite les fautes de frappe et les adresses piégées)
+    //l'image doit être un fichier du dossier des photos du site. Pas d'adresse externe, pas de « ./ »
+    //seulement des lettres minuscules, des chiffres et des tirets, évite les fautes de frappe et les adresses piégées
     const imageUrl = checkText(body.image_url, "Image", 255);
     if (!IMAGE_URL_PATTERN.test(imageUrl)) {
         throw errorBuilder("Image : choisissez une photo du site ou envoyez-en une depuis le formulaire.");
     }
 
-    //matériau et pays : texte libre, mais mis en forme et rapproché des valeurs déjà en base (pas de doublon)
+    //matériau et pays. Texte libre, mais mis en forme et rapproché des valeurs déjà en base, pas de doublon
     const material = normalizeLabel(body.material, "Matériau", options.materials);
     const country = normalizeLabel(body.country_of_origin, "Pays", options.countries);
     if (body.pet_safe && material !== PET_SAFE_MATERIAL) {
@@ -200,7 +200,7 @@ const checkProduct = (body, options = {materials: [], countries: []}) => {
     };
 };
 
-//MySQL refuse une pièce qui n'existe pas (clé étrangère) : on traduit en 400
+//MySQL refuse une pièce qui n'existe pas, clé étrangère. On traduit en 400
 const translateDbError = (err) => {
     if (err.code === "ER_NO_REFERENCED_ROW_2") {
         return errorBuilder("Pièce inconnue.");
@@ -211,8 +211,9 @@ const translateDbError = (err) => {
     return err;
 };
 
-// Ajouter un meuble : checkProduct vérifie et met en forme tout le formulaire (avec les matériaux et pays
-// déjà en base pour éviter les doublons), puis le model l'enregistre. Une pièce inconnue devient un 400 clair.
+// Ajouter un meuble. checkProduct vérifie et met en forme tout le formulaire.
+// Il reprend les matériaux et pays déjà en base pour éviter les doublons. Puis le model l'enregistre.
+// Une pièce inconnue devient un 400 clair.
 export const createProduct = async (body) => {
     const product = checkProduct(body, await findProductOptions());
     try {
@@ -223,7 +224,7 @@ export const createProduct = async (body) => {
     }
 };
 
-// Modifier un meuble : mêmes vérifications que l'ajout.
+// Modifier un meuble. Mêmes vérifications que l'ajout.
 export const editProduct = async (id, body) => {
     const productId = checkId(id, "Identifiant du meuble");
     const product = checkProduct(body, await findProductOptions());
@@ -237,7 +238,7 @@ export const editProduct = async (id, body) => {
     return {product_id: productId, ...product};
 };
 
-// Supprimer un meuble : 409 s'il a déjà été commandé (on garde l'historique).
+// Supprimer un meuble. 409 s'il a déjà été commandé, on garde l'historique.
 export const removeProduct = async (id) => {
     const productId = checkId(id, "Identifiant du meuble");
     let deleted;

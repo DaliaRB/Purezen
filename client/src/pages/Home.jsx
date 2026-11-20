@@ -2,7 +2,7 @@
  * La page d’accueil, comme dans ma maquette Figma.
  * Les univers mènent au catalogue déjà filtré.
  *
- * In English: Home page built from the Figma mock-up.
+ * In English. Home page built from the Figma mock-up.
  */
 import {useEffect, useState} from "react";
 import {Link, useLocation} from "react-router-dom";
@@ -38,13 +38,13 @@ const UNIVERSES = [
 
 const IMG = "/images/home/";
 
-// L’accueil : l’accroche, les meilleures ventes, les cinq univers
+// L’accueil. L’accroche, les meilleures ventes, les cinq univers
 // et le lien vers les pièces de la maison.
 const Home = () => {
     const {hash} = useLocation();
 
-    //univers qui ont au moins un meuble (l'API donne le nombre de meubles de chaque pièce)
-    //tant que la réponse n'est pas là (null), on n'affiche aucun badge « Bientôt »
+    //univers qui ont au moins un meuble, l'API donne le nombre de meubles de chaque pièce
+    //tant que la réponse n'est pas là, null, on n'affiche aucun badge « Bientôt »
     const [filled, setFilled] = useState(null);
     useEffect(() => {
         api.get("/categories")
@@ -52,8 +52,8 @@ const Home = () => {
             .catch(() => setFilled(null));
     }, []);
 
-    //« Nos meilleures ventes » : les 4 meubles les plus vendus, calculés par l'API à partir des commandes payées.
-    //Si l'API ne répond pas, la section ne s'affiche pas (l'accueil reste utilisable).
+    //« Nos meilleures ventes ». Les 4 meubles les plus vendus, calculés par l'API à partir des commandes payées.
+    //Si l'API ne répond pas, la section ne s'affiche pas, l'accueil reste utilisable.
     const [bestSellers, setBestSellers] = useState([]);
     useEffect(() => {
         api.get("/products/best-sellers")
@@ -61,7 +61,7 @@ const Home = () => {
             .catch(() => setBestSellers([]));
     }, []);
 
-    //lien « Pièces à vivre » du pied de page (/#pieces) : on descend jusqu’à la section.
+    //lien « Pièces à vivre » du pied de page, /#pieces. On descend jusqu’à la section.
     //On recommence quand les meilleures ventes arrivent, car elles poussent la section plus bas.
     useEffect(() => {
         if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
@@ -79,7 +79,7 @@ const Home = () => {
                     tout-petits aux ados, sans oublier les plantes et les animaux.</p>
                 <Link to={CLIENT_PATHS.catalogue} className="button">Voir le catalogue</Link>
             </div>
-            {/*composition du Figma : l'ensō (cercle ouvert) derrière la photo en arche*/}
+            {/*composition du Figma. L'ensō, cercle ouvert, derrière la photo en arche*/}
             <div className="hero__art">
                 <Enso className="hero__enso" size={520}/>
                 <img className="arch hero__photo" src={`${IMG}hero-salon-the.jpg`}
@@ -114,7 +114,7 @@ const Home = () => {
                     {PROMISES.map((p) => (
                         <article key={p.num}>
                             <img className="arch" src={IMG + p.image} alt={p.alt} width="368" height="400" loading="lazy"/>
-                            {/*le numéro fait partie du titre : WAVE ne le prend plus pour un titre isolé*/}
+                            {/*le numéro fait partie du titre. WAVE ne le prend plus pour un titre isolé*/}
                             <h3><span className="num">{p.num}</span> {p.title}</h3>
                             <p className="muted">{p.text}</p>
                         </article>
@@ -150,7 +150,7 @@ const Home = () => {
                             <span className="universes__text">{u.text}</span>
                         </>
                     );
-                    //univers sans meuble : carte grisée, pas de lien (on ne mène pas vers une page vide)
+                    //univers sans meuble. Carte grisée, pas de lien, on ne mène pas vers une page vide
                     const soon = filled && !filled.has(u.code);
                     return (
                         <li key={u.code}>

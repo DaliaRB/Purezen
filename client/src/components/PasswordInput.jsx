@@ -1,11 +1,11 @@
 /*
  * Un champ mot de passe avec un bouton pour l’afficher ou le masquer.
  *
- * In English: Password field with a show / hide toggle button.
+ * In English. Password field with a show / hide toggle button.
  */
 import {useState} from "react";
 
-// Un champ mot de passe réutilisable. useState garde « visible ou pas » ;
+// Un champ mot de passe réutilisable. useState garde « visible ou pas ».
 // cliquer sur le bouton inverse cette valeur, et React réaffiche le champ avec type « text » ou « password ».
 const PasswordInput = ({id, ...inputProps}) => {
     const [visible, setVisible] = useState(false);
