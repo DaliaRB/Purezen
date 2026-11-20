@@ -47,3 +47,20 @@ export const authenticate = async (req, res, next) => {
         return res.status(401).json({error: "Session invalide ou expirée."});
     }
 };
+
+// Sur les routes publiques du catalogue : reconnaît un admin connecté, sans jamais bloquer.
+// req.isAdmin vaut true seulement si le jeton est valide et que le compte actif est ADMIN.
+export const identifyAdmin = async (req, res, next) => {
+    req.isAdmin = false;
+    try {
+        const token = req.cookies?.token;
+        if (token) {
+            const decoded = jwt.verify(token, process.env.JWT_SECRET);
+            const user = await findUserById(decoded.id);
+            req.isAdmin = Boolean(user && user.is_active && user.role === "ADMIN");
+        }
+    } catch {
+        req.isAdmin = false; //jeton faux ou expiré : on continue comme un visiteur
+    }
+    next();
+};

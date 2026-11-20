@@ -8,6 +8,7 @@ import {
     getProducts,
     getProductsPage,
     getProductById,
+    hideExactStock,
     createProduct,
     editProduct,
     removeProduct,
@@ -24,10 +25,10 @@ export const getAllProducts = async (req, res) => {
         if (req.query.page !== undefined) {
             const {products, total} = await getProductsPage(req.query);
             res.set("X-Total-Count", String(total));
-            return res.json(products);
+            return res.json(req.isAdmin ? products : products.map(hideExactStock));
         }
         const products = await getProducts(req.query); //tous les filtres de l'URL
-        return res.json(products);
+        return res.json(req.isAdmin ? products : products.map(hideExactStock));
     } catch (err) {
         return sendError(res, err);
     }
@@ -56,7 +57,7 @@ export const bestSellers = async (req, res) => {
 export const getOneProduct = async (req, res) => {
     try {
         const product = await getProductById(req.params.id);
-        return res.json(product);
+        return res.json(req.isAdmin ? product : hideExactStock(product));
     } catch (err) {
         return sendError(res, err);
     }

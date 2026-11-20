@@ -144,10 +144,11 @@ describe("API PureZen", () => {
         });
 
         test("GET /products/best-sellers → 200, les meilleures ventes (la route passe avant /:id)", async () => {
-            mockFindBestSellers.mockResolvedValue([{product_id: 2, name: "Chaise Hinoki", sold: 4}]);
+            mockFindBestSellers.mockResolvedValue([{product_id: 2, name: "Chaise Hinoki", stock: 15, sold: 4}]);
             const response = await request(app).get("/api/v1/products/best-sellers");
             expect(response.status).toBe(200);
-            expect(response.body[0]).toMatchObject({name: "Chaise Hinoki", sold: 4});
+            expect(response.body[0]).toMatchObject({name: "Chaise Hinoki", stock: 10}); //stock exact caché au visiteur
+            expect(response.body[0].sold).toBeUndefined(); //le nombre de ventes ne sort pas
             expect(mockFindBestSellers).toHaveBeenCalledWith(4);
         });
 
