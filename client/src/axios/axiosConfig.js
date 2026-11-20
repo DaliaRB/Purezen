@@ -1,12 +1,9 @@
 /*
- * Mon instance axios, avec un choix de sécurité : pas de jeton dans le localStorage.
- * withCredentials : le navigateur envoie tout seul le cookie de connexion à l’API.
- * errorMessage affiche le message de l’API pour une erreur prévue, et un message neutre pour une panne.
+ * Ma configuration d’axios pour appeler l’API.
+ * Le navigateur envoie tout seul le cookie de connexion, il n’y a pas de jeton dans le localStorage.
  *
  * In English: Axios instance that sends the login cookie, plus a helper for error messages.
  */
-//instance axios de l'API, sans localStorage : le jeton est dans un cookie httpOnly
-// withCredentials: true → le navigateur envoie le cookie à l'API à chaque requête
 import axios from "axios";
 
 const api = axios.create({

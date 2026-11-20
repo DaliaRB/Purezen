@@ -1,12 +1,9 @@
 /*
- * La fiche d’un meuble, dans l’ordre de ma maquette Figma : photo à gauche ; à droite la pièce et le matériau, le nom,
- * le prix, les badges, la description, le sélecteur « − 1 + » avec « Ajouter au panier », puis les caractéristiques.
- * En dessous, « Pour aller avec » : d’autres meubles de la même pièce (GET /categories/:id).
- * On ne peut pas ajouter plus que le stock au panier. Si le meuble n’existe pas, l’API répond 404 et j’affiche un message.
+ * La fiche d’un meuble : photo, prix, description, caractéristiques et ajout au panier.
+ * On ne peut pas ajouter plus que le stock.
  *
  * In English: Product page with details and “add to cart”.
  */
-//fiche produit : GET /products/:id
 import {useEffect, useState} from "react";
 import {Link, useParams} from "react-router-dom";
 import api, {errorMessage} from "../axios/axiosConfig";
@@ -119,5 +116,3 @@ const Product = () => {
 };
 
 export default Product;
-
-/* En résumé : toutes les informations utiles avant d’acheter, comme le promettait le constat de départ. */

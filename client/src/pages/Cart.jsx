@@ -1,13 +1,9 @@
 /*
  * Le panier, puis la commande.
- * J’envoie seulement les id et les quantités : jamais les prix, que l’API relit en base.
- * Il faut être connecté, donner une adresse et accepter les CGV. Ensuite, le client part sur la page de paiement de Stripe.
- * Mise en page de ma maquette Figma : les articles à gauche (photo, nom, matériau, « − 1 + », Retirer, prix),
- * le récapitulatif à droite (total TTC, commande, mention sur le paiement).
+ * J’envoie seulement les id et les quantités, l’API relit les prix en base.
  *
  * In English: Cart page and checkout start (redirects to Stripe).
  */
-//panier + commande : on envoie seulement les id et quantités, l'API relit les prix et renvoie l'adresse de paiement Stripe
 import {useEffect, useState} from "react";
 import {Link, useNavigate} from "react-router-dom";
 import api, {errorMessage} from "../axios/axiosConfig";
@@ -18,9 +14,8 @@ import EmailNotice from "../components/EmailNotice";
 import QuantityStepper from "../components/QuantityStepper";
 import {CLIENT_PATHS, productPath} from "../routes/path";
 
-// Le panier : quantités, total, adresse (proposée depuis « Mes informations »), CGV, puis « Passer commande ».
-// handleOrder envoie seulement les id et quantités à POST /orders ; l'API répond avec l'adresse de la page Stripe
-// et on y redirige le navigateur. Le bouton est désactivé tant que l'adresse e-mail n'est pas confirmée.
+// Le panier : quantités, total, adresse et conditions de vente.
+// « Passer commande » envoie les id et les quantités, puis ouvre la page de paiement Stripe.
 const Cart = () => {
     const {items, updateQuantity, removeFromCart, total} = useCart();
     const {isAuthenticated, user} = useAuth();
@@ -138,5 +133,3 @@ const Cart = () => {
 };
 
 export default Cart;
-
-/* En résumé : le navigateur prépare la commande, mais c’est le serveur qui fixe le prix. */

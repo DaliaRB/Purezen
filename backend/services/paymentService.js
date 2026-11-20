@@ -1,11 +1,8 @@
 /*
- * Je crée ici la page de paiement Stripe Checkout, et je vérifie la signature des messages de Stripe.
- * Les prix sont envoyés en centimes, à partir des prix lus en base.
- * Sans signature valide, je refuse le message : n’importe qui pourrait sinon marquer une commande comme payée.
+ * Crée la page de paiement Stripe et vérifie la signature des messages de Stripe.
  *
  * In English: Creates the Stripe Checkout session and verifies webhook signatures.
  */
-//tout ce qui parle à Stripe est ici
 import {getStripe} from "../config/stripe.js";
 
 //moyens de paiement retirés de la page Stripe (la liste vient de la documentation de Stripe)

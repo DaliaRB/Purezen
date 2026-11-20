@@ -1,8 +1,5 @@
 /*
- * « Mes informations » : le client lit et corrige son nom, son prénom, son adresse et son téléphone.
- * L'e-mail est affiché mais ne se modifie pas ici (c'est l'identifiant de connexion).
- * Après l'enregistrement, je mets à jour l'utilisateur du contexte : le « Bonjour » de l'en-tête change tout de suite.
- * L'API revérifie tout : le contrôle dans le navigateur n'est qu'un confort.
+ * Le formulaire « Mes informations » pour corriger son nom, son adresse et son téléphone.
  *
  * In English: Profile form (name, address, phone) with server-side validation.
  */

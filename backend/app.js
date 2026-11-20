@@ -1,13 +1,9 @@
 /*
- * Ici, je monte l’application Express, un peu comme on assemble les pièces d’un meuble.
- * L’ordre compte : la route du webhook Stripe passe AVANT express.json, parce que Stripe signe le texte brut.
- * Helmet ajoute des en-têtes de sécurité, CORS n’autorise que mon site, et le JSON est limité à 10 ko.
- * Toutes les adresses commencent par /api/v1 : je pourrai faire une v2 sans casser la v1.
- * CORS : le navigateur bloque les appels venant d’un autre site, sauf l’origine autorisée.
+ * Ici, je monte l’application Express : la sécurité, la lecture du JSON et toutes les routes.
+ * La route du webhook Stripe passe avant express.json, car Stripe signe le texte brut.
  *
  * In English: Builds the Express app: security middlewares, JSON and cookie parsing, then every route under /api/v1.
  */
-//preparation des configurations api
 import 'dotenv/config' //charge env
 import express from 'express';
 import cors from 'cors';
@@ -33,7 +29,7 @@ app.use(helmet()); //ajoute des en-têtes de sécurité HTTP (CSP, X-Frame-Optio
 app.use(cors({origin: process.env.CLIENT_URL, credentials: true}));
 //seul le front (CLIENT_URL) peut appeler l'API et envoyer ses cookies
 
-//le webhook Stripe AVANT express.json : il a besoin du corps brut pour vérifier la signature
+//le webhook Stripe avant express.json : il a besoin du corps brut pour vérifier la signature
 app.use("/api/v1/webhooks", webhookRoutes);
 
 app.use(express.json({limit: "10kb"})); //lit le JSON et le met dans req.body (10 ko maximum)

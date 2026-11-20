@@ -1,14 +1,9 @@
 /*
- * C’est le contrôle à l’entrée du catalogue : tout ce qui arrive de l’URL ou du formulaire admin passe par ici.
- * L’univers doit faire partie d’une liste de 5 valeurs ; je nettoie le texte avec trim() et toUpperCase().
- * Contre l’injection SQL, j’ai deux protections : cette liste blanche ET la requête préparée.
- * Pour l’admin, je vérifie chaque champ : prix positif, stock entier, image qui commence par /images/ ou https://.
- * Je traduis aussi les erreurs MySQL : pièce inconnue → 400, meuble déjà commandé → 409.
+ * Vérifie tout ce qui arrive pour le catalogue avant d’interroger la base.
+ * Une valeur inconnue répond 400.
  *
  * In English: Validates and cleans every catalogue input before it reaches the database.
  */
-//service contient la logique métier : il vérifie ce qui arrive (URL ou formulaire)
-// avant de l'envoyer au model (contrôle à l'entrée)
 import {errorBuilder} from "../helper/errorBuilder.js";
 import {checkId, checkText, checkOptionalText} from "../helper/checkUtils.js";
 import {PRODUCT_SORTS} from "../constants/dbConstants.js";
@@ -245,5 +240,3 @@ export const removeProduct = async (id) => {
     }
     if (!deleted) throw errorBuilder("Meuble introuvable.", 404);
 };
-
-/* En résumé : rien n’arrive à la base sans avoir été vérifié, et les erreurs restent compréhensibles pour l’utilisateur. */

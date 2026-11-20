@@ -1,10 +1,9 @@
 /*
- * L’inscription : je vérifie les champs dans le navigateur pour aider la personne, et l’API revérifie tout.
- * La case de confidentialité est obligatoire (RGPD), et les règles du mot de passe sont affichées.
+ * La page d’inscription. Je vérifie les champs pour aider la personne, et l’API revérifie tout.
+ * La case de confidentialité est obligatoire.
  *
  * In English: Registration form with helpful checks before sending.
  */
-//inscription : on vérifie dans le navigateur pour aider la personne, l'API revérifie tout
 import {useState} from "react";
 import {Link, useLocation, useNavigate} from "react-router-dom";
 import {useAuth} from "../context/AuthContext";
@@ -96,5 +95,3 @@ const Register = () => {
 };
 
 export default Register;
-
-/* En résumé : le front aide à bien remplir, l’API protège. */

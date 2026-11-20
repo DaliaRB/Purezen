@@ -1,10 +1,9 @@
 /*
- * La connexion. En cas d’erreur, le message reste neutre, comme dans l’API.
- * Après la connexion, je renvoie la personne vers la page qu’elle voulait voir.
+ * La page de connexion. Le message d’erreur reste neutre.
+ * Après la connexion, la personne revient sur la page qu’elle voulait voir.
  *
  * In English: Login page.
  */
-//page de connexion
 import {useState} from "react";
 import {Link, useLocation, useNavigate} from "react-router-dom";
 import {useAuth} from "../context/AuthContext";

@@ -1,6 +1,6 @@
 /*
- * Ce middleware répond à « as-tu le droit ? ». Il passe toujours après authenticate.
- * Je compare le rôle de la personne aux rôles autorisés : 401 si personne n’est connecté, 403 si le rôle ne suffit pas.
+ * Ce middleware vérifie si la personne a le droit d’accéder à la route.
+ * Il répond 401 si personne n’est connecté et 403 si le rôle ne suffit pas.
  *
  * In English: Answers “are you allowed?”: compares the user’s role with the allowed roles.
  */
