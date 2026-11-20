@@ -8,7 +8,7 @@ import {useEffect, useState} from "react";
 import {Link, useParams} from "react-router-dom";
 import api, {errorMessage} from "../axios/axiosConfig";
 import {useCart} from "../context/CartContext";
-import {formatPrice} from "../utils/format";
+import {formatPrice, madeIn} from "../utils/format";
 import ProductCard from "../components/ProductCard";
 import QuantityStepper from "../components/QuantityStepper";
 import {CLIENT_PATHS, roomPath} from "../routes/path";
@@ -75,7 +75,7 @@ const Product = () => {
                     <h1 className="page-title">{product.name}</h1>
                     <p className="product__price">{formatPrice(product.price)}</p>
                     <p className="badges">
-                        <span className="badge">Fabriqué au / en {product.country_of_origin}</span>
+                        <span className="badge">{madeIn(product.country_of_origin)}</span>
                         {product.stock > 0
                             ? <span className="badge badge--ok">En stock ({product.stock})</span>
                             : <span className="badge badge--out">Rupture de stock</span>}
