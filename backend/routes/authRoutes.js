@@ -1,6 +1,6 @@
 /*
- * Les routes du compte : s’inscrire, confirmer son e-mail, se connecter, se déconnecter, et « qui suis-je ? ».
- * Je limite les essais : 5 connexions ratées par 15 minutes, 5 inscriptions et 3 renvois d’e-mail par heure, par adresse IP. Au-delà : 429.
+ * Les routes du compte : inscription, confirmation de l’e-mail, connexion et déconnexion.
+ * Le nombre d’essais est limité pour bloquer les attaques.
  *
  * In English: Account routes, with rate limits against brute force.
  */

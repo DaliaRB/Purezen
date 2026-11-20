@@ -1,15 +1,11 @@
 /*
- * J’ai rangé toutes mes requêtes SQL au même endroit.
- * Chaque valeur qui vient de l’utilisateur passe par un « ? » : c’est une requête préparée, donc pas d’injection SQL.
- * Pour les filtres, j’écris WHERE (? IS NULL OR colonne = ?) : si j’envoie null, le filtre est « éteint ».
- * On ne peut pas mettre de « ? » dans un ORDER BY : le tri passe par la liste blanche PRODUCT_SORTS.
- * Je choisis mes colonnes une par une (jamais SELECT *) : le hash du mot de passe ne peut pas sortir par erreur.
- * FOR UPDATE verrouille la ligne d’un meuble pendant la transaction de commande.
+ * Toutes mes requêtes SQL, rangées au même endroit.
+ * Chaque valeur passe par un « ? » : ce sont des requêtes préparées.
  *
  * In English: Every SQL query of the app, written once, with ? placeholders (prepared statements).
  */
 //toutes les requêtes SQL de l'API, préparées (paramètres ?)
-// les valeurs qui viennent de l'utilisateur passent TOUJOURS par des ? (requêtes préparées)
+// les valeurs qui viennent de l'utilisateur passent toujours par des ? (requêtes préparées)
 
 //===========CATEGORIES==============
 
@@ -377,7 +373,7 @@ export const FIND_LOW_STOCK = `
 
 //===========CONFIRMATION DE L'E-MAIL==============
 
-//on range l'EMPREINTE du jeton (SHA-256) et sa date de fin : 24 heures
+//on range l'empreinte du jeton (SHA-256) et sa date de fin : 24 heures
 export const SET_VERIFICATION = `
     UPDATE users
     SET verification_token_hash = ?,
@@ -422,5 +418,3 @@ export const UPDATE_PROFILE = `
         phone      = ?
     WHERE user_id = ?
 `;
-
-/* En résumé : des requêtes préparées partout, une liste blanche pour le tri, et un verrou FOR UPDATE pour la commande. */

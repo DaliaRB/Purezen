@@ -1,8 +1,5 @@
 /*
- * Le texte d’introduction et les photos d’ambiance de chaque pièce, repris de ma maquette Figma (page « Page pièce »).
- * Ce sont des textes de présentation, pas des données métier : ils restent dans le front, la base n’a pas de colonne en plus.
- * La clé est le nom de la pièce en base (table categories). Les photos sont dans public/images/rooms/ :
- *   <photo>-1.jpg = la grande arche du haut, <photo>-2.jpg et <photo>-3.jpg = les deux arches « Idées d’ambiance ».
+ * Les textes et les photos d’ambiance de chaque pièce, repris de ma maquette Figma.
  *
  * In English: Intro text and mood photos for each room page, taken from the Figma mock-up.
  */

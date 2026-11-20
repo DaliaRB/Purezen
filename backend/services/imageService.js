@@ -1,14 +1,6 @@
 /*
- * Les photos envoyées par l'administrateur depuis le formulaire « Ajouter un meuble ».
- * Un envoi de fichier est une faille classique, donc je ne fais confiance à rien de ce qui vient du navigateur :
- *  - le TYPE est lu dans les premiers octets du fichier (sa « signature »), pas dans son nom ni dans son en-tête ;
- *    un fichier texte renommé « photo.jpg » est refusé ;
- *  - le NOM est fabriqué par le serveur (lettres, chiffres, tirets + un code aléatoire) : pas de « ../ »,
- *    pas d'écrasement d'une photo existante ;
- *  - la TAILLE est limitée à 2 Mo (dans le middleware), et seul un admin peut envoyer (routes /admin) ;
- *  - les MÉTADONNÉES sont retirées avant l'enregistrement : une photo de téléphone peut contenir le lieu (GPS),
- *    la date et l'appareil. Je parcours les blocs du fichier et je supprime ceux qui les contiennent.
- * Les photos sont rangées dans UPLOAD_DIR (un volume Docker partagé avec Nginx, qui les sert aux visiteurs).
+ * Vérifie et enregistre les photos envoyées par l’administrateur.
+ * Le type est lu dans le fichier, le nom est créé par le serveur et les données GPS sont retirées.
  *
  * In English: Validates (magic bytes), names and stores admin-uploaded product photos.
  */

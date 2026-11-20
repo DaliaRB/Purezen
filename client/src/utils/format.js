@@ -1,6 +1,5 @@
 /*
- * De petites fonctions et des libellés partagés par plusieurs pages.
- * Je les ai sortis des composants : un fichier de composant React ne doit exporter que des composants (règle ESLint de Vite).
+ * Des petites fonctions et des libellés utilisés par plusieurs pages.
  *
  * In English: Shared helpers: price formatting and labels.
  */

@@ -1,6 +1,5 @@
 /*
- * Le controller des comptes : supprimer mon compte, et pour l’admin, voir, désactiver ou réactiver les comptes.
- * L’id de la personne vient du cookie vérifié, jamais du corps de la requête : on ne peut pas supprimer le compte d’un autre.
+ * Le controller des comptes : modifier ou supprimer mon compte et, pour l’admin, gérer les comptes.
  *
  * In English: HTTP layer for account deletion and admin account management.
  */

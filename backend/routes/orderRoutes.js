@@ -1,6 +1,5 @@
 /*
- * Les routes des commandes, toutes réservées aux personnes connectées.
- * /orders/me est déclaré avant /orders/:id, sinon « me » serait pris pour un id.
+ * Les routes des commandes, réservées aux personnes connectées.
  *
  * In English: Order routes, all behind authentication.
  */

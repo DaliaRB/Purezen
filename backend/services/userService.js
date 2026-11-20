@@ -1,6 +1,6 @@
 /*
- * Les actions sur les comptes : supprimer le sien (RGPD), et pour l’admin, désactiver ou réactiver un client.
- * Un administrateur ne peut pas se désactiver lui-même : sinon plus personne ne pourrait gérer le site.
+ * Les actions sur les comptes : modifier ou supprimer le sien, et pour l’admin, désactiver ou réactiver.
+ * Un administrateur ne peut pas se désactiver lui-même.
  *
  * In English: Account actions: delete my account, and admin activation/deactivation.
  */
@@ -45,8 +45,8 @@ export const getProfile = async (userId) => {
     return profile;
 };
 
-//RGPD (droit de rectification) : le client corrige lui-même ses informations
-//l'id vient du cookie : on ne peut modifier que SON compte ; l'e-mail et le rôle ne changent pas ici
+// Le client corrige ses informations. L’id vient du cookie,
+// donc il ne peut modifier que son propre compte.
 export const changeProfile = async (userId, body) => {
     if (!body) throw errorBuilder("Données du profil obligatoires.");
 

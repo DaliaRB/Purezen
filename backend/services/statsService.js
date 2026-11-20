@@ -1,7 +1,5 @@
 /*
- * Le tableau de bord admin : je rassemble les chiffres en un seul objet, prêt à afficher.
- * Les quatre requêtes sont lancées en même temps (Promise.all) : elles ne dépendent pas les unes des autres.
- * Tous les statuts sont renvoyés, même à 0, pour que le front n'ait pas à deviner ceux qui manquent.
+ * Rassemble les chiffres du tableau de bord de l’administrateur.
  *
  * In English: Builds the admin dashboard summary (revenue, orders per status, customers, low stock).
  */

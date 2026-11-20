@@ -1,6 +1,6 @@
 /*
- * Commander demande une adresse e-mail confirmée : on évite les commandes passées avec une fausse adresse
- * (le client ne recevrait ni confirmation ni suivi). Ce middleware se place APRÈS authenticate.
+ * Pour commander, il faut avoir confirmé son adresse e-mail.
+ * Ce middleware passe après authenticate.
  *
  * In English: Blocks ordering until the customer has confirmed their e-mail address.
  */

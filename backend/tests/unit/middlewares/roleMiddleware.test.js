@@ -1,9 +1,7 @@
 /*
- * Test UNITAIRE : on teste une seule fonction, avec une fausse requête et une fausse réponse.
- * jest.fn() crée une fonction « espion » : on vérifie ensuite si elle a été appelée, et avec quoi.
- * Schéma AAA : Arrange (préparer), Act (agir), Assert (vérifier).
+ * Test unitaire du middleware des rôles, avec une fausse requête et une fausse réponse.
+ * Chaque test suit trois étapes : préparer, agir, vérifier.
  */
-//test UNITAIRE : le middleware seul, avec une fausse requête et une fausse réponse
 import {jest, describe, test, expect} from "@jest/globals";
 import {authorizeRoles} from "../../../middlewares/roleMiddleware.js";
 

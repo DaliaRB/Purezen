@@ -1,18 +1,9 @@
 /*
- * L’administration en cinq onglets : la vue d’ensemble, les meubles, les commandes, les comptes et le journal.
- * Vue d’ensemble : les chiffres viennent de GET /admin/stats (calculés en SQL), avec les meubles à réapprovisionner.
- * Meubles : matériau et pays avec des suggestions (une valeur nouvelle demande une confirmation, l’API la met en forme),
- * l’image se choisit dans une liste déroulante (moins d’erreurs de saisie),
- * avec un aperçu de l’image ; l’admin peut aussi envoyer une nouvelle photo (POST /admin/images), sans développeur.
- * La case « sans danger pour les animaux » n’apparaît que pour les plantes.
- * Commandes : filtre par statut, recherche par numéro, et détail (client, adresse, lignes).
- * Supprimer un meuble déjà commandé est refusé par l’API (409) : je garde l’historique des commandes.
- * Un admin ne voit pas de bouton pour se désactiver lui-même, et l’API le refuse de toute façon.
+ * L’administration en cinq onglets : vue d’ensemble, meubles, commandes, comptes et journal.
+ * L’admin peut ajouter un meuble avec sa photo, suivre les commandes et désactiver un compte.
  *
  * In English: Admin page: dashboard, furniture, orders, accounts and audit journal.
  */
-//espace administrateur : vue d'ensemble, meubles, commandes, comptes, journal d'audit
-// chaque appel passe par les routes /admin de l'API, protégées par authenticate + authorizeRoles("ADMIN")
 import {useEffect, useState} from "react";
 import api, {errorMessage} from "../axios/axiosConfig";
 import {formatPrice, PET_SAFE_MATERIAL, STATUS_LABELS} from "../utils/format";
@@ -547,5 +538,3 @@ const Admin = () => {
 };
 
 export default Admin;
-
-/* En résumé : l’admin voit l’essentiel en un coup d’œil, et tout ce qu’il peut faire est vérifié une deuxième fois par l’API. */

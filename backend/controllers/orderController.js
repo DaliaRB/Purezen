@@ -1,6 +1,5 @@
 /*
- * Le controller des commandes : passer commande, voir mes commandes, et pour l’admin, toutes les commandes et leur statut.
- * Le client reçoit l’adresse de la page Stripe et y est redirigé par le front.
+ * Le controller des commandes : passer commande, voir mes commandes et, pour l’admin, changer le statut.
  *
  * In English: HTTP layer for orders: create, list mine, and admin status updates.
  */
@@ -78,5 +77,3 @@ export const updateStatus = async (req, res) => {
         return sendError(res, err);
     }
 };
-
-/* En résumé : l’id du client vient toujours du cookie, et l’admin ne peut mettre que les statuts prévus. */

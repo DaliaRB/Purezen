@@ -1,6 +1,5 @@
 /*
- * Couche ROUTE : j’associe une adresse et une méthode HTTP à un controller.
- * Les pièces sont publiques : le menu « Pièces à vivre » et la page d’une pièce.
+ * Les routes publiques des pièces de la maison.
  *
  * In English: Public routes for rooms.
  */

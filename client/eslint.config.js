@@ -23,7 +23,7 @@ export default defineConfig([
             parserOptions: {ecmaFeatures: {jsx: true}},
         },
         rules: {
-            //un contexte exporte son composant Provider ET son hook (useAuth, useCart) : c'est le modèle du formateur
+            //un contexte exporte son composant Provider et son hook (useAuth, useCart)
             "react-refresh/only-export-components": ["error", {allowExportNames: ["useAuth", "useCart"]}],
         },
     },

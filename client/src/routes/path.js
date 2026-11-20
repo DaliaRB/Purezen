@@ -1,5 +1,5 @@
 /*
- * Les adresses des pages, écrites une seule fois : si j’en change une, je ne la change qu’ici.
+ * Les adresses des pages, écrites une seule fois.
  *
  * In English: All front-end URLs in one place.
  */

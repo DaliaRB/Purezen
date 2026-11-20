@@ -1,8 +1,6 @@
 /*
- * Les réglages des tests de bout en bout (Playwright).
- * Un vrai navigateur (le Google Chrome de l'ordinateur, channel "chrome") ouvre le VRAI site lancé avec Docker
- * (docker compose up -d) : rien n'est simulé, ni l'API, ni MySQL, ni Mailpit.
- * Les tests unitaires (Jest, Vitest) vérifient une pièce à la fois ; ceux-ci vérifient que tout marche ensemble.
+ * Les réglages des tests de bout en bout avec Playwright.
+ * Un vrai navigateur ouvre le vrai site lancé dans Docker.
  *
  * In English: Playwright end-to-end configuration, against the real Docker site.
  */

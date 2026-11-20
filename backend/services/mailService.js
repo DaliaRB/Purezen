@@ -1,7 +1,5 @@
 /*
- * Les e-mails envoyés par la boutique. Pour l'instant, un seul : la confirmation de l'adresse à l'inscription.
- * Le prénom vient de l'utilisateur : il est échappé avant d'être mis dans le HTML (pas de code caché dans l'e-mail).
- * Le lien mène à la page /confirmer-email du site, qui envoie le jeton à l'API.
+ * Les e-mails envoyés par la boutique, pour l’instant la confirmation de l’adresse.
  *
  * In English: Transactional e-mails (address confirmation link).
  */

@@ -1,6 +1,5 @@
 /*
- * Les pages légales : mentions légales, confidentialité et conditions générales de vente.
- * Elles disent la vérité sur le site : un seul cookie, aucune carte bancaire chez moi, et le droit d’effacer son compte.
+ * Les pages légales : mentions légales, confidentialité et conditions de vente.
  *
  * In English: Legal pages: legal notice, privacy policy and terms of sale.
  */

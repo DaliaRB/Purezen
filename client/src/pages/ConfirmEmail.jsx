@@ -1,8 +1,6 @@
 /*
- * La page ouverte par le lien de l’e-mail : /confirmer-email?token=…
- * Elle envoie le jeton à l’API (POST /auth/verify-email) et affiche le résultat.
- * Si la personne est connectée, on met à jour l’utilisateur du contexte : le bandeau disparaît tout de suite.
- * Le jeton ne sert qu’une fois : on garde le résultat dans une référence pour ne pas l’envoyer deux fois.
+ * La page ouverte par le lien de l’e-mail de confirmation.
+ * Elle envoie le jeton à l’API et affiche le résultat.
  *
  * In English: Landing page of the confirmation link.
  */
