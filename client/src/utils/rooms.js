@@ -1,7 +1,7 @@
 /*
  * Les textes et les photos d’ambiance de chaque pièce, repris de ma maquette Figma.
  *
- * In English: Intro text and mood photos for each room page, taken from the Figma mock-up.
+ * In English. Intro text and mood photos for each room page, taken from the Figma mock-up.
  */
 
 const ROOM_CONTENT = {
@@ -22,12 +22,12 @@ const ROOM_CONTENT = {
     "Plantes sans danger": {photo: "plantes-sans-danger", intro: "Toutes nos plantes sans danger pour les chats et les chiens, vérifiées dans la liste de l’ASPCA, réunies au même endroit."},
 };
 
-//pièce ajoutée plus tard sans texte ni photo : on garde une page correcte (photo du salon, phrase générale)
+//pièce ajoutée plus tard sans texte ni photo. On garde une page correcte, photo du salon, phrase générale
 const DEFAULT_CONTENT = {photo: "salon", intro: "Des meubles simples, en matières naturelles, choisis pour aller ensemble."};
 
 const ROOM_IMAGES = "/images/rooms/";
 
-// Renvoie le contenu d'une pièce à partir de son nom : intro et chemins des 3 photos (Room.jsx s'en sert).
+// Renvoie le contenu d'une pièce à partir de son nom. Intro et chemins des 3 photos, Room.jsx s'en sert.
 export const roomContent = (name) => {
     const content = ROOM_CONTENT[name] || DEFAULT_CONTENT;
     return {

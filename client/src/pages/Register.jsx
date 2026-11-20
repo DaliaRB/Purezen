@@ -2,7 +2,7 @@
  * La page d’inscription. Je vérifie les champs pour aider la personne, et l’API revérifie tout.
  * La case de confidentialité est obligatoire.
  *
- * In English: Registration form with helpful checks before sending.
+ * In English. Registration form with helpful checks before sending.
  */
 import {useState} from "react";
 import {Link, useLocation, useNavigate} from "react-router-dom";
@@ -13,7 +13,7 @@ import PasswordInput from "../components/PasswordInput";
 
 const PASSWORD_RULE = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{12,64}$/;
 
-// L'inscription : on vérifie les champs dans le navigateur pour aider la personne (messages sous chaque champ),
+// L'inscription. On vérifie les champs dans le navigateur pour aider la personne, messages sous chaque champ
 // puis register() d'AuthContext appelle l'API, qui revérifie tout et envoie l'e-mail de confirmation.
 const Register = () => {
     const {register} = useAuth();
@@ -52,11 +52,11 @@ const Register = () => {
         }
     };
 
-    //un champ avec son message d'erreur relié (aria-describedby) pour les lecteurs d'écran
+    //un champ avec son message d'erreur relié, aria-describedby, pour les lecteurs d'écran
     const field = (name, label, type = "text", autoComplete) => (
         <>
             <label htmlFor={name}>{label}</label>
-            {/*mot de passe : même champ, avec le bouton « Afficher / Masquer »*/}
+            {/*mot de passe. Même champ, avec le bouton « Afficher / Masquer »*/}
             {type === "password" ? (
                 <PasswordInput id={name} name={name} autoComplete={autoComplete} value={formData[name]}
                                onChange={handleChange} aria-invalid={Boolean(errors[name])}

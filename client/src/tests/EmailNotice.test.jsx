@@ -1,9 +1,9 @@
-//test du bandeau « Confirmez votre adresse e-mail » : visible seulement tant que l'adresse n'est pas confirmée
+//test du bandeau « Confirmez votre adresse e-mail ». Visible seulement tant que l'adresse n'est pas confirmée
 import {afterEach, describe, expect, test, vi} from "vitest";
 import {cleanup, render, screen} from "@testing-library/react";
 import EmailNotice from "../components/EmailNotice";
 
-//faux contexte : on choisit l'utilisateur connecté pour chaque test
+//faux contexte. On choisit l'utilisateur connecté pour chaque test
 let mockUser = null;
 vi.mock("../context/AuthContext", () => ({useAuth: () => ({user: mockUser})}));
 

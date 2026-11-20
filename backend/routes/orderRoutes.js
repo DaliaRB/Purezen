@@ -1,7 +1,7 @@
 /*
  * Les routes des commandes, réservées aux personnes connectées.
  *
- * In English: Order routes, all behind authentication.
+ * In English. Order routes, all behind authentication.
  */
 import express from "express";
 import {addOrder, myOrder, myOrders} from "../controllers/orderController.js";
@@ -13,8 +13,8 @@ const router = express.Router();
 //toutes les routes des commandes demandent d'être connecté
 router.use(authenticate);
 
-router.post("/", requireVerifiedEmail, addOrder);      //créer la commande + page de paiement Stripe (adresse confirmée)
-router.get("/me", myOrders);     //mes commandes (avant /:id, sinon « me » serait pris pour un id)
+router.post("/", requireVerifiedEmail, addOrder);      //créer la commande + page de paiement Stripe, adresse confirmée
+router.get("/me", myOrders);     //mes commandes, avant /:id, sinon « me » serait pris pour un id
 router.get("/:id", myOrder);     //le détail d'une de MES commandes
 
 export default router;

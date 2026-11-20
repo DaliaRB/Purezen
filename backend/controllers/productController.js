@@ -1,7 +1,7 @@
 /*
- * Le controller des meubles : le catalogue et les actions de l’administrateur.
+ * Le controller des meubles. Le catalogue et les actions de l’administrateur.
  *
- * In English: HTTP layer for furniture: public catalogue and admin actions.
+ * In English. HTTP layer for furniture. Public catalogue and admin actions.
  */
 import {sendError} from "../helper/errorHandler.js";
 import {
@@ -17,11 +17,11 @@ import {
 } from "../services/productService.js";
 import {logEvent} from "../services/auditService.js";
 
-// GET /products : le catalogue, avec ses filtres.
+// GET /products. Le catalogue, avec ses filtres.
 // Avec ?page=, on renvoie une page de 12 meubles et le total.
 export const getAllProducts = async (req, res) => {
     try {
-        //?page=… : une seule page ; le total part dans l'en-tête X-Total-Count (la réponse reste une liste)
+        //?page=…. Une seule page. Le total part dans l'en-tête X-Total-Count, la réponse reste une liste
         if (req.query.page !== undefined) {
             const {products, total} = await getProductsPage(req.query);
             res.set("X-Total-Count", String(total));
@@ -34,7 +34,7 @@ export const getAllProducts = async (req, res) => {
     }
 };
 
-// GET /api/v1/products/options : les matériaux et pays déjà utilisés, pour les filtres et les suggestions.
+// GET /api/v1/products/options. Les matériaux et pays déjà utilisés, pour les filtres et les suggestions.
 export const productOptions = async (req, res) => {
     try {
         const options = await getProductOptions();
@@ -44,7 +44,7 @@ export const productOptions = async (req, res) => {
     }
 };
 
-// GET /api/v1/products/best-sellers : les 4 meubles les plus vendus, pour la section « Nos meilleures ventes » de l'accueil.
+// GET /api/v1/products/best-sellers. Les 4 meubles les plus vendus, pour la section « Nos meilleures ventes » de l'accueil.
 export const bestSellers = async (req, res) => {
     try {
         return res.json(await getBestSellers());
@@ -53,7 +53,7 @@ export const bestSellers = async (req, res) => {
     }
 };
 
-// GET /api/v1/products/:id : la fiche d'un meuble.
+// GET /api/v1/products/:id. La fiche d'un meuble.
 export const getOneProduct = async (req, res) => {
     try {
         const product = await getProductById(req.params.id);
@@ -65,8 +65,8 @@ export const getOneProduct = async (req, res) => {
 
 // ===========ADMIN=============
 
-// POST /api/v1/admin/products : ajouter un meuble. Le service vérifie et met en forme chaque champ ;
-// l'action est notée dans le journal d'audit (qui a ajouté quoi).
+// POST /api/v1/admin/products. Ajouter un meuble. Le service vérifie et met en forme chaque champ.
+// l'action est notée dans le journal d'audit, qui a ajouté quoi.
 export const addProduct = async (req, res) => {
     try {
         const product = await createProduct(req.body);
@@ -77,7 +77,7 @@ export const addProduct = async (req, res) => {
     }
 };
 
-// PUT /api/v1/admin/products/:id : modifier un meuble (mêmes vérifications que l'ajout), noté dans le journal.
+// PUT /api/v1/admin/products/:id. Modifier un meuble, mêmes vérifications que l'ajout, noté dans le journal.
 export const modifyProduct = async (req, res) => {
     try {
         const product = await editProduct(req.params.id, req.body);
@@ -88,7 +88,7 @@ export const modifyProduct = async (req, res) => {
     }
 };
 
-// DELETE /api/v1/admin/products/:id : supprimer un meuble. Refusé (409) s'il a déjà été commandé :
+// DELETE /api/v1/admin/products/:id. Supprimer un meuble. Refusé, 409, s'il a déjà été commandé.
 // on garde l'historique des commandes.
 export const deleteOneProduct = async (req, res) => {
     try {

@@ -1,7 +1,7 @@
 /*
- * La transaction : tout réussit ensemble, ou rien n’est enregistré.
+ * La transaction. Tout réussit ensemble, ou rien n’est enregistré.
  *
- * In English: Runs several queries as one transaction: commit if all succeed, rollback otherwise.
+ * In English. Runs several queries as one transaction. Commit if all succeed, rollback otherwise.
  */
 import db from "../config/database.js";
 

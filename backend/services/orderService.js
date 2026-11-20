@@ -1,8 +1,8 @@
 /*
- * La commande, dans une transaction : stock vérifié, prix relus en base, puis paiement Stripe.
+ * La commande, dans une transaction. Stock vérifié, prix relus en base, puis paiement Stripe.
  * Si le client abandonne, la commande est annulée et le stock rendu.
  *
- * In English: Creates orders in a transaction, then marks them paid or cancelled from Stripe’s signed webhook.
+ * In English. Creates orders in a transaction, then marks them paid or cancelled from Stripe’s signed webhook.
  */
 import {errorBuilder} from "../helper/errorBuilder.js";
 import {checkId, checkText} from "../helper/checkUtils.js";
@@ -39,7 +39,7 @@ const checkItems = (items) => {
         }
         quantities.set(productId, (quantities.get(productId) || 0) + quantity);
     }
-    //trié par id : deux commandes verrouillent les meubles dans le même ordre (évite un blocage)
+    //trié par id. Deux commandes verrouillent les meubles dans le même ordre, évite un blocage
     return [...quantities]
         .map(([productId, quantity]) => ({productId, quantity}))
         .sort((a, b) => a.productId - b.productId);
@@ -47,13 +47,13 @@ const checkItems = (items) => {
 
 // ===========CRÉER UNE COMMANDE=============
 
-// Crée la commande dans une transaction : stock vérifié, prix relus en base, stock baissé.
+// Crée la commande dans une transaction. Stock vérifié, prix relus en base, stock baissé.
 // Puis on crée la page de paiement Stripe. Si une étape échoue, tout est annulé.
 export const createOrder = async (userId, body) => {
     const items = checkItems(body?.items);
     const shippingAddress = checkText(body?.shipping_address, "Adresse de livraison", 255);
 
-    //tout ou rien : si une étape échoue (stock, Stripe…), rien n'est enregistré
+    //tout ou rien. Si une étape échoue, stock, Stripe…, rien n'est enregistré
     return withTransactional(async (connection) => {
         const lines = [];
         let total = 0;
@@ -87,10 +87,10 @@ export const createOrder = async (userId, body) => {
     });
 };
 
-// ===========CE QUE STRIPE NOUS DIT (WEBHOOK)=============
+// ===========CE QUE STRIPE NOUS DIT, WEBHOOK=============
 
-// Ce que fait le webhook selon le message de Stripe : paiement fini → PAID ;
-// page expirée sans paiement → commande annulée et stock rendu (dans une transaction).
+// Ce que fait le webhook selon le message de Stripe. Paiement fini → PAID.
+// page expirée sans paiement → commande annulée et stock rendu, dans une transaction.
 export const handleStripeEvent = async (event) => {
     const session = event.data.object;
 
@@ -103,7 +103,7 @@ export const handleStripeEvent = async (event) => {
     if (event.type === "checkout.session.expired") {
         await withTransactional(async (connection) => {
             const order = await lockPendingOrderBySession(connection, session.id);
-            if (!order) return; //déjà payée ou déjà annulée : rien à faire
+            if (!order) return; //déjà payée ou déjà annulée. Rien à faire
             const items = await findOrderItems(order.order_id, connection);
             for (const item of items) {
                 await increaseStock(connection, item.product_id, item.quantity);
@@ -115,7 +115,7 @@ export const handleStripeEvent = async (event) => {
 
 // ===========LIRE LES COMMANDES=============
 
-// Les commandes du client connecté (l'id vient du cookie).
+// Les commandes du client connecté, l'id vient du cookie.
 export const getMyOrders = (userId) => findOrdersByUser(userId);
 
 // Le détail d'une commande du client connecté, avec ses lignes. 404 si elle n'est pas à lui.
@@ -123,7 +123,7 @@ export const getMyOrder = async (userId, id) => {
     const orderId = checkId(id, "Identifiant de la commande");
     const order = await findOrderByIdForUser(orderId, userId);
     if (!order) {
-        //404 et pas 403 : on ne dit même pas que la commande d'un autre existe
+        //404 et pas 403. On ne dit même pas que la commande d'un autre existe
         throw errorBuilder("Commande introuvable.", 404);
     }
     const items = await findOrderItems(orderId);
@@ -134,8 +134,8 @@ export const getMyOrder = async (userId, id) => {
 
 const ALL_STATUSES = ["PENDING_PAYMENT", "PAID", "SHIPPED", "DELIVERED", "CANCELLED", "REFUNDED"];
 
-//liste des commandes pour l'admin, avec deux filtres facultatifs :
-// ?status=PAID (liste blanche des statuts) et ?search=PZ-2026 (début ou morceau du numéro)
+//liste des commandes pour l'admin, avec deux filtres facultatifs.
+// ?status=PAID, liste blanche des statuts, et ?search=PZ-2026, début ou morceau du numéro
 export const getAllOrders = async (query = {}) => {
     let status = null;
     if (query.status !== undefined && query.status !== "") {
@@ -150,7 +150,7 @@ export const getAllOrders = async (query = {}) => {
         if (typeof query.search !== "string" || query.search.trim().length > 20) {
             throw errorBuilder("Numéro de commande : 20 caractères maximum.");
         }
-        //% et _ sont des jokers pour LIKE : on les neutralise pour chercher le texte tel quel
+        //% et _ sont des jokers pour LIKE. On les neutralise pour chercher le texte tel quel
         const clean = query.search.trim().replace(/[\\%_]/g, "\\$&");
         search = `%${clean}%`;
     }
@@ -158,7 +158,7 @@ export const getAllOrders = async (query = {}) => {
     return findAllOrders(status, search);
 };
 
-//le détail d'une commande pour l'admin : client, adresse de livraison et lignes
+//le détail d'une commande pour l'admin. Client, adresse de livraison et lignes
 export const getOrderForAdmin = async (id) => {
     const orderId = checkId(id, "Identifiant de la commande");
     const order = await findOrderByIdForAdmin(orderId);
@@ -171,7 +171,7 @@ export const getOrderForAdmin = async (id) => {
 
 const ADMIN_STATUSES = ["SHIPPED", "DELIVERED"];
 
-// L'admin change le statut : seulement SHIPPED ou DELIVERED (liste blanche).
+// L'admin change le statut. Seulement SHIPPED ou DELIVERED, liste blanche.
 export const changeOrderStatus = async (id, status) => {
     const orderId = checkId(id, "Identifiant de la commande");
     if (!ADMIN_STATUSES.includes(status)) {

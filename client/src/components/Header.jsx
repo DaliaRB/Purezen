@@ -1,8 +1,8 @@
 /*
- * L’en-tête du site, comme dans mon Figma : menu, logo, recherche, compte et panier.
+ * L’en-tête du site, comme dans mon Figma. Menu, logo, recherche, compte et panier.
  * Sur téléphone, le menu s’ouvre avec un bouton.
  *
- * In English: Site header from the Figma component: menu, brand, search, account and cart.
+ * In English. Site header from the Figma component. Menu, brand, search, account and cart.
  */
 import {useEffect, useState, useSyncExternalStore} from "react";
 import {Link, NavLink, useNavigate} from "react-router-dom";
@@ -12,19 +12,19 @@ import {useCart} from "../context/CartContext";
 import {CLIENT_PATHS, roomPath} from "../routes/path";
 import {UNIVERSE_LABELS} from "../utils/format";
 
-//largeur où l'en-tête passe en mode compact (même valeur que dans index.css)
+//largeur où l'en-tête passe en mode compact, même valeur que dans index.css
 const COMPACT = "(min-width: 1024px) and (max-width: 1279px)";
 // Prévient React quand la largeur de l'écran passe au-dessus ou en dessous du seuil « compact »
-// (utilisé avec useSyncExternalStore, la façon recommandée de lire une valeur du navigateur).
+// utilisé avec useSyncExternalStore, la façon recommandée de lire une valeur du navigateur.
 const subscribeCompact = (callback) => {
     const media = window.matchMedia(COMPACT);
     media.addEventListener("change", callback);
     return () => media.removeEventListener("change", callback);
 };
-// Vrai si l'écran est entre 1024 et 1279 px : on raccourcit alors le texte de la recherche.
+// Vrai si l'écran est entre 1024 et 1279 px. On raccourcit alors le texte de la recherche.
 const isCompact = () => window.matchMedia(COMPACT).matches;
 
-// L'en-tête : menu (avec « Pièces à vivre »), nom du site, recherche, « Bonjour, Léa » ou « Administration »,
+// L'en-tête. Menu, avec « Pièces à vivre », nom du site, recherche, « Bonjour, Léa » ou « Administration »
 // bouton de déconnexion et panier. Sur téléphone, le menu s'ouvre avec le bouton ☰ et la page derrière est bloquée.
 const Header = () => {
     const {user, isAuthenticated, isAdmin, logout} = useAuth();
@@ -34,7 +34,7 @@ const Header = () => {
     const [roomsOpen, setRoomsOpen] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
     const [search, setSearch] = useState("");
-    //en-tête compact (1024 à 1279 px) : le champ est étroit, on raccourcit le texte d'aide
+    //en-tête compact, 1024 à 1279 px. Le champ est étroit, on raccourcit le texte d'aide
     const compact = useSyncExternalStore(subscribeCompact, isCompact);
 
     useEffect(() => {
@@ -43,14 +43,14 @@ const Header = () => {
             .catch(() => setCategories([])); //le menu reste utilisable sans le sous-menu
     }, []);
 
-    //les pièces rangées par univers : {INDOOR: [...], KIDS: [...]}
+    //les pièces rangées par univers, comme {INDOOR: [...], KIDS: [...]}
     const byUniverse = categories.reduce((groups, c) => {
         (groups[c.universe] ||= []).push(c);
         return groups;
     }, {});
 
-    //menu mobile ouvert : la page derrière ne défile plus, seul le menu défile.
-    //On bloque <html> et pas <body> : sinon l'en-tête collé en haut remonte en haut de la page.
+    //menu mobile ouvert. La page derrière ne défile plus, seul le menu défile.
+    //On bloque <html> et pas <body>. Sinon l'en-tête collé en haut remonte en haut de la page.
     useEffect(() => {
         const page = document.documentElement;
         page.style.overflow = menuOpen ? "hidden" : "";
@@ -80,14 +80,14 @@ const Header = () => {
     return (
         <header className="header">
             <div className="header__bar">
-                {/*à gauche : menu (bouton sur mobile), logo rond, liens*/}
+                {/*à gauche. Menu, bouton sur mobile, logo rond, liens*/}
                 <div className="header__left">
                     <button className="header__burger" type="button" aria-expanded={menuOpen}
                             aria-controls="menu-principal" onClick={() => setMenuOpen(!menuOpen)}>
                         <span className="sr-only">Menu</span>
                         <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" strokeWidth="1.5"/></svg>
                     </button>
-                    {/*le logo est décoratif : le lien vers l’accueil est le nom « PURE ZEN » au centre (WAVE : pas deux liens côte à côte vers la même page)*/}
+                    {/*le logo est décoratif. Le lien vers l’accueil est le nom « PURE ZEN » au centre, WAVE. Pas deux liens côte à côte vers la même page*/}
                     <span className="header__logo"><img src="/images/logo/pure-zen-rond.png" alt="" width="44" height="44"/></span>
                     <nav id="menu-principal" className={`nav ${menuOpen ? "nav--open" : ""}`} aria-label="Menu principal">
                         <NavLink to={CLIENT_PATHS.home} end onClick={closeMenus}>Accueil</NavLink>
@@ -119,18 +119,18 @@ const Header = () => {
                                 </div>
                             )}
                         </div>
-                        {/*sur téléphone, la déconnexion est dans le menu (pas assez de place en haut)*/}
+                        {/*sur téléphone, la déconnexion est dans le menu, pas assez de place en haut*/}
                         {isAuthenticated && <button type="button" className="nav__logout" onClick={handleLogout}>Déconnexion</button>}
                     </nav>
                 </div>
 
-                {/*au centre : le nom du site, comme dans le Figma*/}
+                {/*au centre. Le nom du site, comme dans le Figma*/}
                 <Link to={CLIENT_PATHS.home} className="header__brand" onClick={closeMenus} aria-label="Pure Zen, retour à l’accueil">
                     <span className="header__name">Pure Zen</span>
                     <span className="header__tagline">A Japandi lifestyle</span>
                 </Link>
 
-                {/*à droite : recherche, compte, panier*/}
+                {/*à droite. Recherche, compte, panier*/}
                 <div className="header__right">
                     <form className="header__search" role="search" onSubmit={handleSearch}>
                         <label htmlFor="recherche" className="sr-only">Rechercher un meuble</label>
@@ -140,7 +140,7 @@ const Header = () => {
                     </form>
                     {isAuthenticated ? (
                         <>
-                            {/*message de bienvenue : le prénom du client, ou l'accès direct à l'administration pour l'admin*/}
+                            {/*message de bienvenue. Le prénom du client, ou l'accès direct à l'administration pour l'admin*/}
                             <Link to={isAdmin ? CLIENT_PATHS.admin : CLIENT_PATHS.myOrders} className="header__account" onClick={closeMenus}
                                   aria-label={isAdmin ? "Espace administrateur" : `Mon compte, connecté en tant que ${user.first_name}`}>
                                 <UserIcon/><span>{isAdmin ? "Administration" : `Bonjour, ${user.first_name}`}</span>
@@ -166,7 +166,7 @@ const Header = () => {
     );
 };
 
-//icône « compte » du Figma (silhouette)
+//icône « compte » du Figma, silhouette
 const UserIcon = () => (
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" strokeWidth="1.5"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" strokeWidth="1.5"/></svg>
 );

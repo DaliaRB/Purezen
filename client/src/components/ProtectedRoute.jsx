@@ -1,7 +1,7 @@
 /*
  * Garde les pages réservées aux personnes connectées.
  *
- * In English: Redirects guests to the login page.
+ * In English. Redirects guests to the login page.
  */
 import {Navigate, useLocation} from "react-router-dom";
 import {useAuth} from "../context/AuthContext";

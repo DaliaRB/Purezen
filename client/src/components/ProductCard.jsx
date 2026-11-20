@@ -1,13 +1,13 @@
 /*
  * La carte d’un meuble, utilisée dans le catalogue, les pièces et l’accueil.
  *
- * In English: Product card reused by the catalogue and room pages.
+ * In English. Product card reused by the catalogue and room pages.
  */
 import {Link} from "react-router-dom";
 import {productPath} from "../routes/path";
 import {formatPrice} from "../utils/format";
 
-// La carte d’un meuble : photo, nom, matériau, prix et lien vers la fiche.
+// La carte d’un meuble. Photo, nom, matériau, prix et lien vers la fiche.
 // Le titre est un h2 dans le catalogue et un h3 sur l’accueil.
 const ProductCard = ({product, headingLevel = 2}) => {
     const Title = headingLevel === 3 ? "h3" : "h2";

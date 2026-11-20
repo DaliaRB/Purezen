@@ -1,7 +1,7 @@
 /*
  * Les adresses des pages, écrites une seule fois.
  *
- * In English: All front-end URLs in one place.
+ * In English. All front-end URLs in one place.
  */
 //toutes les adresses du site au même endroit
 export const CLIENT_PATHS = {
@@ -21,7 +21,7 @@ export const CLIENT_PATHS = {
     terms: "/cgv",
 };
 
-//construit une adresse avec un id : roomPath(3) → "/pieces/3"
+//construit une adresse avec un id. roomPath(3) → "/pieces/3"
 export const roomPath = (id) => `/pieces/${id}`;
-// Construit l'adresse d'une fiche produit : productPath(3) → « /produits/3 ».
+// Construit l'adresse d'une fiche produit. productPath(3) → « /produits/3 ».
 export const productPath = (id) => `/produits/${id}`;

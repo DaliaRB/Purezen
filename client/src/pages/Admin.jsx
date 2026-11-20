@@ -1,23 +1,23 @@
 /*
- * L’administration en cinq onglets : vue d’ensemble, meubles, commandes, comptes et journal.
+ * L’administration en cinq onglets. Vue d’ensemble, meubles, commandes, comptes et journal.
  * L’admin peut ajouter un meuble avec sa photo, suivre les commandes et désactiver un compte.
  *
- * In English: Admin page: dashboard, furniture, orders, accounts and audit journal.
+ * In English. Admin page. Dashboard, furniture, orders, accounts and audit journal.
  */
 import {useEffect, useState} from "react";
 import api, {errorMessage} from "../axios/axiosConfig";
 import {formatPrice, PET_SAFE_MATERIAL, STATUS_LABELS, LOW_STOCK} from "../utils/format";
-//la liste des photos présentes dans public/images/products (fabriquée par vite.config.js)
+//la liste des photos présentes dans public/images/products, fabriquée par vite.config.js
 import productImages from "virtual:product-images";
 import {useAuth} from "../context/AuthContext";
 
-//même seuil que l'API (statsService) : 3 exemplaires ou moins = stock faible, 0 = rupture
+//même seuil que l'API, statsService. 3 exemplaires ou moins = stock faible, 0 = rupture
 
-//photos du site (livrées avec le code) : leur adresse commence par ce dossier
+//photos du site, livrées avec le code. Leur adresse commence par ce dossier
 const IMAGE_FOLDER = "/images/products/";
 const SITE_IMAGES = productImages.map((file) => ({file, image_url: IMAGE_FOLDER + file}));
 
-//envoi d'une photo : mêmes limites que l'API (confort : l'API revérifie le contenu du fichier)
+//envoi d'une photo. Mêmes limites que l'API, confort. L'API revérifie le contenu du fichier
 const UPLOAD_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const UPLOAD_MAX = 2 * 1024 * 1024;
 
@@ -26,10 +26,10 @@ const EMPTY_PRODUCT = {
     image_url: "", image_alt: "", pet_safe: false, category_id: "",
 };
 
-// Date courte à la française (« 17 nov. 2026 ») pour les tableaux de l'admin.
+// Date courte à la française, « 17 nov. 2026 », pour les tableaux de l'admin.
 const formatDate = (value) => new Date(value).toLocaleDateString("fr-FR", {day: "numeric", month: "short", year: "numeric"});
 
-//petite étiquette de stock : rupture (0), stock faible (1 à 3), sinon le nombre seul
+//petite étiquette de stock. Rupture, 0, stock faible, 1 à 3, sinon le nombre seul
 const StockBadge = ({stock}) => {
     if (stock === 0) return <span className="badge badge--out">Rupture</span>;
     if (stock <= LOW_STOCK) return <span className="badge badge--low">Stock faible : {stock}</span>;
@@ -104,11 +104,11 @@ const ProductsTab = ({initialLowStock = false}) => {
     const [editingId, setEditingId] = useState(null);
     const [message, setMessage] = useState({text: "", ok: true});
     const [lowStockOnly, setLowStockOnly] = useState(initialLowStock);
-    //aperçu de l'image : null = pas encore chargée, true = trouvée, false = introuvable
+    //aperçu de l'image. null veut dire pas encore chargée, true = trouvée, false = introuvable
     const [imageFound, setImageFound] = useState(null);
-    const [uploaded, setUploaded] = useState([]); //photos envoyées par l'admin (GET /admin/images)
+    const [uploaded, setUploaded] = useState([]); //photos envoyées par l'admin, GET /admin/images
     const [uploading, setUploading] = useState(false);
-    const [options, setOptions] = useState({materials: [], countries: []}); //valeurs déjà en base (suggestions)
+    const [options, setOptions] = useState({materials: [], countries: []}); //valeurs déjà en base, suggestions
 
     const load = () => api.get("/products").then((r) => setProducts(r.data));
 
@@ -119,10 +119,10 @@ const ProductsTab = ({initialLowStock = false}) => {
         api.get("/products/options").then((r) => setOptions(r.data)).catch(() => {});
     }, []);
 
-    //un meuble déjà enregistré avec une image hors des listes reste modifiable : on ajoute son adresse
+    //un meuble déjà enregistré avec une image hors des listes reste modifiable. On ajoute son adresse
     const knownImage = [...SITE_IMAGES, ...uploaded].some((img) => img.image_url === form.image_url);
     const extraImage = form.image_url && !knownImage ? [{file: form.image_url.split("/").pop(), image_url: form.image_url}] : [];
-    //« plantes » ou « Plantes » : même mot (comparaison sans majuscules ni accents, comme l'API)
+    //« plantes » ou « Plantes ». Même mot, comparaison sans majuscules ni accents, comme l'API
     const sameText = (a, b) => a.trim().localeCompare(b.trim(), "fr", {sensitivity: "base"}) === 0;
     const isPlant = sameText(form.material, PET_SAFE_MATERIAL);
 
@@ -133,13 +133,13 @@ const ProductsTab = ({initialLowStock = false}) => {
         setForm(next);
     };
 
-    //l'admin choisit une photo dans la liste (sa valeur est déjà l'adresse complète)
+    //l'admin choisit une photo dans la liste, sa valeur est déjà l'adresse complète
     const handleImageChange = (e) => {
         setImageFound(null);
         setForm({...form, image_url: e.target.value});
     };
 
-    //l'admin envoie une nouvelle photo : elle est ajoutée à la liste et choisie tout de suite
+    //l'admin envoie une nouvelle photo. Elle est ajoutée à la liste et choisie tout de suite
     const handleUpload = async (e) => {
         const input = e.target;
         const file = input.files[0];
@@ -186,14 +186,14 @@ const ProductsTab = ({initialLowStock = false}) => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        //erreur humaine évitée avant l'envoi : aucune image choisie, ou image qui ne s'affiche pas
+        //erreur humaine évitée avant l'envoi. Aucune image choisie, ou image qui ne s'affiche pas
         if (!form.image_url) {
             return setMessage({text: "Choisissez une photo dans la liste, ou envoyez-en une.", ok: false});
         }
         if (imageFound === false) {
             return setMessage({text: "Image introuvable : choisissez-en une autre.", ok: false});
         }
-        //valeur absente des suggestions : on demande confirmation (faute de frappe ou vraie nouveauté ?)
+        //valeur absente des suggestions. On demande confirmation, faute de frappe ou vraie nouveauté ?
         const newValues = [
             ["matériau", form.material, options.materials],
             ["pays", form.country_of_origin, options.countries],
@@ -222,7 +222,7 @@ const ProductsTab = ({initialLowStock = false}) => {
             setMessage({text: "Meuble supprimé.", ok: true});
             load();
         } catch (err) {
-            setMessage({text: errorMessage(err), ok: false}); //ex. 409 : meuble déjà commandé
+            setMessage({text: errorMessage(err), ok: false}); //ex. 409. Meuble déjà commandé
         }
     };
 
@@ -243,7 +243,7 @@ const ProductsTab = ({initialLowStock = false}) => {
                         {categories.map((c) => <option key={c.category_id} value={c.category_id}>{c.name}</option>)}
                     </select>
                 </label>
-                {/*texte libre avec suggestions (datalist) : on choisit une valeur existante ou on en écrit une nouvelle*/}
+                {/*texte libre avec suggestions, datalist. On choisit une valeur existante ou on en écrit une nouvelle*/}
                 <label>Matériau
                     <input name="material" list="materiaux" value={form.material} onChange={handleChange}
                            maxLength={40} placeholder="Choisir ou écrire…" autoComplete="off" required/>
@@ -286,7 +286,7 @@ const ProductsTab = ({initialLowStock = false}) => {
                 </div>
                 <label>Texte alternatif de l’image<input name="image_alt" value={form.image_alt} onChange={handleChange} maxLength={150} required/></label>
                 <label className="span-2">Description<textarea name="description" rows="3" value={form.description} onChange={handleChange} maxLength={2000} required/></label>
-                {/*réservé aux plantes : la case n'apparaît que si le matériau est « Plantes » (l'API le revérifie)*/}
+                {/*réservé aux plantes. La case n'apparaît que si le matériau est « Plantes », l'API le revérifie*/}
                 {isPlant && <div className="checkbox"><input id="pet_safe" type="checkbox" name="pet_safe" checked={form.pet_safe} onChange={handleChange}/><label htmlFor="pet_safe">Plante sans danger pour les animaux</label></div>}
                 <div>
                     <button type="submit" className="button">{editingId ? "Enregistrer" : "Ajouter"}</button>
@@ -327,7 +327,7 @@ const OrdersTab = ({initialStatus = ""}) => {
     const [search, setSearch] = useState("");
     const [details, setDetails] = useState({}); //détail des commandes ouvertes, par id
 
-    //les filtres sont envoyés à l'API (?status=…&search=…) : c'est la base qui filtre
+    //les filtres sont envoyés à l'API, ?status=…&search=…. C'est la base qui filtre
     const load = (filters = {status, search}) => {
         const params = {};
         if (filters.status) params.status = filters.status;
@@ -473,7 +473,7 @@ const UsersTab = () => {
     );
 };
 
-// ===========JOURNAL D'AUDIT (MongoDB)=============
+// ===========JOURNAL D'AUDIT, MongoDB=============
 const AuditTab = () => {
     const [logs, setLogs] = useState([]);
     const [error, setError] = useState("");
@@ -501,12 +501,12 @@ const AuditTab = () => {
 
 const TABS = {dashboard: "Vue d’ensemble", products: "Meubles", orders: "Commandes", users: "Comptes", audit: "Journal"};
 
-// La page d'administration : un titre, des onglets (role="tab" pour le lecteur d'écran) et l'onglet choisi.
-// openTab permet à la vue d'ensemble d'ouvrir un autre onglet déjà filtré (ex. commandes à expédier).
+// La page d'administration. Un titre, des onglets, role="tab" pour le lecteur d'écran, et l'onglet choisi.
+// openTab permet à la vue d'ensemble d'ouvrir un autre onglet déjà filtré, ex. commandes à expédier.
 const Admin = () => {
     const {user} = useAuth();
     const [tab, setTab] = useState("dashboard");
-    //options passées à l'onglet ouvert depuis la vue d'ensemble (ex. commandes déjà filtrées sur « Payée »)
+    //options passées à l'onglet ouvert depuis la vue d'ensemble, ex. commandes déjà filtrées sur « Payée »
     const [tabOptions, setTabOptions] = useState({});
 
     const openTab = (key, options = {}) => {
@@ -526,7 +526,7 @@ const Admin = () => {
                             className={tab === key ? "tab tab--active" : "tab"} onClick={() => openTab(key)}>{label}</button>
                 ))}
             </div>
-            {/*key : l'onglet repart de zéro quand on l'ouvre avec d'autres options*/}
+            {/*key. L'onglet repart de zéro quand on l'ouvre avec d'autres options*/}
             {tab === "dashboard" && <DashboardTab openTab={openTab}/>}
             {tab === "products" && <ProductsTab key={JSON.stringify(tabOptions)} initialLowStock={Boolean(tabOptions.lowStock)}/>}
             {tab === "orders" && <OrdersTab key={JSON.stringify(tabOptions)} initialStatus={tabOptions.status || ""}/>}

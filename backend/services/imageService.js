@@ -2,7 +2,7 @@
  * Vérifie et enregistre les photos envoyées par l’administrateur.
  * Le type est lu dans le fichier, le nom est créé par le serveur et les données GPS sont retirées.
  *
- * In English: Validates (magic bytes), names and stores admin-uploaded product photos.
+ * In English. Validates, magic bytes, names and stores admin-uploaded product photos.
  */
 import {randomBytes} from "node:crypto";
 import {mkdir, readdir, writeFile} from "node:fs/promises";
@@ -10,22 +10,22 @@ import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {errorBuilder} from "../helper/errorBuilder.js";
 
-//adresse publique des photos envoyées (Nginx en Docker, Vite en développement)
+//adresse publique des photos envoyées, Nginx en Docker, Vite en développement
 export const UPLOAD_URL = "/images/uploads/";
 
-//dossier où l'API écrit : variable UPLOAD_DIR (Docker), sinon le dossier public du site React (développement)
+//dossier où l'API écrit. Variable UPLOAD_DIR, Docker, sinon le dossier public du site React, développement
 const uploadDir = () =>
     process.env.UPLOAD_DIR || fileURLToPath(new URL("../../client/public/images/uploads", import.meta.url));
 
-//les 3 formats acceptés et leur signature (premiers octets du fichier)
+//les 3 formats acceptés et leur signature, premiers octets du fichier
 const SIGNATURES = [
     {ext: "jpg", test: (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff},
     {ext: "png", test: (b) => b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))},
     {ext: "webp", test: (b) => b.toString("ascii", 0, 4) === "RIFF" && b.toString("ascii", 8, 12) === "WEBP"},
 ];
 
-// Regarde les premiers octets du fichier (sa « signature ») pour savoir si c'est vraiment un JPEG, un PNG
-// ou un WebP. On ne fait pas confiance au nom ni au type annoncé par le navigateur : ils se truquent.
+// Regarde les premiers octets du fichier, sa « signature », pour savoir si c'est vraiment un JPEG, un PNG
+// ou un WebP. On ne fait pas confiance au nom ni au type annoncé par le navigateur. Ils se truquent.
 export const detectImageType = (buffer) => {
     if (!Buffer.isBuffer(buffer) || buffer.length < 12) return null;
     return SIGNATURES.find((s) => s.test(buffer))?.ext || null;
@@ -33,12 +33,12 @@ export const detectImageType = (buffer) => {
 
 // ===========RETIRER LES MÉTADONNÉES=============
 
-//JPEG : une suite de segments « FF xx + longueur ». On retire APP1 (EXIF, GPS, XMP), APP13 (IPTC) et les commentaires.
-//On garde APP0 (JFIF) et APP2 (profil de couleurs). Après le segment SOS (FF DA), c'est l'image elle-même : on copie tout.
+//JPEG. Une suite de segments « FF xx + longueur ». On retire APP1, EXIF, GPS, XMP, APP13, IPTC, et les commentaires.
+//On garde APP0, JFIF, et APP2, profil de couleurs. Après le segment SOS, FF DA, c'est l'image elle-même. On copie tout.
 const JPEG_REMOVED = new Set([0xe1, 0xed, 0xfe]);
-// Parcourt les segments d'un JPEG et garde tout sauf les métadonnées (voir le commentaire au-dessus).
+// Parcourt les segments d'un JPEG et garde tout sauf les métadonnées, voir le commentaire au-dessus.
 const stripJpeg = (buf) => {
-    const parts = [buf.subarray(0, 2)]; //FF D8 : début de l'image
+    const parts = [buf.subarray(0, 2)]; //FF D8. Début de l'image
     let i = 2;
     while (i + 4 <= buf.length && buf[i] === 0xff) {
         const marker = buf[i + 1];
@@ -52,7 +52,7 @@ const stripJpeg = (buf) => {
     return Buffer.concat(parts);
 };
 
-//PNG : signature (8 octets) puis des blocs « longueur, type, données, CRC ». On retire les textes, l'EXIF et la date.
+//PNG. Signature, 8 octets, puis des blocs « longueur, type, données, CRC ». On retire les textes, l'EXIF et la date.
 const PNG_REMOVED = new Set(["tEXt", "zTXt", "iTXt", "eXIf", "tIME"]);
 // Parcourt les blocs d'un PNG et retire ceux qui contiennent du texte, de l'EXIF ou une date.
 const stripPng = (buf) => {
@@ -68,7 +68,7 @@ const stripPng = (buf) => {
     return Buffer.concat(parts);
 };
 
-//WebP : « RIFF taille WEBP » puis des blocs « type, taille, données (longueur paire) ». On retire EXIF et XMP,
+//WebP. « RIFF taille WEBP » puis des blocs « type, taille, données, longueur paire, ». On retire EXIF et XMP
 //on enlève leurs drapeaux dans l'en-tête VP8X, et on recalcule la taille totale du fichier.
 const stripWebp = (buf) => {
     const parts = [];
@@ -79,7 +79,7 @@ const stripWebp = (buf) => {
         const end = i + 8 + size + (size % 2);
         if (type !== "EXIF" && type !== "XMP ") {
             const chunk = Buffer.from(buf.subarray(i, end));
-            if (type === "VP8X") chunk[8] &= ~(0x08 | 0x04); //drapeaux EXIF (0x08) et XMP (0x04)
+            if (type === "VP8X") chunk[8] &= ~(0x08 | 0x04); //drapeaux EXIF, 0x08, et XMP, 0x04
             parts.push(chunk);
         }
         i = end;
@@ -98,7 +98,7 @@ export const stripMetadata = (buffer, ext) => {
     return buffer;
 };
 
-//« Table Kaze (bambou).JPG » → « table-kaze-bambou » : sans accent, en minuscules, 40 caractères maximum
+//« Table Kaze, bambou.JPG » → « table-kaze-bambou ». Sans accent, en minuscules, 40 caractères maximum
 export const safeBaseName = (originalName = "") => {
     const base = path.parse(String(originalName)).name
         .normalize("NFD").replace(/[̀-ͯ]/g, "") //retire les accents
@@ -110,8 +110,8 @@ export const safeBaseName = (originalName = "") => {
     return base || "photo";
 };
 
-// Toute la chaîne de l'envoi d'une photo : type vérifié → nom fabriqué par le serveur → métadonnées retirées
-// → écriture dans UPLOAD_DIR sans jamais écraser un fichier (flag « wx »). Renvoie l'adresse publique de la photo.
+// Toute la chaîne de l'envoi d'une photo. Type vérifié → nom fabriqué par le serveur → métadonnées retirées
+// → écriture dans UPLOAD_DIR sans jamais écraser un fichier, flag « wx ». Renvoie l'adresse publique de la photo.
 export const saveProductImage = async (file) => {
     if (!file) {
         throw errorBuilder("Choisissez une photo à envoyer.");
@@ -120,7 +120,7 @@ export const saveProductImage = async (file) => {
     if (!ext) {
         throw errorBuilder("Ce fichier n'est pas une image JPEG, PNG ou WebP.");
     }
-    //code aléatoire : deux photos du même nom ne s'écrasent jamais
+    //code aléatoire. Deux photos du même nom ne s'écrasent jamais
     const fileName = `${safeBaseName(file.originalname)}-${randomBytes(3).toString("hex")}.${ext}`;
     const dir = uploadDir();
     await mkdir(dir, {recursive: true});
@@ -130,11 +130,11 @@ export const saveProductImage = async (file) => {
     } catch {
         throw errorBuilder("Image illisible : enregistrez-la à nouveau puis réessayez."); //fichier abîmé → 400, pas 500
     }
-    await writeFile(path.join(dir, fileName), clean, {flag: "wx", mode: 0o644}); //wx : jamais d'écrasement
+    await writeFile(path.join(dir, fileName), clean, {flag: "wx", mode: 0o644}); //wx. Jamais d'écrasement
     return {file: fileName, image_url: UPLOAD_URL + fileName};
 };
 
-//les photos déjà envoyées, pour la liste déroulante du formulaire (dossier absent → liste vide)
+//les photos déjà envoyées, pour la liste déroulante du formulaire, dossier absent → liste vide
 export const listUploadedImages = async () => {
     try {
         const files = await readdir(uploadDir());

@@ -9,8 +9,8 @@ DELETE FROM users;
 DELETE FROM products;
 DELETE FROM categories;
 
--- Ordre : parents d'abord (categories), enfants ensuite (products)
--- 15 pièces rangées en 5 univers (category_id = 1 à 15 dans cet ordre)
+-- Ordre. Parents d'abord, categories, enfants ensuite, products
+-- 15 pièces rangées en 5 univers, category_id = 1 à 15 dans cet ordre
 
 INSERT INTO categories(name, universe, display_order) VALUES
     ('Entrée','INDOOR', 1), -- 1
@@ -43,7 +43,7 @@ INSERT INTO categories(name, universe, display_order) VALUES
 
     ('Plantes sans danger','PETS', 3);  -- 15
 
-    -- ajout des 24 meubles (dont 3 plantes sans danger pour les animaux)
+    -- ajout des 24 meubles, dont 3 plantes sans danger pour les animaux
 
 INSERT INTO products
 (name, description, price, stock, dimensions, material, country_of_origin,
@@ -145,14 +145,14 @@ VALUES
      349.00, 3, '150 × 2 × 170 cm', 'Bambou', 'Vietnam',
      '/images/products/paravent-take-bambou.jpg', 'Paravent en bambou à trois panneaux peints de fleurs et d’oiseaux, près d’une fenêtre', FALSE, 4);
 
--- photos des 8 derniers articles et du Meuble TV Hikui : Unsplash (licence Unsplash), auteurs cités dans les mentions légales
+-- photos des 8 derniers articles et du Meuble TV Hikui. Unsplash, licence Unsplash, auteurs cités dans les mentions légales
 
 
 
 
 
--- 2 comptes de test : 1 administrateur, 1 client
--- comptes de test déjà confirmés (email_verified = TRUE)
+-- 2 comptes de test. 1 administrateur, 1 client
+-- comptes de test déjà confirmés, email_verified = TRUE
 INSERT INTO users (last_name, first_name, email, password_hash, role, address, phone, email_verified) VALUES
                                                                                           ('Admin', 'PureZen', 'admin@purezen.test',
                                                                                            '$2b$10$MTBW2G0DceuxmNYUY5w/ZuhbQMhfWOuhicSd.uPqxDH4u3n8g1Gby', 'ADMIN', NULL, NULL, TRUE),
@@ -161,12 +161,12 @@ INSERT INTO users (last_name, first_name, email, password_hash, role, address, p
                                                                                            '12 rue des Oliviers, 83000 Toulon', '0600000000', TRUE);
 
 
--- 1 commande payée de Léa (user_id = 2)
+-- 1 commande payée de Léa, user_id = 2
 
 INSERT INTO orders (order_number, status, total, shipping_address, paid_at, user_id) VALUES
     ('PZ-2026-0001', 'PAID', 829.00, '12 rue des Oliviers, 83000 Toulon', NOW(), 2);
 
--- ses 2 lignes (order_id = 1) : produit 1 = Chaise Hinoki, produit 2 = Table basse Kumo
+-- ses 2 lignes, order_id = 1. Produit 1 = Chaise Hinoki, produit 2 = Table basse Kumo
 
 INSERT INTO order_items (order_id, product_id, quantity, unit_price) VALUES
                                                                          (1, 1, 1, 289.00),

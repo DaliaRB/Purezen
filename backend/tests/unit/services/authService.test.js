@@ -17,7 +17,7 @@ jest.unstable_mockModule("../../../models/userModel.js", () => ({
     markEmailVerified: mockMarkEmailVerified,
 }));
 
-//faux service d'e-mail : aucun e-mail n'est envoyé pendant les tests
+//faux service d'e-mail. Aucun e-mail n'est envoyé pendant les tests
 const mockSendVerificationEmail = jest.fn();
 jest.unstable_mockModule("../../../services/mailService.js", () => ({
     sendVerificationEmail: mockSendVerificationEmail,

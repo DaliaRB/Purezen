@@ -1,6 +1,6 @@
-// Captures haute résolution pour la diapo (pas un test) :
+// Captures haute résolution pour la diapo, pas un test.
 //   COMPTES=<fichier privé des comptes de test> node captures-diapo.mjs <dossier de sortie>
-// Les mots de passe sont lus dans ce fichier privé (hors du dépôt), jamais écrits dans ce script.
+// Les mots de passe sont lus dans ce fichier privé, hors du dépôt, jamais écrits dans ce script.
 import {chromium} from "@playwright/test";
 import {readFileSync} from "node:fs";
 const out = process.argv[2];

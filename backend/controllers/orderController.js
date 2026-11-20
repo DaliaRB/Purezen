@@ -1,7 +1,7 @@
 /*
- * Le controller des commandes : passer commande, voir mes commandes et, pour l’admin, changer le statut.
+ * Le controller des commandes. Passer commande, voir mes commandes et, pour l’admin, changer le statut.
  *
- * In English: HTTP layer for orders: create, list mine, and admin status updates.
+ * In English. HTTP layer for orders. Create, list mine, and admin status updates.
  */
 import {sendError} from "../helper/errorHandler.js";
 import {
@@ -14,17 +14,17 @@ import {
 } from "../services/orderService.js";
 import {logEvent} from "../services/auditService.js";
 
-//req.user.id vient du cookie (authenticate), jamais du corps de la requête
+//req.user.id vient du cookie, authenticate, jamais du corps de la requête
 export const addOrder = async (req, res) => {
     try {
         const order = await createOrder(req.user.id, req.body);
-        return res.status(201).json(order); //le front redirige vers order.checkout_url (Stripe)
+        return res.status(201).json(order); //le front redirige vers order.checkout_url, Stripe
     } catch (err) {
         return sendError(res, err);
     }
 };
 
-// GET /api/v1/orders/me : la liste « Mes commandes ». L'id du client vient du cookie (req.user), jamais de l'URL.
+// GET /api/v1/orders/me. La liste « Mes commandes ». L'id du client vient du cookie, req.user, jamais de l'URL.
 export const myOrders = async (req, res) => {
     try {
         const orders = await getMyOrders(req.user.id);
@@ -34,7 +34,7 @@ export const myOrders = async (req, res) => {
     }
 };
 
-// GET /api/v1/orders/:id : le détail d'une de MES commandes. La commande d'un autre client répond 404.
+// GET /api/v1/orders/:id. Le détail d'une de MES commandes. La commande d'un autre client répond 404.
 export const myOrder = async (req, res) => {
     try {
         const order = await getMyOrder(req.user.id, req.params.id);
@@ -46,17 +46,17 @@ export const myOrder = async (req, res) => {
 
 // ===========ADMIN=============
 
-// GET /api/v1/admin/orders : toutes les commandes pour l'admin, avec les filtres facultatifs ?status et ?search.
+// GET /api/v1/admin/orders. Toutes les commandes pour l'admin, avec les filtres facultatifs ?status et ?search.
 export const allOrders = async (req, res) => {
     try {
-        const orders = await getAllOrders(req.query); //filtres facultatifs : ?status=…&search=…
+        const orders = await getAllOrders(req.query); //filtres facultatifs. ?status=…&search=…
         return res.json(orders);
     } catch (err) {
         return sendError(res, err);
     }
 };
 
-// GET /api/v1/admin/orders/:id : le bouton « Détail » de l'admin (client, adresse, articles).
+// GET /api/v1/admin/orders/:id. Le bouton « Détail » de l'admin, client, adresse, articles.
 export const adminOrder = async (req, res) => {
     try {
         const order = await getOrderForAdmin(req.params.id);
@@ -66,8 +66,8 @@ export const adminOrder = async (req, res) => {
     }
 };
 
-// PATCH /api/v1/admin/orders/:id/status : « Marquer expédiée » ou « Marquer livrée ».
-// Le service n'accepte que SHIPPED ou DELIVERED : l'admin ne peut pas marquer « payée » une commande à la main.
+// PATCH /api/v1/admin/orders/:id/status. « Marquer expédiée » ou « Marquer livrée ».
+// Le service n'accepte que SHIPPED ou DELIVERED. L'admin ne peut pas marquer « payée » une commande à la main.
 export const updateStatus = async (req, res) => {
     try {
         await changeOrderStatus(req.params.id, req.body?.status);

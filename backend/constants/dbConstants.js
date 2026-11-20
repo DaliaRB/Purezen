@@ -1,19 +1,19 @@
 /*
  * Toutes mes requêtes SQL, rangées au même endroit.
- * Chaque valeur passe par un « ? » : ce sont des requêtes préparées.
+ * Chaque valeur passe par un « ? ». Ce sont des requêtes préparées.
  *
- * In English: Every SQL query of the app, written once, with ? placeholders (prepared statements).
+ * In English. Every SQL query of the app, written once, with ? placeholders, prepared statements.
  */
-//toutes les requêtes SQL de l'API, préparées (paramètres ?)
-// les valeurs qui viennent de l'utilisateur passent toujours par des ? (requêtes préparées)
+//toutes les requêtes SQL de l'API, préparées, paramètres ?
+// les valeurs qui viennent de l'utilisateur passent toujours par des ?, requêtes préparées
 
 //===========CATEGORIES==============
 
-//pièce « sélection » : elle montre aussi tous les articles marqués sans danger pour les animaux (les plantes non toxiques)
+//pièce « sélection ». Elle montre aussi tous les articles marqués sans danger pour les animaux, les plantes non toxiques
 export const SAFE_PLANTS_ROOM = "Plantes sans danger";
 
-//left join garde les pièces vides ; on compte les meubles de chaque pièce
-// (pour la pièce « Plantes sans danger », on compte aussi tous les articles sans danger)
+//left join garde les pièces vides. On compte les meubles de chaque pièce
+// pour la pièce « Plantes sans danger », on compte aussi tous les articles sans danger
 // si ça vaut zéro, le front affichera « bientôt »
 export const FIND_ALL_CATEGORIES = `
     SELECT c.category_id,
@@ -37,9 +37,9 @@ export const FIND_CATEGORY_BY_ID = `
 //===========PRODUCTS==============
 
 //colonnes utiles pour la grille du catalogue + nom de la pièce et univers
-// chaque filtre peut être « éteint » : si on envoie null, ? IS NULL est vrai et la ligne laisse tout passer
-// chaque ligne a 2 ? : on envoie chaque valeur 2 fois
-//pagination : le nombre total de meubles qui correspondent aux filtres (mêmes « ? » que FIND_ALL_PRODUCTS)
+// chaque filtre peut être « éteint ». Si on envoie null, ? IS NULL est vrai et la ligne laisse tout passer
+// chaque ligne a 2 ?. On envoie chaque valeur 2 fois
+//pagination. Le nombre total de meubles qui correspondent aux filtres, mêmes « ? » que FIND_ALL_PRODUCTS
 export const COUNT_PRODUCTS = `
     SELECT COUNT(*) AS total
     FROM products AS p
@@ -73,9 +73,9 @@ export const FIND_ALL_PRODUCTS = `
       AND (? IS NULL OR p.name LIKE ?)
 `;
 
-//accueil, « Nos meilleures ventes » : les meubles les plus vendus, sans nouvelle table.
-// On additionne les quantités de order_items, seulement pour les commandes vraiment payées (payée, expédiée, livrée).
-// LEFT JOIN : un meuble jamais vendu reste dans la liste avec 0 vente ; il complète la liste (les plus récents d'abord)
+//accueil, « Nos meilleures ventes ». Les meubles les plus vendus, sans nouvelle table.
+// On additionne les quantités de order_items, seulement pour les commandes vraiment payées, payée, expédiée, livrée.
+// LEFT JOIN. Un meuble jamais vendu reste dans la liste avec 0 vente. Il complète la liste, les plus récents d'abord
 // tant que la boutique a peu de commandes. Les meubles en rupture de stock ne sont pas mis en avant.
 export const FIND_BEST_SELLERS = `
     SELECT p.product_id,
@@ -98,15 +98,15 @@ export const FIND_BEST_SELLERS = `
     LIMIT ?
 `;
 
-//le tri : on ne peut pas mettre de ? dans ORDER BY,
-// alors on choisit dans une liste fermée (liste blanche) : rien d'autre ne peut être ajouté à la requête
+//le tri. On ne peut pas mettre de ? dans ORDER BY
+// alors on choisit dans une liste fermée, liste blanche. Rien d'autre ne peut être ajouté à la requête
 export const PRODUCT_SORTS = {
     name: "ORDER BY p.name",
     price_asc: "ORDER BY p.price ASC, p.name",
     price_desc: "ORDER BY p.price DESC, p.name",
 };
 
-//fiche produit : toutes les infos d'un meuble
+//fiche produit. Toutes les infos d'un meuble
 export const FIND_PRODUCT_BY_ID = `
     SELECT p.product_id,
            p.name,
@@ -127,8 +127,8 @@ export const FIND_PRODUCT_BY_ID = `
     WHERE p.product_id = ?
 `;
 
-//page pièce : les meubles d'une pièce, avec le nom de LEUR pièce (pour la ligne « Salon · Chêne » de la carte ;
-// dans « Plantes sans danger », les plantes viennent d'autres pièces, d'où la jointure plutôt que le nom de la page)
+//page pièce. Les meubles d'une pièce, avec le nom de LEUR pièce, pour la ligne « Salon · Chêne » de la carte.
+// Dans « Plantes sans danger », les plantes viennent d'autres pièces. D'où la jointure plutôt que le nom de la page.
 export const FIND_PRODUCTS_BY_CATEGORY = `
     SELECT p.product_id,
            p.name,
@@ -147,7 +147,7 @@ export const FIND_PRODUCTS_BY_CATEGORY = `
     ORDER BY p.name
 `;
 
-//admin : ajouter, modifier, supprimer un meuble
+//admin. Ajouter, modifier, supprimer un meuble
 export const INSERT_PRODUCT = `
     INSERT INTO products (name, description, price, stock, dimensions, material,
                           country_of_origin, image_url, image_alt, pet_safe, category_id)
@@ -176,8 +176,8 @@ export const DELETE_PRODUCT = `
     WHERE product_id = ?
 `;
 
-//commande : FOR UPDATE verrouille la ligne du meuble jusqu'à la fin de la transaction
-// (deux clients ne peuvent pas acheter le dernier exemplaire en même temps)
+//commande. FOR UPDATE verrouille la ligne du meuble jusqu'à la fin de la transaction
+// deux clients ne peuvent pas acheter le dernier exemplaire en même temps
 export const LOCK_PRODUCT = `
     SELECT product_id, name, price, stock
     FROM products
@@ -197,7 +197,7 @@ export const INCREASE_STOCK = `
     WHERE product_id = ?
 `;
 
-//matériaux et pays déjà utilisés : ils remplissent les filtres du catalogue et les suggestions du formulaire admin
+//matériaux et pays déjà utilisés. Ils remplissent les filtres du catalogue et les suggestions du formulaire admin
 export const FIND_MATERIALS = `
     SELECT DISTINCT material AS value
     FROM products
@@ -220,7 +220,7 @@ export const FIND_USER_BY_EMAIL = `
     LIMIT 1
 `;
 
-//ici pas de password_hash : cette requête sert à savoir qui est connecté
+//ici pas de password_hash. Cette requête sert à savoir qui est connecté
 export const FIND_USER_BY_ID = `
     SELECT user_id, last_name, first_name, email, role, is_active, email_verified
     FROM users
@@ -228,13 +228,13 @@ export const FIND_USER_BY_ID = `
     LIMIT 1
 `;
 
-//role n'est pas envoyé : la base met CUSTOMER par défaut (personne ne peut s'inscrire ADMIN)
+//role n'est pas envoyé. La base met CUSTOMER par défaut, personne ne peut s'inscrire ADMIN
 export const INSERT_USER = `
     INSERT INTO users (last_name, first_name, email, password_hash)
     VALUES (?, ?, ?, ?)
 `;
 
-//RGPD : les commandes restent, mais user_id passe à NULL (ON DELETE SET NULL)
+//RGPD. Les commandes restent, mais user_id passe à NULL, ON DELETE SET NULL
 export const DELETE_USER = `
     DELETE
     FROM users
@@ -271,7 +271,7 @@ export const UPDATE_ORDER_SESSION = `
     WHERE order_id = ?
 `;
 
-//Stripe confirme le paiement : on ne passe en PAID qu'une commande encore en attente
+//Stripe confirme le paiement. On ne passe en PAID qu'une commande encore en attente
 export const MARK_ORDER_PAID = `
     UPDATE orders
     SET status = 'PAID',
@@ -302,7 +302,7 @@ export const FIND_ORDER_ITEMS = `
     WHERE oi.order_id = ?
 `;
 
-//« mes commandes » : seulement celles de la personne connectée
+//« mes commandes ». Seulement celles de la personne connectée
 export const FIND_ORDERS_BY_USER = `
     SELECT order_id, order_number, ordered_at, status, total
     FROM orders
@@ -310,7 +310,7 @@ export const FIND_ORDERS_BY_USER = `
     ORDER BY ordered_at DESC
 `;
 
-//AND user_id = ? : un client ne peut pas lire la commande d'un autre en changeant l'id dans l'URL
+//AND user_id = ?. Un client ne peut pas lire la commande d'un autre en changeant l'id dans l'URL
 export const FIND_ORDER_BY_ID_FOR_USER = `
     SELECT order_id, order_number, ordered_at, status, total, shipping_address, paid_at
     FROM orders
@@ -318,10 +318,10 @@ export const FIND_ORDER_BY_ID_FOR_USER = `
       AND user_id = ?
 `;
 
-//admin : toutes les commandes, avec des filtres facultatifs
-// LEFT JOIN : une commande d'un compte supprimé n'a plus d'utilisateur, mais elle reste dans la liste
-// (status et search sont des paramètres ?, jamais collés dans le SQL)
-// (? IS NULL OR …) : si le filtre est vide, la condition est toujours vraie
+//admin. Toutes les commandes, avec des filtres facultatifs
+// LEFT JOIN. Une commande d'un compte supprimé n'a plus d'utilisateur, mais elle reste dans la liste
+// status et search sont des paramètres ?, jamais collés dans le SQL
+// ? IS NULL OR …. Si le filtre est vide, la condition est toujours vraie
 export const FIND_ORDERS_FILTERED = `
     SELECT o.order_id, o.order_number, o.ordered_at, o.status, o.total, u.email
     FROM orders AS o
@@ -331,7 +331,7 @@ export const FIND_ORDERS_FILTERED = `
     ORDER BY o.ordered_at DESC
 `;
 
-//admin : le détail d'une commande, avec le client (nom et e-mail) s'il existe encore
+//admin. Le détail d'une commande, avec le client, nom et e-mail, s'il existe encore
 export const FIND_ORDER_BY_ID_FOR_ADMIN = `
     SELECT o.order_id, o.order_number, o.ordered_at, o.status, o.total, o.shipping_address, o.paid_at,
            u.first_name, u.last_name, u.email
@@ -342,28 +342,28 @@ export const FIND_ORDER_BY_ID_FOR_ADMIN = `
 
 //===========TABLEAU DE BORD ADMIN==============
 
-//chiffre d'affaires : seulement l'argent vraiment encaissé (payée, expédiée ou livrée)
+//chiffre d'affaires. Seulement l'argent vraiment encaissé, payée, expédiée ou livrée
 export const STATS_REVENUE = `
     SELECT COALESCE(SUM(total), 0) AS revenue, COUNT(*) AS paid_orders
     FROM orders
     WHERE status IN ('PAID', 'SHIPPED', 'DELIVERED')
 `;
 
-//nombre de commandes pour chaque statut (GROUP BY : une ligne par statut)
+//nombre de commandes pour chaque statut, GROUP BY. Une ligne par statut
 export const STATS_ORDERS_BY_STATUS = `
     SELECT status, COUNT(*) AS count
     FROM orders
     GROUP BY status
 `;
 
-//nombre de clients (les comptes admin ne sont pas comptés)
+//nombre de clients, les comptes admin ne sont pas comptés
 export const STATS_CUSTOMERS = `
     SELECT COUNT(*) AS customers
     FROM users
     WHERE role = 'CUSTOMER'
 `;
 
-//meubles à réapprovisionner : stock inférieur ou égal au seuil, les ruptures d'abord
+//meubles à réapprovisionner. Stock inférieur ou égal au seuil, les ruptures d'abord
 export const FIND_LOW_STOCK = `
     SELECT product_id, name, stock
     FROM products
@@ -373,7 +373,7 @@ export const FIND_LOW_STOCK = `
 
 //===========CONFIRMATION DE L'E-MAIL==============
 
-//on range l'empreinte du jeton (SHA-256) et sa date de fin : 24 heures
+//on range l'empreinte du jeton, SHA-256, et sa date de fin. 24 heures
 export const SET_VERIFICATION = `
     UPDATE users
     SET verification_token_hash = ?,
@@ -390,7 +390,7 @@ export const FIND_USER_BY_VERIFICATION = `
     LIMIT 1
 `;
 
-//adresse confirmée : le jeton est effacé, il ne peut servir qu'une fois
+//adresse confirmée. Le jeton est effacé, il ne peut servir qu'une fois
 export const MARK_EMAIL_VERIFIED = `
     UPDATE users
     SET email_verified          = TRUE,
@@ -401,7 +401,7 @@ export const MARK_EMAIL_VERIFIED = `
 
 //===========MON PROFIL==============
 
-//les informations du client connecté (jamais le hash du mot de passe)
+//les informations du client connecté, jamais le hash du mot de passe
 export const FIND_PROFILE = `
     SELECT user_id, last_name, first_name, email, address, phone, created_at
     FROM users
@@ -409,7 +409,7 @@ export const FIND_PROFILE = `
     LIMIT 1
 `;
 
-//l'e-mail et le rôle ne se modifient pas ici : seulement le nom, le prénom, l'adresse et le téléphone
+//l'e-mail et le rôle ne se modifient pas ici. Seulement le nom, le prénom, l'adresse et le téléphone
 export const UPDATE_PROFILE = `
     UPDATE users
     SET last_name  = ?,

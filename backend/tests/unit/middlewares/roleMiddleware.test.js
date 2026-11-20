@@ -1,11 +1,11 @@
 /*
  * Test unitaire du middleware des rôles, avec une fausse requête et une fausse réponse.
- * Chaque test suit trois étapes : préparer, agir, vérifier.
+ * Chaque test suit trois étapes. Préparer, agir, vérifier.
  */
 import {jest, describe, test, expect} from "@jest/globals";
 import {authorizeRoles} from "../../../middlewares/roleMiddleware.js";
 
-//fausse réponse : status() et json() sont des fonctions espionnes (jest.fn)
+//fausse réponse. status() et json() sont des fonctions espionnes, jest.fn
 const fakeRes = () => {
     const res = {};
     res.status = jest.fn(() => res);

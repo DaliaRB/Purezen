@@ -1,4 +1,4 @@
-//test du sélecteur « − 1 + » : la quantité reste entre 1 et le stock (10 au maximum)
+//test du sélecteur « − 1 + ». La quantité reste entre 1 et le stock, 10 au maximum
 import {afterEach, describe, expect, test, vi} from "vitest";
 import {cleanup, render, screen} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";

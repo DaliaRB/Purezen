@@ -2,14 +2,14 @@
  * Le panier, gardé dans le navigateur.
  * Les quantités sont limitées au stock, et l’API relit les prix à la commande.
  *
- * In English: The shopping cart, stored in the browser and shared with every page.
+ * In English. The shopping cart, stored in the browser and shared with every page.
  */
 import {createContext, useCallback, useContext, useEffect, useState} from "react";
 
 const CartContext = createContext();
 const STORAGE_KEY = "purezen-cart";
 
-// Relit le panier rangé dans le localStorage au démarrage (un panier abîmé → panier vide, sans planter).
+// Relit le panier rangé dans le localStorage au démarrage, un panier abîmé → panier vide, sans planter.
 const readCart = () => {
     try {
         return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
@@ -18,7 +18,7 @@ const readCart = () => {
     }
 };
 
-// Gère le panier : ajouter, changer la quantité, retirer et vider.
+// Gère le panier. Ajouter, changer la quantité, retirer et vider.
 // Le panier est gardé dans le localStorage pour survivre au rechargement.
 export const CartProvider = ({children}) => {
     const [items, setItems] = useState(readCart);
@@ -43,7 +43,7 @@ export const CartProvider = ({children}) => {
                 image_url: product.image_url,
                 image_alt: product.image_alt,
                 stock: product.stock,
-                material: product.material, //affichés dans le panier (« Frêne · 45 × 52 × 80 cm »)
+                material: product.material, //affichés dans le panier, « Frêne · 45 × 52 × 80 cm »
                 dimensions: product.dimensions,
                 quantity: Math.min(quantity, product.stock, 10),
             }];
@@ -60,7 +60,7 @@ export const CartProvider = ({children}) => {
         setItems((current) => current.filter((i) => i.product_id !== productId));
     };
 
-    //useCallback : la même fonction à chaque rendu, utilisable sans risque dans un useEffect
+    //useCallback. La même fonction à chaque rendu, utilisable sans risque dans un useEffect
     const clearCart = useCallback(() => setItems([]), []);
 
     const count = items.reduce((sum, i) => sum + i.quantity, 0);
@@ -73,5 +73,5 @@ export const CartProvider = ({children}) => {
     );
 };
 
-// Raccourci pour lire le panier dans une page : const {items, total} = useCart();
+// Raccourci pour lire le panier dans une page. Exemple, const {items, total} = useCart();
 export const useCart = () => useContext(CartContext);

@@ -2,7 +2,7 @@
  * Le catalogue avec ses filtres et son tri.
  * Les filtres sont gardés dans l’adresse, donc une recherche peut se partager.
  *
- * In English: Catalogue page with filters, search and sort kept in the URL.
+ * In English. Catalogue page with filters, search and sort kept in the URL.
  */
 import {useEffect, useState} from "react";
 import {Link, useSearchParams} from "react-router-dom";
@@ -12,15 +12,15 @@ import Pagination from "../components/Pagination";
 import {UNIVERSE_LABELS} from "../utils/format";
 import {CLIENT_PATHS} from "../routes/path";
 
-//« chene » dans l'URL doit sélectionner « Chêne » dans la liste (comparaison sans accents ni majuscules)
+//« chene » dans l'URL doit sélectionner « Chêne » dans la liste, comparaison sans accents ni majuscules
 const pick = (list, value) =>
     list.find((item) => item.localeCompare(value || "", "fr", {sensitivity: "base"}) === 0) || "";
 
-// Le catalogue : à chaque changement de filtre dans l’adresse,
+// Le catalogue. À chaque changement de filtre dans l’adresse
 // on redemande les meubles à l’API.
 const Catalogue = () => {
     const [params, setParams] = useSearchParams();
-    //la réponse est rangée avec les filtres qu'elle concerne (key) : si l'URL change, on sait qu'on charge
+    //la réponse est rangée avec les filtres qu'elle concerne, key. Si l'URL change, on sait qu'on charge
     const [result, setResult] = useState({key: null, products: [], total: 0, error: ""});
     const [showFilters, setShowFilters] = useState(false); //sur mobile, les filtres s'ouvrent avec le bouton « Filtrer »
 
@@ -28,7 +28,7 @@ const Catalogue = () => {
     const key = params.toString();
     useEffect(() => {
         let active = true;
-        //12 meubles par page : l'API renvoie la page demandée et le total dans l'en-tête X-Total-Count
+        //12 meubles par page. L'API renvoie la page demandée et le total dans l'en-tête X-Total-Count
         const query = Object.fromEntries(new URLSearchParams(key));
         api.get("/products", {params: {...query, page: query.page || "1"}})
             .then((response) => active && setResult({key, products: response.data, total: Number(response.headers["x-total-count"]) || response.data.length, error: ""}))
@@ -39,7 +39,7 @@ const Catalogue = () => {
     }, [key]);
     const loading = result.key !== key;
 
-    //matériaux et pays des filtres : ceux des meubles en base (un nouveau matériau ajouté par l'admin apparaît tout seul)
+    //matériaux et pays des filtres. Ceux des meubles en base, un nouveau matériau ajouté par l'admin apparaît tout seul
     const [options, setOptions] = useState({materials: [], countries: []});
     useEffect(() => {
         api.get("/products/options").then((response) => setOptions(response.data)).catch(() => {});
@@ -53,11 +53,11 @@ const Catalogue = () => {
             .catch(() => setHasPetSafe(false));
     }, []);
     const {products, total, error} = result;
-    const PAGE_SIZE = 12; //même valeur que l'API (productService)
+    const PAGE_SIZE = 12; //même valeur que l'API, productService
     const page = Math.max(1, Number(params.get("page")) || 1);
     const pages = Math.ceil(total / PAGE_SIZE);
 
-    //change un filtre dans l'URL (valeur vide → on l'enlève)
+    //change un filtre dans l'URL, valeur vide → on l'enlève
     const setFilter = (key, value) => {
         const next = new URLSearchParams(params);
         if (value) next.set(key, value); else next.delete(key);
@@ -65,7 +65,7 @@ const Catalogue = () => {
         setParams(next);
     };
 
-    //changer de page : la page est aussi dans l'URL (partageable), puis on remonte en haut de la liste
+    //changer de page. La page est aussi dans l'URL, partageable, puis on remonte en haut de la liste
     const goToPage = (n) => {
         const next = new URLSearchParams(params);
         if (n > 1) next.set("page", String(n)); else next.delete("page");
@@ -73,8 +73,8 @@ const Catalogue = () => {
         window.scrollTo(0, 0);
     };
 
-    //un groupe de filtres en boutons « pastilles » (composant « Filtre » du Figma) : un seul choix actif par groupe.
-    //aria-pressed dit au lecteur d'écran quelle pastille est choisie ; « Tout » / « Tous » enlève le filtre de l'URL.
+    //un groupe de filtres en boutons « pastilles », composant « Filtre » du Figma. Un seul choix actif par groupe.
+    //aria-pressed dit au lecteur d'écran quelle pastille est choisie. « Tout » / « Tous » enlève le filtre de l'URL.
     const chips = (name, title, allLabel, items, current) => (
         <div className="filters__group" role="group" aria-labelledby={`filtre-${name}`}>
             <p className="filters__title" id={`filtre-${name}`}>{title}</p>
@@ -105,7 +105,7 @@ const Catalogue = () => {
                     {chips("universe", "Univers", "Tout", Object.entries(UNIVERSE_LABELS), params.get("universe") || "")}
                     {chips("material", "Matériau", "Tous", options.materials.map((m) => [m, m]), pick(options.materials, params.get("material")))}
                     {chips("country", "Pays de fabrication", "Tous", options.countries.map((c) => [c, c]), pick(options.countries, params.get("country")))}
-                    {/*caché tant qu'aucun meuble n'est « sans danger pour les animaux » (gardé si l'URL le demande, pour pouvoir l'enlever)*/}
+                    {/*caché tant qu'aucun meuble n'est « sans danger pour les animaux », gardé si l'URL le demande, pour pouvoir l'enlever*/}
                     {(hasPetSafe || params.get("pet_safe") === "true") && (
                         <div className="filters__group" role="group" aria-labelledby="filtre-animaux">
                             <p className="filters__title" id="filtre-animaux">Animaux</p>
@@ -131,7 +131,7 @@ const Catalogue = () => {
                     </div>
 
                     {error && <p className="message message--error" role="alert">{error}</p>}
-                    {/*univers ou « sans danger pour les animaux » encore vides : la sélection arrive bientôt (ce n'est pas une erreur de filtre)*/}
+                    {/*univers ou « sans danger pour les animaux » encore vides. La sélection arrive bientôt, ce n'est pas une erreur de filtre*/}
                     {!loading && !error && products.length === 0 && (
                         (params.get("universe") || params.get("pet_safe") === "true")
                         && [...params.keys()].every((k) => ["universe", "pet_safe", "sort"].includes(k))

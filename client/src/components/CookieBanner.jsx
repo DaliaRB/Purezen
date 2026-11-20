@@ -2,7 +2,7 @@
  * Le bandeau d’information sur les cookies.
  * Le site n’utilise qu’un cookie, celui de la connexion.
  *
- * In English: Cookie banner: informs that only the necessary login cookie is used.
+ * In English. Cookie banner. Informs that only the necessary login cookie is used.
  */
 import {useState} from "react";
 import {Link} from "react-router-dom";
@@ -10,7 +10,7 @@ import {CLIENT_PATHS} from "../routes/path";
 
 const KEY = "purezen-cookies-info";
 
-// Le bandeau d'information sur les cookies. Le site n'utilise qu'un cookie nécessaire (la connexion) :
+// Le bandeau d'information sur les cookies. Le site n'utilise qu'un cookie nécessaire, la connexion.
 // pas besoin de demander un consentement, on informe seulement. « J'ai compris » est retenu dans le localStorage.
 const CookieBanner = () => {
     const [visible, setVisible] = useState(() => localStorage.getItem(KEY) !== "ok");

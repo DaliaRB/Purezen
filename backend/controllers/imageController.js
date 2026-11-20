@@ -1,13 +1,13 @@
 /*
  * Le controller des photos de meubles envoyées par l’administrateur.
  *
- * In English: HTTP layer for admin photo upload and listing.
+ * In English. HTTP layer for admin photo upload and listing.
  */
 import {sendError} from "../helper/errorHandler.js";
 import {listUploadedImages, saveProductImage} from "../services/imageService.js";
 import {logEvent} from "../services/auditService.js";
 
-// POST /admin/images : l’admin envoie une photo depuis le formulaire.
+// POST /admin/images. L’admin envoie une photo depuis le formulaire.
 // Le service la vérifie, la nettoie et l’enregistre, puis on répond 201.
 export const uploadImage = async (req, res) => {
     try {
@@ -19,7 +19,7 @@ export const uploadImage = async (req, res) => {
     }
 };
 
-// GET /api/v1/admin/images : la liste des photos déjà envoyées, pour la liste déroulante du formulaire.
+// GET /api/v1/admin/images. La liste des photos déjà envoyées, pour la liste déroulante du formulaire.
 export const uploadedImages = async (req, res) => {
     try {
         const images = await listUploadedImages();

@@ -1,5 +1,5 @@
 /*
- * Tests d’intégration : Supertest appelle les vraies routes de l’API.
+ * Tests d’intégration. Supertest appelle les vraies routes de l’API.
  * La base, Stripe et MongoDB sont simulés, donc pas besoin de Docker.
  */
 import {afterAll, beforeEach, describe, expect, jest, test} from "@jest/globals";
@@ -53,7 +53,7 @@ jest.unstable_mockModule("../../models/userModel.js", () => ({
     markEmailVerified: jest.fn(),
 }));
 
-//faux service d'e-mail : aucun e-mail n'est envoyé pendant les tests
+//faux service d'e-mail. Aucun e-mail n'est envoyé pendant les tests
 jest.unstable_mockModule("../../services/mailService.js", () => ({
     sendVerificationEmail: jest.fn(),
 }));
@@ -334,7 +334,7 @@ describe("API PureZen", () => {
     describe("Envoi d'une photo (admin)", () => {
         afterAll(() => rmSync(uploadDir, {recursive: true, force: true}));
 
-        //une vraie signature PNG (8 octets) suivie de quelques octets : assez pour être reconnue
+        //une vraie signature PNG, 8 octets, suivie de quelques octets. Assez pour être reconnue
         const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(32)]);
 
         test("photo PNG → 201, nom fabriqué par le serveur, fichier écrit", async () => {

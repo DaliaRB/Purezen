@@ -2,7 +2,7 @@
  * Toutes les pages du site et leur adresse, avec React Router.
  * Les pages du compte et de l’administration sont protégées.
  *
- * In English: Declares every page and its URL, wrapped in the auth and cart providers.
+ * In English. Declares every page and its URL, wrapped in the auth and cart providers.
  */
 import {lazy, Suspense} from "react";
 import {BrowserRouter as Router, Route, Routes} from "react-router-dom";
@@ -21,7 +21,7 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import NotFound from "./pages/NotFound";
 
-//pages chargées seulement quand on les ouvre (React.lazy) : le visiteur ne télécharge pas l'administration,
+//pages chargées seulement quand on les ouvre, React.lazy. Le visiteur ne télécharge pas l'administration
 //le compte ou les pages légales pour voir l'accueil. Vite en fait des fichiers séparés au moment de la construction.
 const OrderSuccess = lazy(() => import("./pages/OrderSuccess"));
 const ConfirmEmail = lazy(() => import("./pages/ConfirmEmail"));
@@ -31,14 +31,14 @@ const LegalNotice = lazy(() => import("./pages/Legal").then((m) => ({default: m.
 const Privacy = lazy(() => import("./pages/Legal").then((m) => ({default: m.Privacy})));
 const Terms = lazy(() => import("./pages/Legal").then((m) => ({default: m.Terms})));
 
-// Le composant principal : il entoure le site avec la connexion et le panier,
+// Le composant principal. Il entoure le site avec la connexion et le panier
 // puis il associe chaque adresse à sa page.
 function App() {
     return (
         <AuthProvider>
             <CartProvider>
                 <Router>
-                    {/*le temps qu'une page chargée à la demande arrive : un simple « Chargement… »*/}
+                    {/*le temps qu'une page chargée à la demande arrive. Un simple « Chargement… »*/}
                     <Suspense fallback={<p className="state">Chargement…</p>}>
                     <Routes>
                         <Route element={<Layout/>}>

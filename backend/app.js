@@ -1,8 +1,8 @@
 /*
- * Ici, je monte l’application Express : la sécurité, la lecture du JSON et toutes les routes.
+ * Ici, je monte l’application Express. La sécurité, la lecture du JSON et toutes les routes.
  * La route du webhook Stripe passe avant express.json, car Stripe signe le texte brut.
  *
- * In English: Builds the Express app: security middlewares, JSON and cookie parsing, then every route under /api/v1.
+ * In English. Builds the Express app. Security middlewares, JSON and cookie parsing, then every route under /api/v1.
  */
 import 'dotenv/config' //charge env
 import express from 'express';
@@ -20,19 +20,19 @@ import webhookRoutes from "./routes/webhookRoutes.js";
 
 const app = express(); // cree app
 
-//avec Docker, Nginx est devant l'API : on lui fait confiance (1 seul proxy) pour connaître la vraie adresse IP.
+//avec Docker, Nginx est devant l'API. On lui fait confiance, 1 seul proxy, pour connaître la vraie adresse IP.
 //sinon la limite de 5 essais de connexion compterait tous les visiteurs comme une seule personne.
-//pas activé en développement : un pirate pourrait inventer son IP pour contourner la limite.
+//pas activé en développement. Un pirate pourrait inventer son IP pour contourner la limite.
 if (process.env.TRUST_PROXY) app.set("trust proxy", Number(process.env.TRUST_PROXY));
 
-app.use(helmet()); //ajoute des en-têtes de sécurité HTTP (CSP, X-Frame-Options, nosniff, HSTS…)
+app.use(helmet()); //ajoute des en-têtes de sécurité HTTP, CSP, X-Frame-Options, nosniff, HSTS…
 app.use(cors({origin: process.env.CLIENT_URL, credentials: true}));
-//seul le front (CLIENT_URL) peut appeler l'API et envoyer ses cookies
+//seul le front, CLIENT_URL, peut appeler l'API et envoyer ses cookies
 
-//le webhook Stripe avant express.json : il a besoin du corps brut pour vérifier la signature
+//le webhook Stripe avant express.json. Il a besoin du corps brut pour vérifier la signature
 app.use("/api/v1/webhooks", webhookRoutes);
 
-app.use(express.json({limit: "10kb"})); //lit le JSON et le met dans req.body (10 ko maximum)
+app.use(express.json({limit: "10kb"})); //lit le JSON et le met dans req.body, 10 ko maximum
 app.use(cookieParser()); //lit les cookies et les met dans req.cookies
 
 //use des routes

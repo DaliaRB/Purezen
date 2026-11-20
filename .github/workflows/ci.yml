@@ -1,7 +1,7 @@
-# Intégration continue : à chaque push et à chaque pull request, GitHub vérifie le projet tout seul.
-# 3 tâches en parallèle : l'API (ESLint + Jest), le site (ESLint + Vitest + construction), les images Docker.
-# Si une étape échoue, la pull request affiche une croix rouge : on ne fusionne pas un code cassé.
-# Aucun secret n'est nécessaire : les tests remplacent la base, MongoDB et Stripe par des faux (mocks).
+# Intégration continue. À chaque push et à chaque pull request, GitHub vérifie le projet tout seul.
+# 3 tâches en parallèle. L'API, ESLint + Jest, le site, ESLint + Vitest + construction, les images Docker.
+# Si une étape échoue, la pull request affiche une croix rouge. On ne fusionne pas un code cassé.
+# Aucun secret n'est nécessaire. Les tests remplacent la base, MongoDB et Stripe par des faux, mocks.
 name: CI
 
 on:

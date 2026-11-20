@@ -2,7 +2,7 @@
  * La page de connexion. Le message d’erreur reste neutre.
  * Après la connexion, la personne revient sur la page qu’elle voulait voir.
  *
- * In English: Login page.
+ * In English. Login page.
  */
 import {useState} from "react";
 import {Link, useLocation, useNavigate} from "react-router-dom";
@@ -11,8 +11,8 @@ import {errorMessage} from "../axios/axiosConfig";
 import {CLIENT_PATHS} from "../routes/path";
 import PasswordInput from "../components/PasswordInput";
 
-// La connexion : le formulaire appelle login() d'AuthContext (POST /auth/login), puis renvoie vers la page
-// qui était demandée, sinon « Mon compte » (ou l'administration pour un admin).
+// La connexion. Le formulaire appelle login() d'AuthContext, POST /auth/login, puis renvoie vers la page
+// qui était demandée, sinon « Mon compte », ou l'administration pour un admin.
 const Login = () => {
     const {login} = useAuth();
     const navigate = useNavigate();

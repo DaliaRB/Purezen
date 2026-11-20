@@ -1,14 +1,14 @@
 /*
- * Le controller des comptes : modifier ou supprimer mon compte et, pour l’admin, gérer les comptes.
+ * Le controller des comptes. Modifier ou supprimer mon compte et, pour l’admin, gérer les comptes.
  *
- * In English: HTTP layer for account deletion and admin account management.
+ * In English. HTTP layer for account deletion and admin account management.
  */
 import {sendError} from "../helper/errorHandler.js";
 import {changeProfile, changeUserActive, deleteAccount, getProfile, getUsers} from "../services/userService.js";
 import {logEvent} from "../services/auditService.js";
 
-// DELETE /api/v1/users/me : « Supprimer mon compte » (RGPD). Les commandes restent, sans lien avec la personne
-// (ON DELETE SET NULL). On efface aussi le cookie : la personne est déconnectée.
+// DELETE /api/v1/users/me. « Supprimer mon compte », RGPD. Les commandes restent, sans lien avec la personne
+// ON DELETE SET NULL. On efface aussi le cookie. La personne est déconnectée.
 export const deleteMe = async (req, res) => {
     try {
         await deleteAccount(req.user.id);
@@ -20,7 +20,7 @@ export const deleteMe = async (req, res) => {
     }
 };
 
-// GET /api/v1/users/me : « Mes informations » (nom, adresse, téléphone), jamais le mot de passe.
+// GET /api/v1/users/me. « Mes informations », nom, adresse, téléphone, jamais le mot de passe.
 export const myProfile = async (req, res) => {
     try {
         const profile = await getProfile(req.user.id);
@@ -30,7 +30,7 @@ export const myProfile = async (req, res) => {
     }
 };
 
-// PATCH /api/v1/users/me : corriger ses informations (droit de rectification). L'e-mail et le rôle envoyés
+// PATCH /api/v1/users/me. Corriger ses informations, droit de rectification. L'e-mail et le rôle envoyés
 // par le navigateur sont ignorés par le service.
 export const updateMyProfile = async (req, res) => {
     try {
@@ -44,7 +44,7 @@ export const updateMyProfile = async (req, res) => {
 
 // ===========ADMIN=============
 
-// GET /api/v1/admin/users : l'onglet « Comptes » de l'admin.
+// GET /api/v1/admin/users. L'onglet « Comptes » de l'admin.
 export const getAllUsers = async (req, res) => {
     try {
         const users = await getUsers();
@@ -54,8 +54,8 @@ export const getAllUsers = async (req, res) => {
     }
 };
 
-// PATCH /api/v1/admin/users/:id/deactivate : désactiver un compte (il ne peut plus se connecter).
-// Un admin ne peut pas se désactiver lui-même (vérifié par le service).
+// PATCH /api/v1/admin/users/:id/deactivate. Désactiver un compte, il ne peut plus se connecter.
+// Un admin ne peut pas se désactiver lui-même, vérifié par le service.
 export const deactivate = async (req, res) => {
     try {
         await changeUserActive(req.user.id, req.params.id, false);
@@ -70,7 +70,7 @@ export const deactivate = async (req, res) => {
     }
 };
 
-// PATCH /api/v1/admin/users/:id/activate : réactiver un compte.
+// PATCH /api/v1/admin/users/:id/activate. Réactiver un compte.
 export const activate = async (req, res) => {
     try {
         await changeUserActive(req.user.id, req.params.id, true);

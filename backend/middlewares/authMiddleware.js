@@ -1,8 +1,8 @@
 /*
  * Ce middleware vérifie qui est connecté, grâce au jeton du cookie.
- * Il relit le compte en base : un compte désactivé ou supprimé est bloqué.
+ * Il relit le compte en base. Un compte désactivé ou supprimé est bloqué.
  *
- * In English: Answers “who are you?”: reads the JWT cookie, checks it, then reloads the user from the database.
+ * In English. Answers “who are you?”. Reads the JWT cookie, checks it, then reloads the user from the database.
  */
 
 import jwt from "jsonwebtoken";
@@ -20,7 +20,7 @@ export const authenticate = async (req, res, next) => {
         //vérifie la signature et la date d'expiration, sinon jwt lance une erreur
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-        //on revérifie en base : le compte a pu être supprimé ou désactivé depuis
+        //on revérifie en base. Le compte a pu être supprimé ou désactivé depuis
         const user = await findUserById(decoded.id);
 
         if (!user){
@@ -39,7 +39,7 @@ export const authenticate = async (req, res, next) => {
             email_verified: Boolean(user.email_verified), //adresse confirmée par e-mail ?
         };
 
-        next(); //next() : passe la main au middleware ou au controller suivant.
+        next(); //next(). Passe la main au middleware ou au controller suivant.
     } catch (err) {
         if (err.expected){
             return res.status(err.statusCode).json({error: err.message});
@@ -48,7 +48,7 @@ export const authenticate = async (req, res, next) => {
     }
 };
 
-// Sur les routes publiques du catalogue : reconnaît un admin connecté, sans jamais bloquer.
+// Sur les routes publiques du catalogue. Reconnaît un admin connecté, sans jamais bloquer.
 // req.isAdmin vaut true seulement si le jeton est valide et que le compte actif est ADMIN.
 export const identifyAdmin = async (req, res, next) => {
     req.isAdmin = false;
@@ -60,7 +60,7 @@ export const identifyAdmin = async (req, res, next) => {
             req.isAdmin = Boolean(user && user.is_active && user.role === "ADMIN");
         }
     } catch {
-        req.isAdmin = false; //jeton faux ou expiré : on continue comme un visiteur
+        req.isAdmin = false; //jeton faux ou expiré. On continue comme un visiteur
     }
     next();
 };

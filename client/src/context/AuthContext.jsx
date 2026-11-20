@@ -1,7 +1,7 @@
 /*
- * Le contexte de connexion : il garde la personne connectée et la partage avec toutes les pages.
+ * Le contexte de connexion. Il garde la personne connectée et la partage avec toutes les pages.
  *
- * In English: Keeps the logged-in user and shares it with every page.
+ * In English. Keeps the logged-in user and shares it with every page.
  */
 import {createContext, useContext, useEffect, useState} from "react";
 import api from "../axios/axiosConfig";
@@ -31,7 +31,7 @@ export const AuthProvider = ({children}) => {
         setUser(null);
     };
 
-    //au chargement : le cookie est-il encore valide ? (on ne peut pas le lire en JavaScript)
+    //au chargement. Le cookie est-il encore valide ?, on ne peut pas le lire en JavaScript
     useEffect(() => {
         const loadCurrentUser = async () => {
             try {
@@ -62,5 +62,5 @@ export const AuthProvider = ({children}) => {
     );
 };
 
-// Raccourci pour lire ce contexte dans une page : const {user, isAdmin} = useAuth();
+// Raccourci pour lire ce contexte dans une page. Exemple, const {user, isAdmin} = useAuth();
 export const useAuth = () => useContext(AuthContext);

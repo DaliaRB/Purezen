@@ -1,10 +1,10 @@
 /*
  * Les boutons de pagination du catalogue.
  *
- * In English: Accessible pagination controls (previous, page numbers, next).
+ * In English. Accessible pagination controls, previous, page numbers, next.
  */
 const Pagination = ({page, pages, onChange}) => {
-    if (pages <= 1) return null; //une seule page : pas de boutons
+    if (pages <= 1) return null; //une seule page. Pas de boutons
 
     const numbers = Array.from({length: pages}, (_, i) => i + 1);
     return (

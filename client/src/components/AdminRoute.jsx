@@ -1,14 +1,14 @@
 /*
- * Garde la page d’administration : il faut être connecté et admin.
+ * Garde la page d’administration. Il faut être connecté et admin.
  *
- * In English: Lets only administrators reach the admin page.
+ * In English. Lets only administrators reach the admin page.
  */
 import {Navigate} from "react-router-dom";
 import {useAuth} from "../context/AuthContext";
 import {CLIENT_PATHS} from "../routes/path";
 
-// Garde la page d'administration : pas connecté → page de connexion ; connecté mais pas admin → accueil.
-// C'est un confort d'affichage : la vraie protection est dans l'API (authorizeRoles), qui refuse toute requête non admin.
+// Garde la page d'administration. Pas connecté → page de connexion. Connecté mais pas admin → accueil.
+// C'est un confort d'affichage. La vraie protection est dans l'API, authorizeRoles, qui refuse toute requête non admin.
 const AdminRoute = ({children}) => {
     const {authLoading, isAuthenticated, isAdmin} = useAuth();
 

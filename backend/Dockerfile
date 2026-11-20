@@ -1,22 +1,22 @@
 # L'image Docker de mon API.
-# Node 26 (la version que j'utilise), en Alpine : une image Linux très légère.
-# npm ci --omit=dev : seulement les dépendances de production (pas Jest, pas ESLint).
-# USER node : l'API ne tourne pas en root dans le conteneur (moindre privilège).
-# HEALTHCHECK : Docker appelle /api/v1/health pour savoir si l'API répond.
+# Node 26, la version que j'utilise, en Alpine. Une image Linux très légère.
+# npm ci --omit=dev. Seulement les dépendances de production, pas Jest, pas ESLint.
+# USER node. L'API ne tourne pas en root dans le conteneur, moindre privilège.
+# HEALTHCHECK. Docker appelle /api/v1/health pour savoir si l'API répond.
 #
-# In English: Production image of the API (Node 26 Alpine, non-root user, health check).
+# In English. Production image of the API, Node 26 Alpine, non-root user, health check.
 FROM node:26-alpine
 
 WORKDIR /app
 
-# d'abord les fichiers de dépendances : Docker garde cette étape en cache si elles ne changent pas
+# d'abord les fichiers de dépendances. Docker garde cette étape en cache si elles ne changent pas
 COPY package*.json ./
 RUN npm ci --omit=dev
 
-# puis le code (le .dockerignore écarte node_modules, .env, tests, coverage)
+# puis le code, le .dockerignore écarte node_modules.env, tests, coverage
 COPY . .
 
-# dossier des photos envoyées par l'admin (monté sur un volume Docker), propriété de l'utilisateur node
+# dossier des photos envoyées par l'admin, monté sur un volume Docker, propriété de l'utilisateur node
 RUN mkdir -p /app/uploads && chown node:node /app/uploads
 
 USER node

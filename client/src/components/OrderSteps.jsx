@@ -1,17 +1,17 @@
 /*
- * Le suivi d’une commande en trois étapes : payée, expédiée, livrée.
+ * Le suivi d’une commande en trois étapes. Payée, expédiée, livrée.
  *
- * In English: Order progress tracker (paid → shipped → delivered), accessible to screen readers.
+ * In English. Order progress tracker, paid → shipped → delivered, accessible to screen readers.
  */
 import {STATUS_LABELS} from "../utils/format";
 
 const STEPS = ["PAID", "SHIPPED", "DELIVERED"];
 
-// Reçoit le statut d'une commande (prop « status ») et affiche les étapes Payée → Expédiée → Livrée.
+// Reçoit le statut d'une commande, prop « status », et affiche les étapes Payée → Expédiée → Livrée.
 const OrderSteps = ({status}) => {
     const current = STEPS.indexOf(status);
 
-    //hors du parcours normal (en attente, annulée, remboursée) : un simple texte
+    //hors du parcours normal, en attente, annulée, remboursée. Un simple texte
     if (current === -1) {
         return <span className={`order-status order-status--${status.toLowerCase()}`}>{STATUS_LABELS[status]}</span>;
     }

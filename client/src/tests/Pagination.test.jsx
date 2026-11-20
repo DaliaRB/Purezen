@@ -1,4 +1,4 @@
-//test de la pagination du catalogue : boutons, page actuelle, page demandée
+//test de la pagination du catalogue. Boutons, page actuelle, page demandée
 import {afterEach, describe, expect, test, vi} from "vitest";
 import {cleanup, render, screen} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";

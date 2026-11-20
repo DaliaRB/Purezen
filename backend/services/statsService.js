@@ -1,16 +1,16 @@
 /*
  * Rassemble les chiffres du tableau de bord de l’administrateur.
  *
- * In English: Builds the admin dashboard summary (revenue, orders per status, customers, low stock).
+ * In English. Builds the admin dashboard summary, revenue, orders per status, customers, low stock.
  */
 import {countCustomers, countOrdersByStatus, findLowStock, findRevenue} from "../models/statsModel.js";
 
-//un meuble est « en stock faible » à partir de 3 exemplaires ou moins (0 = rupture)
+//un meuble est « en stock faible » à partir de 3 exemplaires ou moins, 0 = rupture
 export const LOW_STOCK_THRESHOLD = 3;
 
 const ALL_STATUSES = ["PENDING_PAYMENT", "PAID", "SHIPPED", "DELIVERED", "CANCELLED", "REFUNDED"];
 
-// Assemble les chiffres du tableau de bord. Les 4 requêtes ne dépendent pas les unes des autres :
+// Assemble les chiffres du tableau de bord. Les 4 requêtes ne dépendent pas les unes des autres.
 // Promise.all les lance en même temps, la page s'affiche plus vite.
 export const getDashboard = async () => {
     const [revenue, byStatus, customers, lowStock] = await Promise.all([

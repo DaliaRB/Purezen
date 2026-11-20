@@ -2,7 +2,7 @@
  * La page d’une pièce, comme dans ma maquette Figma.
  * Une pièce sans meuble affiche « Cette pièce arrive bientôt ».
  *
- * In English: Room page built from the Figma mock-up (opening, furniture grid, mood ideas), with an empty state.
+ * In English. Room page built from the Figma mock-up, opening, furniture grid, mood ideas, with an empty state.
  */
 import {useEffect, useState} from "react";
 import {Link, useParams} from "react-router-dom";
@@ -12,11 +12,11 @@ import {UNIVERSE_LABELS} from "../utils/format";
 import {roomContent} from "../utils/rooms";
 import {CLIENT_PATHS, roomPath} from "../routes/path";
 
-// La page d'une pièce (/pieces/:id). Deux appels à l'API, lancés ensemble :
-// /categories/:id donne la pièce et ses meubles ; /categories donne toutes les pièces, pour « Voir aussi ».
+// La page d'une pièce, /pieces/:id. Deux appels à l'API, lancés ensemble.
+// /categories/:id donne la pièce et ses meubles. /categories donne toutes les pièces, pour « Voir aussi ».
 const Room = () => {
     const {id} = useParams();
-    //la réponse est rangée avec l'id de la pièce qu'elle concerne (voir Product.jsx)
+    //la réponse est rangée avec l'id de la pièce qu'elle concerne, voir Product.jsx
     const [result, setResult] = useState({id: null, room: null, rooms: [], error: ""});
 
     useEffect(() => {
@@ -34,9 +34,9 @@ const Room = () => {
     const {room, rooms} = result;
     const content = roomContent(room.name);
     const count = room.products.length;
-    //« Voir aussi » : les autres pièces du même univers (celles sans meuble sont marquées « bientôt »)
+    //« Voir aussi ». Les autres pièces du même univers, celles sans meuble sont marquées « bientôt »
     const siblings = rooms.filter((r) => r.universe === room.universe && r.category_id !== room.category_id);
-    //pièce vide : on propose une pièce du même univers qui a déjà des meubles (sinon le catalogue)
+    //pièce vide. On propose une pièce du même univers qui a déjà des meubles, sinon le catalogue
     const suggestion = siblings.find((r) => r.product_count > 0);
     const lowerName = room.name.toLowerCase();
 
@@ -44,7 +44,7 @@ const Room = () => {
         <div className="room">
             <title>{`${room.name} · Pure Zen`}</title>
 
-            {/* 1. Ouverture : texte à gauche, grande photo en arche à droite (au-dessus sur téléphone) */}
+            {/* 1. Ouverture. Texte à gauche, grande photo en arche à droite, au-dessus sur téléphone*/}
             <section className="room__opening">
                 <div className="room__text">
                     <nav aria-label="Fil d’Ariane" className="breadcrumb">
@@ -73,7 +73,7 @@ const Room = () => {
                         </div>
                     )}
                 </div>
-                {/*photo décorative : le nom de la pièce est déjà dans le titre, alt vide*/}
+                {/*photo décorative. Le nom de la pièce est déjà dans le titre, alt vide*/}
                 <img className="arch room__photo" src={content.hero} alt="" width="520" height="640" fetchPriority="high"/>
             </section>
 
@@ -84,7 +84,7 @@ const Room = () => {
                 {room.universe === "PLANTS" &&
                     <p className="note">Chaque plante indique si elle est sans danger pour les chats et les chiens (liste de l’ASPCA).</p>}
                 {count === 0 ? (
-                    //état vide : la pièce existe mais n'a pas encore de meuble
+                    //état vide. La pièce existe mais n'a pas encore de meuble
                     <div className="empty">
                         <h3>Cette pièce arrive bientôt</h3>
                         <p>Nous sélectionnons encore les meubles de la pièce « {room.name} ».
@@ -100,7 +100,7 @@ const Room = () => {
                 )}
             </section>
 
-            {/* 3. Idées d'ambiance : fond « papier de riz » sur toute la largeur */}
+            {/* 3. Idées d'ambiance. Fond « papier de riz » sur toute la largeur */}
             <section className="room__mood bleed">
                 <div className="container room__mood-inner">
                     <div>
