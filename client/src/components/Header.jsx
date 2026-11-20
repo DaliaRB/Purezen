@@ -49,11 +49,13 @@ const Header = () => {
         return groups;
     }, {});
 
-    //menu mobile ouvert : la page derrière ne défile plus, seul le menu défile
+    //menu mobile ouvert : la page derrière ne défile plus, seul le menu défile.
+    //On bloque <html> et pas <body> : sinon l'en-tête collé en haut remonte en haut de la page.
     useEffect(() => {
-        document.body.style.overflow = menuOpen ? "hidden" : "";
+        const page = document.documentElement;
+        page.style.overflow = menuOpen ? "hidden" : "";
         return () => {
-            document.body.style.overflow = "";
+            page.style.overflow = "";
         };
     }, [menuOpen]);
 
