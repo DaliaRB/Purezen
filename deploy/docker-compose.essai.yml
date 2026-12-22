@@ -1,0 +1,7 @@
+# Pour essayer la version en ligne sur mon Mac, avec un faux serveur d'e-mails. Jamais sur le vrai serveur.
+# S'active avec COMPOSE_FILE dans deploy/.env, voir deploy/README.md
+services:
+  mailpit:
+    image: axllent/mailpit:v1.33.0
+    ports: ['127.0.0.1:8026:8025']
+    networks: [web]

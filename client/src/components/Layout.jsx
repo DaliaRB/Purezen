@@ -8,6 +8,7 @@ import {Outlet, useLocation} from "react-router-dom";
 import Header from "./Header";
 import Footer from "./Footer";
 import CookieBanner from "./CookieBanner";
+import DemoBanner from "./DemoBanner";
 
 // La mise en page commune. <Outlet/> est l'endroit où React Router affiche la page demandée.
 const Layout = () => {
@@ -22,6 +23,7 @@ const Layout = () => {
     return (
         <>
             <a className="skip-link" href="#contenu">Aller au contenu</a>
+            <DemoBanner/>
             <Header/>
             <main id="contenu" tabIndex={-1}>
                 <Outlet/>

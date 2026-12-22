@@ -17,6 +17,7 @@ audit.createUser({
 
 audit.createCollection("audit_logs");
 //index. On lit toujours les derniers événements en premier
-audit.audit_logs.createIndex({created_at: -1});
+//et MongoDB efface tout seul un événement après 6 mois, RGPD, on ne garde pas les adresses IP pour toujours
+audit.audit_logs.createIndex({created_at: -1}, {expireAfterSeconds: 180 * 24 * 60 * 60});
 
 

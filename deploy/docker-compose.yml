@@ -1,0 +1,140 @@
+# La version en ligne de Pure Zen, en mode démo. Paiement Stripe de test, vrais e-mails, HTTPS.
+# Seul Caddy est ouvert sur internet. Les bases et l'API restent dans le réseau Docker.
+# Pas d'Adminer ni de Mailpit ici. Le guide d'installation est dans deploy/README.md
+#
+# In English. Production stack for the online demo. Only Caddy is published, databases stay private.
+name: purezen-demo
+
+x-commun: &commun
+  restart: unless-stopped
+  security_opt: ['no-new-privileges:true']
+  logging:                              # les journaux ne remplissent pas le disque
+    driver: json-file
+    options: {max-size: '10m', max-file: '3'}
+
+services:
+  # ===== HTTPS. Caddy demande et renouvelle le certificat tout seul =====
+  caddy:
+    <<: *commun
+    image: caddy:2-alpine
+    ports:
+      - '${HTTP_BIND:-80}:80'
+      - '${HTTPS_BIND:-443}:443'
+    environment:
+      DOMAIN: ${DOMAIN:?DOMAIN manque dans deploy/.env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data                # les certificats
+      - caddy_config:/config
+    depends_on: [frontend]
+    networks: [web]
+
+  # ===== Site React servi par Nginx =====
+  frontend:
+    <<: *commun
+    build:
+      context: ../client
+      args:
+        VITE_API_URL: /api/v1
+        VITE_DEMO: 'true'               # affiche le bandeau « site de démonstration »
+        VITE_CONTACT_EMAIL: ${CONTACT_EMAIL:?CONTACT_EMAIL manque dans deploy/.env}
+        VITE_PUBLISHER: ${PUBLISHER:?PUBLISHER manque dans deploy/.env}
+        VITE_HOST_INFO: ${HOST_INFO:?HOST_INFO manque dans deploy/.env}
+    image: purezen-demo-frontend
+    volumes:
+      - product_uploads:/usr/share/nginx/html/images/uploads:ro
+    depends_on:
+      backend: {condition: service_healthy}
+    networks: [web]
+
+  # ===== API Node / Express =====
+  backend:
+    <<: *commun
+    build: ../backend
+    image: purezen-demo-backend
+    cap_drop: [ALL]                     # aucun droit système en plus
+    environment:
+      NODE_ENV: production
+      PORT: '8800'
+      CLIENT_URL: ${SITE_URL:?SITE_URL manque dans deploy/.env}
+      TRUST_PROXY: '2'                  # Caddy puis Nginx sont devant l'API
+      DB_HOST: mysql
+      DB_PORT: '3306'
+      DB_USER: purezen_api
+      DB_PASSWORD: ${MYSQL_API_PASSWORD}
+      DB_DATABASE: purezen
+      DB_SERVER_PUBLIC_KEY: ${DB_SERVER_PUBLIC_KEY:-}   # rempli par installer.sh
+      MONGO_URI: mongodb://purezen_logs:${MONGO_APP_PASSWORD}@mongo:27017/purezen_audit?authSource=purezen_audit
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRES_IN: 1d
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET}
+      UPLOAD_DIR: /app/uploads
+      SMTP_HOST: ${SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM}
+    volumes:
+      - product_uploads:/app/uploads
+    depends_on:
+      mysql: {condition: service_healthy}
+      mongo: {condition: service_healthy}
+    networks: [web, bases]
+
+  # ===== MySQL. Aucun port ouvert =====
+  mysql:
+    <<: *commun
+    image: mysql:8.4
+    # performance_schema éteint. MySQL prend moins de mémoire, utile sur un petit serveur
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci --performance-schema=OFF
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: purezen
+      MYSQL_API_PASSWORD: ${MYSQL_API_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+      # lancés dans cet ordre, une seule fois, au premier démarrage
+      - ../backend/database/schema.sql:/docker-entrypoint-initdb.d/1-schema.sql:ro
+      - ../backend/database/seed.sql:/docker-entrypoint-initdb.d/2-seed.sql:ro
+      - ./retirer-comptes-test.sql:/docker-entrypoint-initdb.d/3-retirer-comptes-test.sql:ro
+      - ../backend/database/compte-api.sh:/docker-entrypoint-initdb.d/4-compte-api.sh:ro
+    healthcheck:
+      # 127.0.0.1. Pendant la préparation MySQL n'écoute pas encore ici, donc « healthy » veut dire vraiment prêt
+      test: ['CMD-SHELL', 'MYSQL_PWD="$$MYSQL_ROOT_PASSWORD" mysql -h127.0.0.1 -uroot -e "SELECT 1" purezen']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    networks: [bases]
+
+  # ===== MongoDB. Le journal d'audit, aucun port ouvert =====
+  mongo:
+    <<: *commun
+    image: mongo:8.0
+    command: --wiredTigerCacheSizeGB 0.25
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: purezen_admin
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ADMIN_PASSWORD}
+      MONGO_INITDB_DATABASE: purezen_audit
+      MONGO_APP_PASSWORD: ${MONGO_APP_PASSWORD}
+    volumes:
+      - mongo_data:/data/db
+      - ../mongo/mongo-init.js:/docker-entrypoint-initdb.d/mongo-init.js:ro
+    healthcheck:
+      test: ['CMD', 'mongosh', '--quiet', '--eval', "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+    networks: [bases]
+
+volumes:
+  caddy_data:
+  caddy_config:
+  mysql_data:
+  mongo_data:
+  product_uploads:
+
+networks:
+  web:
+  bases:
+    internal: true                      # les bases n'ont aucun accès à internet
