@@ -9,7 +9,7 @@ import {checkText} from "../helper/checkUtils.js";
 import {createHash, randomBytes} from "node:crypto";
 import {findUserByEmail, findUserByVerification, markEmailVerified, saveUser, setVerification} from "../models/userModel.js";
 import {sendVerificationEmail} from "./mailService.js";
-import {comparePassword, hashPassword} from "../helper/passwordUtils.js";
+import {comparePassword, DUMMY_HASH, hashPassword} from "../helper/passwordUtils.js";
 import{generateToken} from "../helper/tokenUtils.js";
 
 //email simple. Quelque chose @ quelque chose . quelque chose
@@ -114,6 +114,7 @@ export const loginUser = async (body) => {
     //même message si l'email n'existe pas ou si le mot de passe est faux.
     // un inconnu ne peut pas savoir quels emails ont un compte, énumération de comptes
     if (!existingUser) {
+        await comparePassword(body.password, DUMMY_HASH); //même durée que pour un vrai compte, sinon le temps de réponse trahit l'e-mail
         throw errorBuilder("Email ou mot de passe incorrect.", 401);
     }
     const passwordIsValid = await comparePassword(body.password, existingUser.password_hash);

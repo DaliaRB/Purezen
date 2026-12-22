@@ -18,7 +18,7 @@ export const authenticate = async (req, res, next) => {
             throw errorBuilder("Vous devez être connecté.",401);
         }
         //vérifie la signature et la date d'expiration, sinon jwt lance une erreur
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        const decoded = jwt.verify(token, process.env.JWT_SECRET, {algorithms: ["HS256"]});
 
         //on revérifie en base. Le compte a pu être supprimé ou désactivé depuis
         const user = await findUserById(decoded.id);
@@ -55,7 +55,7 @@ export const identifyAdmin = async (req, res, next) => {
     try {
         const token = req.cookies?.token;
         if (token) {
-            const decoded = jwt.verify(token, process.env.JWT_SECRET);
+            const decoded = jwt.verify(token, process.env.JWT_SECRET, {algorithms: ["HS256"]});
             const user = await findUserById(decoded.id);
             req.isAdmin = Boolean(user && user.is_active && user.role === "ADMIN");
         }
