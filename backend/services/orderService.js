@@ -170,6 +170,8 @@ export const getOrderForAdmin = async (id) => {
 };
 
 const ADMIN_STATUSES = ["SHIPPED", "DELIVERED"];
+//le statut obligatoire juste avant. On n'expédie qu'une commande payée, on ne livre qu'une commande expédiée
+const PREVIOUS_STATUS = {SHIPPED: "PAID", DELIVERED: "SHIPPED"};
 
 // L'admin change le statut. Seulement SHIPPED ou DELIVERED, liste blanche.
 export const changeOrderStatus = async (id, status) => {
@@ -177,8 +179,12 @@ export const changeOrderStatus = async (id, status) => {
     if (!ADMIN_STATUSES.includes(status)) {
         throw errorBuilder("Statut invalide (SHIPPED ou DELIVERED).");
     }
-    const updated = await updateOrderStatus(orderId, status);
-    if (!updated) {
+    const order = await findOrderByIdForAdmin(orderId);
+    if (!order) {
         throw errorBuilder("Commande introuvable.", 404);
     }
+    if (order.status !== PREVIOUS_STATUS[status]) {
+        throw errorBuilder("Changement de statut impossible : une commande doit être payée, puis expédiée, puis livrée.", 409);
+    }
+    await updateOrderStatus(orderId, status);
 };
