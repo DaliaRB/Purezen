@@ -48,9 +48,16 @@ Il faut seulement **Docker Desktop**.
    docker compose up -d --build
    ```
 
-3. Ouvrir le site : **http://localhost:3000**. Adminer, pour voir la base : http://localhost:8080. Mailpit, la boîte de réception des e-mails de confirmation : http://localhost:8025.
+3. La première fois, copier la clé publique de MySQL dans `DB_SERVER_PUBLIC_KEY` (`backend/.env`), puis recréer l'API. Elle sert à vérifier que l'API parle au bon serveur :
 
-4. Vérifier l'état des conteneurs :
+   ```bash
+   docker compose exec -T mysql cat /var/lib/mysql/public_key.pem | base64 | tr -d '\n'
+   docker compose up -d --force-recreate backend
+   ```
+
+4. Ouvrir le site : **http://localhost:3000**. Adminer, pour voir la base : http://localhost:8080. Mailpit, la boîte de réception des e-mails de confirmation : http://localhost:8025.
+
+5. Vérifier l'état des conteneurs :
 
    ```bash
    docker compose ps
@@ -123,8 +130,9 @@ La collection Postman (`backend/tests/postman/`) teste l'API réelle : importer 
 
 ## Reste à faire pour une vraie mise en ligne
 
-- Un hébergeur et un nom de domaine, avec **HTTPS** (le cookie passe alors en `Secure`, déjà prévu avec `NODE_ENV=production`).
-- Des clés Stripe réelles et un vrai service d'envoi d'e-mails (à la place de Mailpit).
+La version **démo** (HTTPS, vrais e-mails, Stripe en mode test, sans comptes de test) est prête dans [`deploy/`](deploy/README.md). Il reste à prendre un serveur, un nom de domaine et un service d'e-mails.
+
+Pour vendre vraiment, il faudrait en plus des clés Stripe réelles, une entreprise déclarée et de vraies conditions de vente.
 
 ---
 
