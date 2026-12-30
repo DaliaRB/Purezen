@@ -17,7 +17,7 @@ services:
 
     command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci   # les accents
     ports:
-      - '3307:3306'                     # port 3307 sur mon Mac → 3306 dans le conteneur
+      - '127.0.0.1:3307:3306'           # port 3307, seulement depuis mon Mac → 3306 dans le conteneur
     volumes:
       - mysql_data:/var/lib/mysql                          # les données sont gardées
       - ./backend/database:/docker-entrypoint-initdb.d     # mes scripts SQL, lancés au 1er démarrage
@@ -43,7 +43,7 @@ services:
     container_name: purezen-adminer
     restart: unless-stopped
     ports:
-      - '8080:8080'
+      - '127.0.0.1:8080:8080'           # seulement depuis mon Mac
     depends_on:
       mysql:
         condition: service_healthy      # attend que MySQL soit prêt

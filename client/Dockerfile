@@ -18,6 +18,12 @@ COPY . .
 
 ARG VITE_API_URL=/api/v1
 ENV VITE_API_URL=$VITE_API_URL
+# seulement pour la version en ligne, voir deploy/docker-compose.yml. Vides en local
+ARG VITE_DEMO=
+ARG VITE_CONTACT_EMAIL=
+ARG VITE_PUBLISHER=
+ARG VITE_HOST_INFO=
+ENV VITE_DEMO=$VITE_DEMO VITE_CONTACT_EMAIL=$VITE_CONTACT_EMAIL VITE_PUBLISHER=$VITE_PUBLISHER VITE_HOST_INFO=$VITE_HOST_INFO
 RUN npm run build
 
 # ----- étape 2. Nginx -----

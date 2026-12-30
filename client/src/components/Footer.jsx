@@ -5,6 +5,7 @@
  */
 import {Link} from "react-router-dom";
 import {CLIENT_PATHS} from "../routes/path";
+import {CONTACT_EMAIL, IS_DEMO} from "../utils/site";
 
 // Le pied de page de toutes les pages. La marque, les liens et « Nous contacter », dans une balise <address>.
 const Footer = () => (
@@ -34,9 +35,10 @@ const Footer = () => (
             <div className="footer__contact">
                 <p className="footer__title">Nous contacter</p>
                 <address>
-                    <a href="mailto:contact@purezen.test">contact@purezen.test</a>
-                    <a href="tel:+33465710000">04 65 71 00 00</a>
-                    <span>Du lundi au vendredi, de 9 h à 18 h</span>
+                    <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+                    {/*téléphone et horaires fictifs. Cachés en ligne, personne ne doit appeler*/}
+                    {!IS_DEMO && <a href="tel:+33465710000">04 65 71 00 00</a>}
+                    {!IS_DEMO && <span>Du lundi au vendredi, de 9 h à 18 h</span>}
                     <span>Pure Zen, 83000 Toulon</span>
                 </address>
             </div>

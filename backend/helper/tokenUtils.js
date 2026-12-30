@@ -14,6 +14,7 @@ export const generateToken=(user) =>{
     },
         process.env.JWT_SECRET,
     {
+        algorithm: "HS256", //le seul algorithme accepté par authMiddleware
         expiresIn: process.env.JWT_EXPIRES_IN || "1d"
     }
     );
