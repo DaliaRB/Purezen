@@ -5,7 +5,7 @@
  * In English. Account actions. Delete my account, and admin activation/deactivation.
  */
 import {errorBuilder} from "../helper/errorBuilder.js";
-import {checkId, checkText, checkOptionalText} from "../helper/checkUtils.js";
+import {checkId, checkName, checkOptionalText} from "../helper/checkUtils.js";
 import {deleteUserById, findAllUsers, findProfile, setUserActive, updateProfile} from "../models/userModel.js";
 
 //RGPD. Le client supprime son compte. Ses commandes restent mais ne sont plus liées à lui
@@ -55,8 +55,8 @@ export const changeProfile = async (userId, body) => {
         throw errorBuilder("Téléphone invalide.");
     }
     const profile = {
-        lastName: checkText(body.last_name, "Nom", 60),
-        firstName: checkText(body.first_name, "Prénom", 60),
+        lastName: checkName(body.last_name, "Nom", 60),
+        firstName: checkName(body.first_name, "Prénom", 60),
         address: checkOptionalText(body.address, "Adresse", 255),
         phone,
     };

@@ -5,7 +5,7 @@
  * In English. Registration and login. Strong password, bcrypt hash, neutral error messages.
  */
 import { errorBuilder} from "../helper/errorBuilder.js";
-import {checkText} from "../helper/checkUtils.js";
+import {checkName, checkText} from "../helper/checkUtils.js";
 import {createHash, randomBytes} from "node:crypto";
 import {findUserByEmail, findUserByVerification, markEmailVerified, saveUser, setVerification} from "../models/userModel.js";
 import {sendVerificationEmail} from "./mailService.js";
@@ -76,8 +76,8 @@ export const registerUser = async (body) => {
     if (!body) throw errorBuilder("Tous les champs sont obligatoires.");
     const {last_name, first_name, email, password, rgpd_consent} = body;
 
-    const lastName = checkText(last_name, "Nom", 60);
-    const firstName = checkText(first_name, "Prénom", 60);
+    const lastName = checkName(last_name, "Nom", 60);
+    const firstName = checkName(first_name, "Prénom", 60);
     const cleanMail = cleanEmail(email);
 
     if (typeof password !== "string" || !PASSWORD_REGEX.test(password)) {

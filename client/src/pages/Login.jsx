@@ -19,6 +19,7 @@ const Login = () => {
     const location = useLocation();
     const [formData, setFormData] = useState({email: "", password: ""});
     const [error, setError] = useState("");
+    const [sending, setSending] = useState(false);
 
     const handleChange = (e) => setFormData({...formData, [e.target.name]: e.target.value});
 
@@ -26,6 +27,7 @@ const Login = () => {
         e.preventDefault();
         setError("");
         if (!formData.email || !formData.password) return setError("Email et mot de passe obligatoires.");
+        setSending(true);
         try {
             const data = await login(formData);
             //retour à la page demandée, sinon admin ou mes commandes
@@ -33,6 +35,7 @@ const Login = () => {
             navigate(from || (data.user.role === "ADMIN" ? CLIENT_PATHS.admin : CLIENT_PATHS.myOrders));
         } catch (err) {
             setError(errorMessage(err, "Connexion impossible."));
+            setSending(false);
         }
     };
 
@@ -48,7 +51,7 @@ const Login = () => {
                 <PasswordInput id="password" name="password" autoComplete="current-password"
                                value={formData.password} onChange={handleChange} required/>
                 {error && <p className="message message--error" role="alert">{error}</p>}
-                <button type="submit" className="button">Se connecter</button>
+                <button type="submit" className="button" disabled={sending}>{sending ? "Connexion…" : "Se connecter"}</button>
             </form>
             <p>Pas encore de compte ? <Link to={CLIENT_PATHS.register} state={location.state}>Créer un compte</Link></p>
         </div>

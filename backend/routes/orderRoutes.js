@@ -7,6 +7,7 @@ import express from "express";
 import rateLimit from "express-rate-limit";
 import {addOrder, myOrder, myOrders} from "../controllers/orderController.js";
 import {authenticate} from "../middlewares/authMiddleware.js";
+import {requireProof} from "../middlewares/robotMiddleware.js";
 import {requireVerifiedEmail} from "../middlewares/verifiedEmailMiddleware.js";
 
 const router = express.Router();
@@ -23,7 +24,7 @@ const orderLimiter = rateLimit({
 //toutes les routes des commandes demandent d'être connecté
 router.use(authenticate);
 
-router.post("/", requireVerifiedEmail, orderLimiter, addOrder);      //créer la commande + page de paiement Stripe, adresse confirmée
+router.post("/", requireVerifiedEmail, requireProof, orderLimiter, addOrder);      //créer la commande + page de paiement Stripe, adresse confirmée
 router.get("/me", myOrders);     //mes commandes, avant /:id, sinon « me » serait pris pour un id
 router.get("/:id", myOrder);     //le détail d'une de MES commandes
 

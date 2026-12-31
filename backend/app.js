@@ -17,6 +17,7 @@ import userRoutes from "./routes/userRoutes.js";
 import orderRoutes from "./routes/orderRoutes.js";
 import adminRoutes from "./routes/adminRoutes.js";
 import webhookRoutes from "./routes/webhookRoutes.js";
+import {blockScanners, generalLimiter} from "./middlewares/robotMiddleware.js";
 
 const app = express(); // cree app
 
@@ -31,6 +32,10 @@ app.use(cors({origin: process.env.CLIENT_URL, credentials: true}));
 
 //le webhook Stripe avant express.json. Il a besoin du corps brut pour vérifier la signature
 app.use("/api/v1/webhooks", webhookRoutes);
+
+//contre les robots, après le webhook. Les messages de Stripe ne sont jamais bloqués
+app.use(blockScanners);
+app.use(generalLimiter);
 
 app.use(express.json({limit: "10kb"})); //lit le JSON et le met dans req.body, 10 ko maximum
 app.use(cookieParser()); //lit les cookies et les met dans req.cookies

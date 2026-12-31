@@ -17,9 +17,10 @@ const PASSWORD_RULE = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{12,64}
 // puis register() d'AuthContext appelle l'API, qui revérifie tout et envoie l'e-mail de confirmation.
 const Register = () => {
     const {register} = useAuth();
+    const [sending, setSending] = useState(false);
     const navigate = useNavigate();
     const location = useLocation();
-    const [formData, setFormData] = useState({last_name: "", first_name: "", email: "", password: "", rgpd_consent: false});
+    const [formData, setFormData] = useState({last_name: "", first_name: "", email: "", password: "", rgpd_consent: false, website: ""});
     const [errors, setErrors] = useState({});
     const [apiError, setApiError] = useState("");
 
@@ -44,11 +45,13 @@ const Register = () => {
         const found = validate();
         setErrors(found);
         if (Object.keys(found).length > 0) return;
+        setSending(true);
         try {
             await register(formData);
             navigate(location.state?.from || CLIENT_PATHS.myOrders);
         } catch (err) {
             setApiError(errorMessage(err, "Inscription impossible."));
+            setSending(false);
         }
     };
 
@@ -79,6 +82,12 @@ const Register = () => {
                 {field("first_name", "Prénom", "text", "given-name")}
                 {field("email", "E-mail", "email", "email")}
                 {field("password", "Mot de passe (12 caractères minimum, majuscule, minuscule, chiffre, caractère spécial)", "password", "new-password")}
+                {/*un champ que personne ne voit et que le clavier saute. S'il est rempli, c'est un robot*/}
+                <div className="sr-only" aria-hidden="true">
+                    <label htmlFor="website">Ne pas remplir</label>
+                    <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off"
+                           value={formData.website} onChange={handleChange}/>
+                </div>
                 <div className="checkbox">
                     <input id="rgpd_consent" type="checkbox" name="rgpd_consent" checked={formData.rgpd_consent}
                            onChange={handleChange} aria-describedby={errors.rgpd_consent ? "rgpd-erreur" : undefined}/>
@@ -87,7 +96,7 @@ const Register = () => {
                 </div>
                 {errors.rgpd_consent && <p id="rgpd-erreur" className="field-error">{errors.rgpd_consent}</p>}
                 {apiError && <p className="message message--error" role="alert">{apiError}</p>}
-                <button type="submit" className="button">Créer mon compte</button>
+                <button type="submit" className="button" disabled={sending}>{sending ? "Création…" : "Créer mon compte"}</button>
             </form>
             <p>Déjà un compte ? <Link to={CLIENT_PATHS.login}>Se connecter</Link></p>
         </div>
