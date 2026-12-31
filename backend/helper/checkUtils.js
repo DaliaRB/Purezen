@@ -14,14 +14,29 @@ export const checkId = (value, name = "Identifiant") => {
     return id;
 };
 
+//caractères invisibles. Un robot peut y cacher des mots que personne ne voit. Les retours à la ligne restent
+// eslint-disable-next-line no-control-regex
+const INVISIBLE = /[\p{Cf}\p{Co}\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/gu;
+
 //texte obligatoire. Doit être un texte, non vide après trim(), pas trop long
 export const checkText = (value, name, max) => {
-    if (typeof value !== "string" || value.trim() === "") {
+    const clean = typeof value === "string" ? value.replace(INVISIBLE, "").trim() : "";
+    if (clean === "") {
         throw errorBuilder(`${name} obligatoire.`);
     }
-    const clean = value.trim();
     if (clean.length > max) {
         throw errorBuilder(`${name} : ${max} caractères maximum.`);
+    }
+    return clean;
+};
+
+//un nom ou un prénom. Pas de lien, car le prénom est écrit dans l'e-mail de confirmation.
+//sinon un robot pourrait envoyer sa publicité à des inconnus avec notre adresse
+const LINK = /https?:|www\.|[/\\@<>]|\.(com|net|org|info|fr|eu|io|ru|cn|xyz|top|shop|site|online)\b/i;
+export const checkName = (value, name, max) => {
+    const clean = checkText(value, name, max).replace(/\s+/g, " ");
+    if (LINK.test(clean)) {
+        throw errorBuilder(`${name} invalide.`);
     }
     return clean;
 };

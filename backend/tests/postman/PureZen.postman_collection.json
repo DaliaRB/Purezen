@@ -2561,5 +2561,26 @@
       "key": "verifyToken",
       "value": ""
     }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Le petit calcul contre les robots, comme le fait le site. Demandé avant ces 3 routes.",
+          "const path = pm.request.url.getPath();",
+          "if (pm.request.method === \"POST\" && /\\/(auth\\/(register|login)|orders)$/.test(path) && !path.includes(\"/admin/\")) {",
+          "    pm.sendRequest(pm.variables.replaceIn(\"{{baseUrl}}/auth/proof\"), (err, res) => {",
+          "        if (err) throw err;",
+          "        const {challenge, bits} = res.json();",
+          "        let answer = 0;",
+          "        while ((CryptoJS.SHA256(challenge + \":\" + answer).words[0] >>> (32 - bits)) !== 0) answer++;",
+          "        pm.request.headers.upsert({key: \"X-Proof\", value: challenge + \":\" + answer});",
+          "    });",
+          "}"
+        ]
+      }
+    }
   ]
 }

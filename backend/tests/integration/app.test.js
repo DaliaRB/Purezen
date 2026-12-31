@@ -107,6 +107,7 @@ jest.unstable_mockModule("bcrypt", () => ({
 }));
 
 const {default: app} = await import("../../app.js");
+const {solveProof} = await import("../proof.js");
 
 //un cookie de connexion valide pour l'utilisateur n°1
 const cookieFor = (id) => `token=${jwt.sign({id}, process.env.JWT_SECRET)}`;
@@ -175,7 +176,7 @@ describe("API PureZen", () => {
             mockFindUserByEmail.mockResolvedValue(undefined);
             mockSaveUser.mockResolvedValue({user_id: 3, first_name: "Zoé", last_name: "Test", email: "zoe@exemple.fr", role: "CUSTOMER"});
 
-            const response = await request(app).post("/api/v1/auth/register").send({
+            const response = await request(app).post("/api/v1/auth/register").set("X-Proof", await solveProof(app)).send({
                 last_name: "Test", first_name: "Zoé", email: "zoe@exemple.fr",
                 password: "Tes7!motdepasse-long", rgpd_consent: true,
             });
@@ -221,6 +222,7 @@ describe("API PureZen", () => {
             //Act
             const response = await request(app)
                 .post("/api/v1/orders")
+                .set("X-Proof", await solveProof(app))
                 .set("Cookie", cookieFor(1))
                 .send({items: [{product_id: 1, quantity: 2, price: 1}], shipping_address: "1 rue Test", total: 1});
             //Assert
@@ -234,6 +236,7 @@ describe("API PureZen", () => {
             mockFindUserById.mockResolvedValue({...customer, email_verified: 0});
             const response = await request(app)
                 .post("/api/v1/orders")
+                .set("X-Proof", await solveProof(app))
                 .set("Cookie", cookieFor(1))
                 .send({items: [{product_id: 1, quantity: 1}], shipping_address: "1 rue Test"});
             expect(response.status).toBe(403);
@@ -247,6 +250,7 @@ describe("API PureZen", () => {
 
             const response = await request(app)
                 .post("/api/v1/orders")
+                .set("X-Proof", await solveProof(app))
                 .set("Cookie", cookieFor(1))
                 .send({items: [{product_id: 6, quantity: 1}], shipping_address: "1 rue Test"});
 

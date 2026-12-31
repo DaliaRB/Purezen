@@ -11,7 +11,7 @@ Site fictif, paiement Stripe en **mode test** uniquement.
 | API | Node.js 26, Express 5 (architecture route → middleware → contrôleur → service → modèle) |
 | Données | MySQL 8.4 (boutique) et MongoDB 8 (journal d'audit) |
 | Paiement | Stripe Checkout (mode test) et webhook signé |
-| Sécurité | bcrypt, JWT dans un cookie httpOnly SameSite=Strict, Helmet, CORS, limite d'essais, requêtes préparées |
+| Sécurité | bcrypt, JWT dans un cookie httpOnly SameSite=Strict, Helmet, CORS, limite d'essais, requêtes préparées, protection contre les robots |
 | Tests | Jest + Supertest (API), Vitest + React Testing Library (site), collection Postman, CI GitHub Actions |
 | Déploiement | Docker et Docker Compose, Nginx |
 
@@ -124,9 +124,21 @@ npx playwright test --headed   # pour regarder le navigateur cliquer
 
 Les parcours : accueil → meilleure vente → fiche → panier ; catalogue filtré par l'URL ; page pièce (comme la maquette Figma) ; pages protégées (redirection et 401) ; inscription → e-mail lu dans Mailpit → adresse confirmée → commande possible. Chaque lancement crée 2 comptes de test : l'API accepte 5 inscriptions par heure, `docker compose restart backend` remet le compteur à zéro.
 
-La collection Postman (`backend/tests/postman/`) teste l'API réelle : importer la collection et l'environnement, mettre `baseUrl` à `http://localhost:3000/api/v1` avec Docker, remplir `adminPassword`.
+La collection Postman (`backend/tests/postman/`) teste l'API réelle : importer la collection et l'environnement, mettre `baseUrl` à `http://localhost:3000/api/v1` avec Docker, remplir `adminPassword`. Un script de la collection résout le petit calcul contre les robots avant chaque envoi.
 
 **Intégration continue** : à chaque push et à chaque pull request, GitHub Actions (`.github/workflows/ci.yml`) lance ESLint et les tests de l'API et du site, construit le site et les deux images Docker.
+
+## Protection contre les robots
+
+Aucun cookie et aucune société extérieure. Tout est dans `backend/middlewares/robotMiddleware.js`.
+
+- **Un petit calcul** avant l'inscription, la connexion, l'envoi d'un e-mail et la commande. La personne ne voit rien, un robot qui insiste paie de plus en plus. Il demande HTTPS, ou `localhost`.
+- **Un champ invisible** dans l'inscription : s'il est rempli, la demande est refusée.
+- **Un blocage d'une heure** pour une adresse IP qui cherche des fichiers secrets, noté dans le journal (`BOT_BLOCKED`).
+- **300 demandes par minute** au maximum par adresse IP.
+- **Textes nettoyés** : caractères invisibles retirés, liens refusés dans le nom et le prénom.
+
+Aucun site n'est sûr à 100 % : garder les mises à jour et les sauvegardes.
 
 ## Reste à faire pour une vraie mise en ligne
 
